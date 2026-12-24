@@ -17,4 +17,6 @@ Questions and proposals go to the repository's issue tracker. This is a private 
 
 ## License
 
+Except `docs/product.md`, `docs/roadmap.md` and `docs/development.md`, which are CC BY-SA 4.0:
+
 UNLICENSED © Valentín Liñeiro

@@ -22,6 +22,8 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 - Principles (no checks): minimal code, simplest implementation, patterns are tools, ties broken by fewer abstractions, fewer dependencies, clearer names, lowest test level that proves the behaviour. They are the tie-break text of JDG-1.
 
 ## Parts
+The standard repository is judged by its own latest final release, never by the change under review; the first release is cut by hand.
+
 Every part is equally binding.
 - [code.md](code.md): architecture and domain, errors, code.
 - [tests.md](tests.md): tests at every level, doubles, end to end, release and ship.

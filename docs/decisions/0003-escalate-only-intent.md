@@ -2,7 +2,7 @@
 status: accepted
 date: 2026-12-24
 ---
-# Escalate only intent
+# Escalate only intent in documentation
 
 ## Context and Problem Statement
 
@@ -16,4 +16,4 @@ A human on the loop cannot approve every documentation change, but must decide w
 
 ## Decision Outcome
 
-The third. Changing product, roadmap or journeys is a proposal of its own; work that does not depend on it continues.
+The third. Changing product, roadmap or journeys goes in a change without production code; work that does not depend on it continues. Other control paths escalate as CTL-1 says.

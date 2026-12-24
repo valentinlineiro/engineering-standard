@@ -2,7 +2,7 @@
 
 ## Business Goals
 
-- G-1, human on the loop. Purpose: the system stops itself and the human only supervises. Advantage: the human's time goes to intent, not to reviewing every step. Metric: share of merged changes that needed a human approval and did not change intent; target none.
+- G-1, human on the loop. Purpose: the system stops itself and the human only supervises. Advantage: the human's time goes to intent, not to reviewing every step. Metric: documentation changes that needed a human approval and did not change intent; target none.
 - G-2, adoptable. Purpose: a product can take the standard and run under it. Advantage: rules are written once and reused. Metric: products running every rule that applies to them; target at least one.
 
 ## Stakeholder
@@ -13,7 +13,7 @@
 
 ## Scope
 
-The constitution, the adapters that bind it to a language, and the gates that run it.
+The constitution, the adapters that bind it to a language, the gates that run it, `examples/` (a conformant project and one minimal violation per rule) and `self/` (checks only for this repository). It meets two external systems: a tracker, which holds work items and progress, and a forge, which holds change proposals and their approval.
 
 ### Non-goals
 
@@ -24,13 +24,10 @@ The constitution, the adapters that bind it to a language, and the gates that ru
 
 ## Quality Requirements
 
-- A rule either blocks or does not exist.
-- What cannot be assessed stops the run.
 - A person can read any one document in about ten minutes (DOC-9).
 
 ## Constraints
 
-- Limits come from principle, never from the state of existing code.
 - The repository is private.
 
 ## Domain Terminology
@@ -53,4 +50,4 @@ The constitution, the adapters that bind it to a language, and the gates that ru
 
 ---
 
-Structure derived from [req42](https://github.com/Hruschka/req42-framework) 2.0.2, CC BY-SA 4.0; this document is under the same licence.
+Structure derived from [req42](https://github.com/Hruschka/req42-framework) 2.0.2 by Peter Hruschka and Gernot Starke, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with sections cut and added; this document is under the same licence.

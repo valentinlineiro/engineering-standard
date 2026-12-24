@@ -16,4 +16,4 @@ A document the human cannot read in one sitting is not supervised. The constitut
 
 ## Decision Outcome
 
-2000 words (DOC-9). The constitution is split by topic to meet it.
+2000 words (DOC-9). The constitution is split by topic to meet it. Splitting a file satisfies the rule without reducing what there is to read; that is accepted, since each part can be read on its own.

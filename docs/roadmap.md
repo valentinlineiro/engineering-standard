@@ -2,7 +2,7 @@
 
 ## Roadmap
 
-In order. Progress is read from the tracker, not written here.
+In order.
 
 1. Checks for the documentation rules, with fixtures, run on this repository. Goal G-1. Work item: #2.
 2. Document templates, taken from this repository's documents. Goal G-2. Work item: #3.
@@ -12,4 +12,4 @@ In order. Progress is read from the tracker, not written here.
 
 ---
 
-Structure derived from [req42](https://github.com/Hruschka/req42-framework) 2.0.2, CC BY-SA 4.0; this document is under the same licence.
+Structure derived from [req42](https://github.com/Hruschka/req42-framework) 2.0.2 by Peter Hruschka and Gernot Starke, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with sections cut and added; this document is under the same licence.
