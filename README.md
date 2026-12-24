@@ -23,6 +23,7 @@ Run `gates/target/release/gate` in a git repository. Each command exits 0 (pass)
 - `gate docs`: DOC-1, DOC-2, DOC-3, DOC-7 and DOC-9 over the tracked files.
 - `gate change --base <rev>`: DOC-5 and DOC-8 over the commits since `<rev>`.
 - `gate control --base <rev>`: CTL-1, failing when a path in `control-paths` changed.
+- `gate run --phase <phase> [--base <rev>]`: every rule of `hook`, `pr`, `rc`, `release`, `ship` or `nightly` (`pr` includes `hook`) as `pass`, `fail`, `not-assessed`, `pending` or `escalate`; the last two do not change the exit status. Without `--base`, the rules that compare with it are not assessed.
 
 ## Contents
 

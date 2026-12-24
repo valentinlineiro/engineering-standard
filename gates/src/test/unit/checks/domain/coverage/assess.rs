@@ -99,3 +99,35 @@ fn shouldEscalateOnceWhenSeveralControlPathsChanged() {
     let result = found(with_check(("CTL-1", ran(broken))));
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldEscalateWhenDeletedRuleIsOutsideThePhase() {
+    let expected = only((Status::Escalate, "removed by this change"));
+    let result = found(evidence(Book {
+        base_rules: vec![moved("ARC-1")],
+        ..book(Vec::new())
+    }));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldNotAssessWhenNewRuleOfAnotherPhaseIsUnlisted() {
+    let expected = only((Status::NotAssessed, "no check"));
+    let result = found(evidence(Book {
+        base_rules: vec![moved("LAY-1")],
+        pending: vec![entry(("LAY-1", "2027-03-01"))],
+        ..book(vec![moved("LAY-1"), moved("ARC-1")])
+    }));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldNotAssessWhenChangeDropsTheEntryOfAnotherPhase() {
+    let expected = only((Status::NotAssessed, "no check"));
+    let result = found(evidence(Book {
+        base_rules: vec![moved("ARC-1")],
+        base_pending: Some(vec![entry(("ARC-1", "2027-03-01"))]),
+        ..book(vec![moved("ARC-1")])
+    }));
+    assert_eq!(result, expected);
+}

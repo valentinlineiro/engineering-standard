@@ -65,3 +65,30 @@ fn shouldReadOneEntryWhenListHasCommentsAndBlankLines() {
     let result = entries("# why\n\nDOC-4 2027-06-01\n").map(|found| found.len());
     assert_eq!(result, expected);
 }
+
+fn count(text: &str) -> Option<usize> {
+    rules(text).ok().map(|found| found.len())
+}
+
+#[test]
+fn shouldReadRuleWhenTableIsIndented() {
+    let expected = Some(1);
+    let result = count(&TABLE.replace("| ", "  | ").replace("\n|---", "\n  |---"));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReadRuleWhenHeaderIsCapitalised() {
+    let expected = Some(1);
+    let result = count(&TABLE.replace("id | class | phase", "ID | Class | Phase"));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFailWhenRuleRowIsOutsideARuleTable() {
+    let expected = Some("rule row outside a rule table: | NEW-1 | A | hook |".to_string());
+    let result = rules(&format!("{TABLE}\n| NEW-1 | A | hook |\n"))
+        .err()
+        .map(|error| error.message);
+    assert_eq!(result, expected);
+}
