@@ -11,7 +11,7 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 - Anything that cannot be assessed stops the run and escalates. `not-assessed` is never clean and never a warning.
 - There are no warnings. A limit either blocks or is not a rule.
 - C (JDG-1, JDG-2, JDG-3) block only while the judge passes calibration on its labelled set, each rubric separately. If calibration fails, the rubric stops the run and escalates; it never degrades to advisory.
-- The constitution is this file and the files it lists under Parts. It is language-neutral. It states what is required. The language adapter (in `adapters/`) states how each concept is recognised in one language: file naming, how an element kind is identified (aggregate root, entity, value object, domain error, domain event, use case, contract, handler, mapper), how a dependency is resolved, which APIs are banned, which tools run. A rule whose concept the adapter cannot recognise mechanically is not-assessed, and that stops the run.
+- The constitution is this file and the files it lists under Parts. It is language-neutral. It states what is required. Adapters (in `adapters/`) bind it on two axes. A language adapter states how each concept is recognised in one language: file naming, how an element kind is identified (aggregate root, entity, value object, domain error, domain event, use case, contract, handler, mapper), how a dependency is resolved, which APIs are banned, which tools run. A surface adapter states, for one kind of [surface](interfaces.md), how its surfaces are found in the tree, the description format, the tools that validate and compare it, how deprecation is signalled and how use is measured. A rule whose concept an adapter cannot recognise mechanically is not-assessed, and that stops the run.
 - A **contract** is any abstraction with behaviour: interface, protocol, trait, abstract type, function type. A **dependency** is any reference the language resolves to another element: import, type-only reference, re-export, dynamic loading, alias; one that cannot be resolved fails. A **nondeterministic source** is the clock, randomness, the environment, the process, the filesystem, the network, the console.
 - If a published standard covers a need, it is referenced with its version; only what is cut or added is written, with the reason.
 - The constitution depends on no forge, tracker, CI product or tool. It states the capability required; `gates/forge/` and the adapters bind it.
@@ -32,6 +32,7 @@ Every part is equally binding.
 - [documentation.md](documentation.md): the documents and their rules.
 - [security.md](security.md): secrets, dependencies, analysis, automation, provenance and ASVS.
 - [operation.md](operation.md): telemetry, logs, service level objectives and error budgets.
+- [interfaces.md](interfaces.md): descriptions, compatibility and retirement of what the product accepts and publishes.
 
 ## Layout
 Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed, so nothing about it is declared per repo. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
@@ -68,4 +69,4 @@ Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook
 `nightly`: full mutation, IT-2, drift, external links, dependency vulnerabilities on main.
 
 ## Open
-gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language: element kinds, dependency resolution, banned APIs, tools; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (the layout fits services only; none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1, JDG-2 and JDG-3 calibration sets.
+gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language and per surface kind; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (the layout fits services only; none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1, JDG-2 and JDG-3 calibration sets.
