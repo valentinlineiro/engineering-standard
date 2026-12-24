@@ -1,4 +1,5 @@
 use super::{Document, Finding, Parts, Violation};
+use percent_encoding::percent_decode_str;
 
 struct Link<'a> {
     from: &'a Document,
@@ -6,12 +7,8 @@ struct Link<'a> {
 }
 
 pub fn check(parts: &Parts) -> Vec<Violation> {
-    let open = parts
-        .documents
-        .iter()
-        .filter(|document| !document.is_settled());
-    let links = open.flat_map(|from| {
-        let targets = from.links.iter();
+    let links = parts.open_documents().flat_map(|from| {
+        let targets = from.outline.links.iter();
         targets.map(move |target| Link { from, target })
     });
     let tree = Tree {
@@ -35,13 +32,14 @@ struct Tree<'a> {
 
 impl Tree<'_> {
     fn breaks(&self, link: &Link) -> bool {
-        let file = link.target.split('#').next().unwrap_or_default();
-        if file.is_empty() || file.contains(':') {
+        let file = link.target.split(['#', '?']).next().unwrap_or_default();
+        if file.is_empty() || is_external(file) {
             return false;
         }
+        let decoded = percent_decode_str(file).decode_utf8_lossy();
         let from = Link {
             from: link.from,
-            target: file,
+            target: &decoded,
         };
         !resolve(from).is_some_and(|path| self.holds(&path))
     }
@@ -51,6 +49,11 @@ impl Tree<'_> {
         let mut paths = self.paths.iter();
         path.is_empty() || paths.any(|kept| kept == path || kept.starts_with(&folder))
     }
+}
+
+fn is_external(target: &str) -> bool {
+    let first = target.split('/').next().unwrap_or_default();
+    target.starts_with("//") || (first.contains(':') && !first.starts_with('.'))
 }
 
 fn resolve(link: Link) -> Option<String> {

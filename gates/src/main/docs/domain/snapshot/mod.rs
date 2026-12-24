@@ -8,7 +8,7 @@ mod required;
 mod roadmap;
 mod words;
 
-pub use document::{Document, Section};
+pub use document::{Body, Document, Lead, Outline, Section};
 pub use errors::ReadError;
 pub use report::{Finding, Report, Violation};
 
@@ -48,6 +48,10 @@ impl Parts {
         self.documents.iter().find(|document| document.path == path)
     }
 
+    pub fn open_documents(&self) -> impl Iterator<Item = &Document> {
+        self.documents.iter().filter(|kept| !kept.is_settled())
+    }
+
     pub fn has_code(&self) -> bool {
         self.paths.iter().any(|path| is_source(path))
     }
@@ -55,5 +59,9 @@ impl Parts {
 
 fn is_source(path: &str) -> bool {
     let mut folders = path.split('/');
-    !path.contains("fixtures/") && folders.any(|folder| folder == "src")
+    !is_fixture(path) && folders.any(|folder| folder == "src")
+}
+
+pub fn is_fixture(path: &str) -> bool {
+    path.starts_with("fixtures/") || path.starts_with("gates/fixtures/")
 }

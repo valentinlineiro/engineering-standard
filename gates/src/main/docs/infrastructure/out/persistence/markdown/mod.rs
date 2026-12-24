@@ -1,0 +1,73 @@
+mod blocks;
+mod spans;
+
+use crate::docs::domain::snapshot::{Body, Document, Outline, Section};
+use pulldown_cmark::{Event, Options, Parser};
+use spans::{Heading, Piece, Spans};
+use std::ops::Range;
+
+pub struct Source {
+    pub path: String,
+    pub text: String,
+}
+
+struct Step<'a> {
+    event: Event<'a>,
+    span: Range<usize>,
+}
+
+pub fn parse(source: Source) -> Document {
+    let options = Options::ENABLE_YAML_STYLE_METADATA_BLOCKS;
+    let events = Parser::new_ext(&source.text, options).into_offset_iter();
+    let steps: Vec<Step> = events.map(|(event, span)| Step { event, span }).collect();
+    let spans = Spans::of(&steps);
+    let outline = Outline {
+        sections: sections((&source.text, spans).into()),
+        links: spans::links(&steps),
+        lead: blocks::lead(&steps),
+    };
+    Document {
+        path: source.path,
+        text: source.text,
+        outline,
+    }
+}
+
+struct Page<'a> {
+    text: &'a str,
+    spans: Spans,
+}
+
+impl<'a> From<(&'a String, Spans)> for Page<'a> {
+    fn from((text, spans): (&'a String, Spans)) -> Self {
+        Self { text, spans }
+    }
+}
+
+fn sections(page: Page) -> Vec<Section> {
+    let headings = page.spans.headings.iter().enumerate();
+    headings.map(|found| page.section(found)).collect()
+}
+
+impl Page<'_> {
+    fn section(&self, found: (usize, &Heading)) -> Section {
+        let (index, heading) = found;
+        let mut later = self.spans.headings.iter().skip(index + 1);
+        let next = later.find(|other| other.level <= heading.level);
+        let end = next.map_or(self.text.len(), |other| other.span.start);
+        let range = heading.span.end..end;
+        let inside = |piece: &&Piece| range.contains(&piece.at);
+        let content = self.spans.content.iter().filter(inside);
+        let items = self.spans.items.iter().filter(inside);
+        let body = Body {
+            raw: self.text[range.clone()].to_string(),
+            content: content.map(|piece| piece.text.as_str()).collect(),
+            items: items.map(|piece| piece.text.clone()).collect(),
+        };
+        Section {
+            level: heading.level,
+            title: heading.title.clone(),
+            body,
+        }
+    }
+}

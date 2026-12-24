@@ -3,11 +3,7 @@ use super::{Document, Finding, Parts, Violation};
 const WORD_LIMIT: usize = 2000;
 
 pub fn check(parts: &Parts) -> Vec<Violation> {
-    let open = parts
-        .documents
-        .iter()
-        .filter(|document| !document.is_settled());
-    open.filter_map(long).collect()
+    parts.open_documents().filter_map(long).collect()
 }
 
 fn long(document: &Document) -> Option<Violation> {

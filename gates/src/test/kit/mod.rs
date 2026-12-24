@@ -15,8 +15,12 @@ pub struct Repo {
     parts: Parts,
 }
 
+pub fn conformant() -> Repo {
+    Repo::new()
+}
+
 impl Repo {
-    pub fn conformant() -> Self {
+    fn new() -> Self {
         let pages = [
             ("README.md", README),
             ("docs/product.md", PRODUCT),
@@ -58,7 +62,10 @@ impl Repo {
     }
 }
 
-fn document(page: (&str, &str)) -> gate::docs::domain::snapshot::Document {
+type Named<'a> = (&'a str, &'a str);
+pub type Line<'a> = (&'static str, &'a str, &'a str);
+
+fn document(page: Named) -> gate::docs::domain::snapshot::Document {
     let source = Source {
         path: page.0.to_string(),
         text: page.1.to_string(),
@@ -66,10 +73,17 @@ fn document(page: (&str, &str)) -> gate::docs::domain::snapshot::Document {
     parse(source)
 }
 
-pub fn violation(line: (&'static str, &str, &str)) -> Violation {
+pub fn violation(line: Line) -> Violation {
     Violation {
         rule: line.0,
         path: line.1.to_string(),
         message: line.2.to_string(),
     }
+}
+
+pub fn messages(found: Vec<Violation>) -> Vec<String> {
+    found
+        .into_iter()
+        .map(|violation| violation.message)
+        .collect()
 }

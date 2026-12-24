@@ -1,17 +1,17 @@
-use crate::kit::{self, Page, Repo, violation};
+use crate::kit::{self, Page, Repo, conformant, messages, violation};
 
 fn readme(text: String) -> Repo {
     let page = Page {
         path: "README.md",
         text,
     };
-    Repo::conformant().with(page)
+    conformant().with(page)
 }
 
 #[test]
 fn shouldReportNothingWhenRepositoryConforms() {
     let expected = Vec::new();
-    let result = Repo::conformant().violations();
+    let result = conformant().violations();
     assert_eq!(result, expected);
 }
 
@@ -61,7 +61,7 @@ fn shouldRequireInstallAndUsageWhenRepositoryHasCode() {
         violation(("DOC-1", "README.md", "missing section Install")),
         violation(("DOC-1", "README.md", "missing section Usage")),
     ];
-    let result = Repo::conformant().with_path("app/src/main.rs").violations();
+    let result = conformant().with_path("app/src/main.rs").violations();
     assert_eq!(result, expected);
 }
 
@@ -78,5 +78,43 @@ fn shouldRequireTableOfContentsWhenReadmeReaches100Lines() {
         "missing table of contents",
     ))];
     let result = readme(long_readme()).violations();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSectionWhenContributingIsLevelThree() {
+    let expected: Vec<&str> = vec!["missing section Contributing"];
+    let result =
+        messages(readme(kit::README.replace("## Contributing", "### Contributing")).violations());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportOrderWhenAnAppendixFollowsLicense() {
+    let expected: Vec<&str> = vec!["License is not last"];
+    let result = messages(readme(format!("{}\n# Appendix\n", kit::README)).violations());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportDescriptionWhenItIsAComment() {
+    let expected: Vec<&str> = vec!["missing short description"];
+    let result =
+        messages(readme(kit::README.replace("Does things.", "<!-- later -->")).violations());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportTitleWhenTextComesFirst() {
+    let expected: Vec<&str> = vec!["missing title"];
+    let result = messages(readme(format!("Hello.\n\n{}", kit::README)).violations());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportLicenseFileWhenItIsNotTracked() {
+    let expected: Vec<&str> = vec!["License lacks an identifier or an owner"];
+    let result =
+        messages(readme(kit::README.replace("MIT", "SEE LICENSE IN nothing")).violations());
     assert_eq!(result, expected);
 }

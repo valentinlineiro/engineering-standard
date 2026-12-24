@@ -1,7 +1,7 @@
 pub mod markdown;
 
 use crate::docs::application::repository::Repository;
-use crate::docs::domain::snapshot::{Document, Parts, ReadError, Snapshot};
+use crate::docs::domain::snapshot::{Document, Parts, ReadError, Snapshot, is_fixture};
 use markdown::{Source, parse};
 use std::path::PathBuf;
 use std::process::Command;
@@ -26,12 +26,19 @@ impl GitRepository {
         }
         let listed = String::from_utf8(output.stdout).map_err(unreadable)?;
         let paths = listed.split_terminator('\0');
-        Ok(paths.map(str::to_string).collect())
+        let present = paths.filter(|path| self.root.join(path).exists());
+        Ok(present.map(str::to_string).collect())
     }
 
     fn read(&self, path: &str) -> Result<String, ReadError> {
         let file = self.root.join(path);
-        std::fs::read_to_string(file).map_err(|error| unreadable(format!("{path}: {error}")))
+        let linked = file.is_symlink();
+        if linked {
+            return Err(unreadable(format!("{path}: symbolic link")));
+        }
+        let text = std::fs::read_to_string(file);
+        let text = text.map_err(|error| unreadable(format!("{path}: {error}")))?;
+        Ok(normalized(&text))
     }
 
     fn document(&self, path: &str) -> Result<Document, ReadError> {
@@ -66,8 +73,19 @@ impl Repository for GitRepository {
 }
 
 fn is_document(path: &str) -> bool {
-    let fixture = path.split('/').any(|folder| folder == "fixtures");
-    path.ends_with(".md") && !fixture
+    path.ends_with(".md") && !is_fixture(path)
+}
+
+fn normalized(text: &str) -> String {
+    text.trim_start_matches('\u{feff}').replace("\r\n", "\n")
+}
+
+pub fn top_level() -> PathBuf {
+    let mut git = Command::new("git");
+    git.args(["rev-parse", "--show-toplevel"]);
+    let output = git.output().ok().filter(|found| found.status.success());
+    let text = output.and_then(|found| String::from_utf8(found.stdout).ok());
+    text.map_or_else(|| ".".into(), |root| root.trim_end().into())
 }
 
 fn unreadable(cause: impl ToString) -> ReadError {

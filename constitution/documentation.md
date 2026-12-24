@@ -13,14 +13,14 @@ The human approves changes of intent, not routine steps: intent is written in co
 | `docs/product.md` | req42 2.0.2: `Business Goals`, `Stakeholder`, `Scope`, `Quality Requirements`, `Constraints`, `Domain Terminology`, `Risks & Assumptions` | cut: backlog (tracker), supporting models, assets, teams (nothing checks them). Added: `Non-goals` as a subsection of `Scope`, so the builder knows what to refuse; a `Critical Journeys` section, for E2E-2 |
 | `docs/roadmap.md` | req42 2.0.2: `Roadmap` | cut: who delivers (nothing checks it); dates, replaced by order, since an expired date forces an approval that changes no intent. Added: each item names its goal and its work item; a finished item is not removed for being finished |
 
-The checks skip `fixtures/` directories, which hold deliberate violations. A documentation repository, in Standard Readme's sense, has no file under a `src/` directory. A license owner is marked by `©`, `(c)` or `Copyright`.
+The checks skip the documents under the root `fixtures/` and `gates/fixtures/`, which hold deliberate violations. A documentation repository, in Standard Readme's sense, has no file under a `src/` directory. A license owner is marked by `©`, `(c)` or `Copyright`.
 
 Goals carry ids `G-<n>` and critical journeys ids `J-<n>`. A section with nothing to say reads `None, because <reason>`. Templates derived from arc42 and req42 keep their attribution and CC BY-SA 4.0 licence.
 
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
 | DOC-1 | A | hook | `README.md` lacks a section its standard requires, has sections out of order or mistitled, lacks the table of contents the standard requires, has a short description of 120 characters or more, or a `License` section without an SPDX identifier, `UNLICENSED` or `SEE LICENSE IN <filename>`, plus an owner, or not last | 0 |
-| DOC-2 | A | hook | `development.md`, `product.md` or `roadmap.md` is missing; one of them or a decision record lacks a heading named above (decision record: `Context and Problem Statement`, `Considered Options`, `Decision Outcome`, and a `status`), has an empty section or template text; a roadmap item without an existing goal id and a work item; `product.md` without a goal id or a journey id | 0 |
+| DOC-2 | A | hook | `development.md`, `product.md` or `roadmap.md` is missing; one of them or a decision record lacks a heading named above (decision record: `Context and Problem Statement`, `Considered Options`, `Decision Outcome`, and a `status`), has an empty section or template text; a roadmap item without an existing goal id and a work item; a roadmap with neither items nor `None, because`; `product.md` without a goal id or a journey id | 0 |
 | DOC-3 | A | hook | a relative link target that does not resolve, outside accepted, deprecated and superseded decision records | 0 |
 | DOC-4 | A | nightly | an external link answering 404 or 410, outside the records DOC-3 skips; any other failure to reach it is not-assessed | 0 |
 | DOC-5 | A | pr | a decision record that is accepted on the base branch is deleted, renamed or edited, other than `status` to `deprecated` or `superseded by ADR-NNNN` and its `date` | 0 |

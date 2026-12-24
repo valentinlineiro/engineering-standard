@@ -1,2 +1,2 @@
-domain = ["spdx"]
+domain = ["percent-encoding", "spdx"]
 application = []

@@ -4,7 +4,7 @@ const PATH: &str = "journeys";
 
 pub fn check(parts: &Parts) -> Vec<Violation> {
     let declared = declared(parts);
-    let mut listed: Vec<&str> = parts.journeys.iter().map(|line| line.trim()).collect();
+    let mut listed: Vec<&str> = parts.journeys.iter().map(|line| entry(line)).collect();
     listed.sort_unstable();
     let differs = (declared != listed).then(|| finding("differs from docs/product.md".to_string()));
     let mut found: Vec<Violation> = differs.into_iter().collect();
@@ -25,10 +25,14 @@ fn finding(message: String) -> Violation {
 fn declared(parts: &Parts) -> Vec<&str> {
     let product = parts.document("docs/product.md");
     let section = product.and_then(|found| found.section("Critical Journeys"));
-    let items = section.into_iter().flat_map(|found| found.items());
-    let mut lines: Vec<&str> = items.map(|item| item.trim_end_matches('.')).collect();
+    let items = section.into_iter().flat_map(|found| &found.body.items);
+    let mut lines: Vec<&str> = items.map(|item| entry(item)).collect();
     lines.sort_unstable();
     lines
+}
+
+fn entry(line: &str) -> &str {
+    line.trim().trim_end_matches('.')
 }
 
 fn repeated(lines: &[&str]) -> Vec<Violation> {

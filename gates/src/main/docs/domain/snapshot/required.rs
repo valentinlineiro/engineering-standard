@@ -74,7 +74,9 @@ fn headed(expected: Expected) -> Vec<Violation> {
     let problem = |title: &&str| {
         let message = match document.section(title) {
             None => format!("missing heading {title}"),
-            Some(section) if section.body.trim().is_empty() => format!("empty section {title}"),
+            Some(section) if section.body.content.trim().is_empty() => {
+                format!("empty section {title}")
+            }
             Some(_) => return None,
         };
         let path = &document.path;
@@ -101,7 +103,7 @@ fn identified(document: &Document) -> Vec<Violation> {
     ];
     let problem = |(title, prefix, kind): (&str, &str, &str)| {
         let section = document.section(title)?;
-        let named = section.items().any(|item| item.starts_with(prefix));
+        let named = section.has_id(prefix);
         let message = format!("no {kind} id");
         let path = &document.path;
         (!named).then(|| finding(Finding { path, message }))

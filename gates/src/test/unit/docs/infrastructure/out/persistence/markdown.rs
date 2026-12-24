@@ -13,6 +13,7 @@ fn page() -> Source {
 fn shouldListHeadingsWhenPageHasFrontMatterAndCode() {
     let expected = vec!["T", "A", "B", "C"];
     let result = parse(page())
+        .outline
         .sections
         .into_iter()
         .map(|section| section.title)
@@ -25,13 +26,13 @@ fn shouldKeepSubsectionsInBodyWhenSectionHasThem() {
     let expected = Some("\n[a](a.md)\n\n### B\n\nb\n\n".to_string());
     let result = parse(page())
         .section("A")
-        .map(|section| section.body.clone());
+        .map(|section| section.body.raw.clone());
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldListLinksWhenPageHasThemOutsideCode() {
     let expected = vec!["a.md".to_string()];
-    let result = parse(page()).links;
+    let result = parse(page()).outline.links;
     assert_eq!(result, expected);
 }

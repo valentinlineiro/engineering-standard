@@ -1,8 +1,9 @@
-use super::{Document, Finding, Parts, Section, Violation};
+use super::{Document, Finding, Parts, Violation};
 
 const PATH: &str = "README.md";
 const DESCRIPTION_LIMIT: usize = 120;
 const CONTENTS_FROM_LINES: usize = 100;
+const SECTION_LEVEL: usize = 2;
 const EXTRA_RANK: usize = 5;
 const ORDER: [(&str, usize); 12] = [
     ("Table of Contents", 0),
@@ -27,7 +28,7 @@ pub fn check(parts: &Parts) -> Vec<Violation> {
     found.extend(missing(parts));
     found.extend(order(readme));
     found.extend(contents(readme));
-    found.extend(license(readme));
+    found.extend(license(parts));
     found
 }
 
@@ -40,10 +41,11 @@ fn finding(message: String) -> Violation {
 }
 
 fn header(readme: &Document) -> Vec<Violation> {
-    let Some(title) = readme.sections.first().filter(|first| first.level == 1) else {
+    let lead = &readme.outline.lead;
+    if lead.preamble {
         return vec![finding("missing title".to_string())];
-    };
-    let problem = match description(title) {
+    }
+    let problem = match lead.summary.as_deref() {
         None => "missing short description",
         Some(line) if line.starts_with('>') => "short description is a quote",
         Some(line) if line.chars().count() >= DESCRIPTION_LIMIT => {
@@ -54,14 +56,8 @@ fn header(readme: &Document) -> Vec<Violation> {
     vec![finding(problem.to_string())]
 }
 
-fn description(title: &Section) -> Option<&str> {
-    let intro = title.body.lines().take_while(|line| !line.starts_with('#'));
-    let mut text = intro.map(str::trim).filter(|line| !line.is_empty());
-    text.find(|line| !line.starts_with("![") && !line.starts_with("[!["))
-}
-
 fn missing(parts: &Parts) -> Vec<Violation> {
-    let readme = parts.document(PATH);
+    let listed: Vec<&str> = parts.document(PATH).into_iter().flat_map(titles).collect();
     let code: &[&str] = if parts.has_code() {
         &["Install", "Usage"]
     } else {
@@ -69,13 +65,14 @@ fn missing(parts: &Parts) -> Vec<Violation> {
     };
     let required = code.iter().chain(&["Contributing", "License"]);
     required
-        .filter(|title| readme.and_then(|found| found.section(title)).is_none())
+        .filter(|title| !listed.contains(title))
         .map(|title| finding(format!("missing section {title}")))
         .collect()
 }
 
 fn titles(readme: &Document) -> impl Iterator<Item = &str> {
-    let level_two = readme.sections.iter().filter(|section| section.level == 2);
+    let sections = readme.outline.sections.iter();
+    let level_two = sections.filter(|section| section.level == SECTION_LEVEL);
     level_two.map(|section| section.title.as_str())
 }
 
@@ -93,8 +90,7 @@ fn order(readme: &Document) -> Vec<Violation> {
         }
         highest = highest.max(rank(title));
     }
-    let last = titles(readme).last();
-    if readme.section("License").is_some() && last != Some("License") {
+    if readme.section("License").is_some() && last_heading(readme) != Some("License") {
         found.push(finding("License is not last".to_string()));
     }
     found
@@ -106,22 +102,41 @@ fn contents(readme: &Document) -> Vec<Violation> {
         let absent = finding("missing table of contents".to_string());
         return long.then_some(absent).into_iter().collect();
     };
-    let listed = titles(readme).skip_while(|title| *title != "Table of Contents");
-    listed
-        .skip(1)
-        .filter(|title| !table.body.contains(&format!("[{title}]")))
+    let after = titles(readme).skip_while(|title| *title != "Table of Contents");
+    let listed: Vec<&str> = after.skip(1).collect();
+    let unlinked = table.body.raw.matches("](#").count() < listed.len();
+    let absent = |title: &&&str| unlinked || !table.body.items.iter().any(|item| item == **title);
+    let missed = listed.iter().filter(absent);
+    missed
         .map(|title| finding(format!("table of contents misses {title}")))
         .collect()
 }
 
-fn license(readme: &Document) -> Option<Violation> {
-    let body = &readme.section("License")?.body;
-    let named = body.contains("SEE LICENSE IN ") || body.split_whitespace().any(identifier);
+fn last_heading(readme: &Document) -> Option<&str> {
+    let sections = readme.outline.sections.iter();
+    let mut upper = sections.filter(|section| section.level <= SECTION_LEVEL);
+    upper.next_back().map(|section| section.title.as_str())
+}
+
+fn license(parts: &Parts) -> Option<Violation> {
+    let body = &parts.document(PATH)?.section("License")?.body.raw;
+    let named = see_file(parts) || body.split_whitespace().any(identifier);
     let owned = ["©", "(c)", "Copyright"]
         .iter()
         .any(|mark| body.contains(mark));
     let problem = "License lacks an identifier or an owner".to_string();
     (!(named && owned)).then(|| finding(problem))
+}
+
+fn see_file(parts: &Parts) -> bool {
+    let section = parts
+        .document(PATH)
+        .and_then(|found| found.section("License"));
+    let body = section.map_or("", |found| found.body.raw.as_str());
+    let named = body.split_once("SEE LICENSE IN ").map(|found| found.1);
+    let file = named.and_then(|rest| rest.split_whitespace().next());
+    let bare = file.map(|name| name.trim_matches(['[', ']', '.', ',']));
+    bare.is_some_and(|name| parts.paths.iter().any(|path| path == name))
 }
 
 fn identifier(word: &str) -> bool {

@@ -1,11 +1,11 @@
-use crate::kit::{Page, Repo, violation};
+use crate::kit::{Page, Repo, conformant, messages, violation};
 
 fn notes(words: usize) -> Repo {
     let page = Page {
         path: "docs/notes.md",
         text: "word ".repeat(words),
     };
-    Repo::conformant().with(page)
+    conformant().with(page)
 }
 
 #[test]
