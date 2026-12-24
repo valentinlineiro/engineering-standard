@@ -3,6 +3,7 @@
 # One path per line; a trailing slash covers everything under it.
 constitution/
 gates/
+adapters/
 templates/
 .github/
 .cargo/
