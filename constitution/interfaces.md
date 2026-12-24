@@ -24,7 +24,7 @@ A description follows a published standard for its kind of surface, with its ver
 
 Each description declares a Semantic Versioning version; where consumers select the artifact by its version (a library, a command line), it is the artifact's version. A surface keeps its identity by what consumers address, not by the file that describes it. Versions are compared within one major: ceasing to serve a whole major is governed by API-4 and API-7, not API-3, and API-4 does not count what a served major still offers. Major 0 is exempt from API-3 and API-4, not from API-7.
 
-API-3 and API-4 compare with the description of the last final release, and pass for a surface that release does not describe. API-7 compares with the version running in production, and passes before the first production deployment. No exception is accepted for these rules.
+API-3 and API-4 compare with the description of the last final release, and pass for a surface that release does not describe. API-7 compares with the version running in production, and passes before the first production deployment. Only API-4 accepts an exception, for a removal that closes a vulnerability: the subject is the surface and what is removed, the reason names the advisory or finding, and the expiry date is at most 180 days ahead.
 
 ## Standards
 

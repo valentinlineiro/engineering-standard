@@ -30,7 +30,7 @@ A new part, `constitution/interfaces.md`.
 | API-6 | A | pr | an input with no test that an invalid value is rejected with no effect |
 | API-7 | A | ship | removing from production something used in the last 30 days, or whose use cannot be known: stops and escalates |
 
-All enter `pending-rules` dated 2027-06-22. No exception is accepted for these rules.
+All enter `pending-rules` dated 2027-06-22. Only API-4 accepts an exception: a removal that closes a vulnerability.
 
 ## What the constitution fixes
 
