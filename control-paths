@@ -16,6 +16,7 @@ clippy.toml
 .gitmodules
 fixtures/
 control-paths
+pending-rules
 journeys
 docs/product.md
 docs/roadmap.md

@@ -2,7 +2,7 @@
 
 ## Context and Scope
 
-The repository is read by people and agents that build products. A product takes its rules from [constitution/rules.md](../constitution/rules.md) and its parts, on the main branch until a first release is cut. Besides text it holds the gate, in `gates/`, for some documentation rules and CTL-1; there are no adapters yet. Work items and progress live in a tracker; changes are proposed and approved in a forge.
+The repository is read by people and agents that build products. A product takes its rules from [constitution/rules.md](../constitution/rules.md) and its parts, on the main branch until a first release is cut. Besides text it holds the gate, in `gates/`, which reports every rule and checks some documentation rules and CTL-1; there are no adapters yet. Work items and progress live in a tracker; changes are proposed and approved in a forge.
 
 ## Deployment View
 
@@ -14,7 +14,8 @@ None, because the constitution and the [decision records](decisions/) hold them.
 
 ## Risks and Technical Debts
 
-- DOC-4 and DOC-6 have no check, and only the documentation rules and CTL-1 have one.
+- Only CTL-1 and some documentation rules have a check. The rest are listed in `pending-rules`; after its date, each one still listed blocks every change of its phase.
+- The gate reads the rules of the repository it runs in, so a product cannot use it before the pilot.
 - CTL-1 is not enforced against a builder that holds the owner's credentials: it can approve its own change.
 - The required check `ctl-1` can be impersonated: a change that adds its own job with that name can be merged while the owner's approval is pending (tested on 2026-12-24). Until a code owner review with a separate builder identity replaces it, CTL-1 warns but does not block.
 - GitHub blocks `pull_request_target` in public repositories by default. The repository's Actions policy allows it for `control.yml`; that setting lives outside the repository, and without it `ctl-1` never reports.
