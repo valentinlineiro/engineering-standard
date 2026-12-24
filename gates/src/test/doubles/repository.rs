@@ -1,5 +1,5 @@
-use gate::docs::application::repository::Repository;
-use gate::docs::domain::snapshot::{Parts, ReadError, Snapshot};
+use gate::checks::application::repository::Repository;
+use gate::checks::domain::snapshot::{Parts, ReadError, Snapshot};
 
 pub struct UnreadableRepository;
 
