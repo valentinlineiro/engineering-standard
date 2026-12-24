@@ -1,8 +1,11 @@
 mod git;
 mod history;
 pub mod markdown;
+mod standard;
+pub mod tables;
 
 pub use history::GitHistory;
+pub use standard::GitStandard;
 
 use crate::checks::application::repository::Repository;
 use crate::checks::domain::snapshot::{Document, Parts, ReadError, Snapshot, is_fixture};

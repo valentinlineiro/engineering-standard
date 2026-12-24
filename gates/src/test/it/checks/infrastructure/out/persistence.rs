@@ -1,4 +1,5 @@
 mod history;
+mod standard;
 
 use gate::checks::application::check_documentation::CheckDocumentation;
 use gate::checks::domain::snapshot::{Parts, Snapshot, Violation};

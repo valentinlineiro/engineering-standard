@@ -1,4 +1,5 @@
 use super::{Finding, Parts, Record, Violation};
+use crate::checks::domain::shared::{is_date, is_digits};
 
 const FENCE: &str = "\n---";
 const REPLACED: &str = "superseded by ADR-";
@@ -44,15 +45,9 @@ fn retired(versions: (&Version, &Version)) -> bool {
     before.rest == after.rest && dated && (status == "deprecated" || replaced)
 }
 
-fn is_digits(text: &str) -> bool {
-    text.chars().all(|digit| digit.is_ascii_digit())
-}
-
 fn is_one_date(lines: &[&str]) -> bool {
     let [line] = lines else { return false };
-    let value = line.trim_start_matches("date:").trim();
-    let parts: Vec<&str> = value.split('-').collect();
-    parts.iter().map(|part| part.len()).eq([4, 2, 2]) && parts.iter().all(|part| is_digits(part))
+    is_date(line.trim_start_matches("date:").trim())
 }
 
 fn version(text: &str) -> Version<'_> {
