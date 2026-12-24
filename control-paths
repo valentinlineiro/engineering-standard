@@ -17,6 +17,7 @@ clippy.toml
 fixtures/
 control-paths
 pending-rules
+exceptions
 journeys
 docs/product.md
 docs/roadmap.md
