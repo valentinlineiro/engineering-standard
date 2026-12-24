@@ -10,9 +10,11 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 - A rule is one check with one id. Every A/B check has `fixtures/<id>.pass` and `fixtures/<id>.fail`; the check must accept the first and reject the second.
 - Anything that cannot be assessed stops the run and escalates. `not-assessed` is never clean and never a warning.
 - There are no warnings. A limit either blocks or is not a rule.
-- C (JDG-1, JDG-2) block only while the judge passes calibration on its labelled set, each rubric separately. If calibration fails, the rubric stops the run and escalates; it never degrades to advisory.
+- C (JDG-1, JDG-2, JDG-3) block only while the judge passes calibration on its labelled set, each rubric separately. If calibration fails, the rubric stops the run and escalates; it never degrades to advisory.
 - This document is language-neutral. It states what is required. The language adapter (in `adapters/`) states how each concept is recognised in one language: file naming, how an element kind is identified (aggregate root, entity, value object, domain error, domain event, use case, contract, handler, mapper), how a dependency is resolved, which APIs are banned, which tools run. A rule whose concept the adapter cannot recognise mechanically is not-assessed, and that stops the run.
 - A **contract** is any abstraction with behaviour: interface, protocol, trait, abstract type, function type. A **dependency** is any reference the language resolves to another element: import, type-only reference, re-export, dynamic loading, alias; one that cannot be resolved fails. A **nondeterministic source** is the clock, randomness, the environment, the process, the filesystem, the network, the console.
+- If a published standard covers a need, it is referenced with its version; only what is cut or added is written, with the reason.
+- This document depends on no forge, tracker, CI product or tool. It states the capability required; `gates/forge/` and the adapters bind it.
 - Control files are read-only to the builder: the paths listed in Layout / Control paths. A diff touching one stops the run (CTL-1). In the factory they are also mounted read-only, because CTL-1 runs at `pr` and the hook is bypassable.
 - Limits come from principle (Clean Code, the constitution), never from the state of existing code. A rule applies to the whole tree. A repo adopting a rule that its code violates enters a migration: the violations are listed with an expiry date, set when the rule is adopted (180 days), the list may only shrink, and a violation past its date blocks. Nothing stays frozen forever.
 - A rule that fails is retried by the builder at most 3 times, then the run escalates to the human with the failing rule and evidence.
@@ -35,7 +37,7 @@ src/test/{unit,it,e2e,doubles,kit}/              unit and it mirror src/main by 
 ```
 Not checked by the layout: anything outside `src/`, type-declaration-only files, and generated code, which must be reproducible (the generator command is a control path, CI regenerates and diffs, and only `infrastructure/` may depend on it).
 
-Control paths (CTL-1): this document, fixtures, limits, baselines, CI and hook configuration, the configuration of every check, formatter, type checker, test runner and mutation tool, the dependency manifest (all keys) and its lock, the registry configuration, the ownership file, the per-layer dependency allowlist, the test kit, `externals`, `journeys`, `e2e.lock`, the generator list, the adapter and the checker themselves. The adapter lists the concrete paths for its language.
+Control paths (CTL-1): this document, fixtures, limits, baselines, CI and hook configuration, the configuration of every check, formatter, type checker, test runner and mutation tool, the dependency manifest (all keys) and its lock, the registry configuration, the ownership file, the per-layer dependency allowlist, the test kit, `externals`, `journeys`, `e2e.lock`, the generator list, `docs/product.md`, `docs/roadmap.md`, the document templates, the adapter and the checker themselves. The adapter lists the concrete paths for its language.
 
 ## Architecture and domain
 | id | class | phase | measure | limit |
@@ -84,6 +86,27 @@ Control paths (CTL-1): this document, fixtures, limits, baselines, CI and hook c
 | WF-2 | A | pr | files changed outside the scope declared by the definer | 0 |
 | DEP-1 | A | pr | dependency added without a justification in the spec | 0 |
 
+## Documentation
+The human approves changes of intent, not routine steps: intent is written in control paths, progress is read from the tracker and never written. These checks are language-neutral and live in `gates/`.
+
+| file | standard | cut or added |
+|---|---|---|
+| `README.md` | Standard Readme, `spec.md` at bef4320 | nothing |
+| `docs/development.md` | arc42 9.1.3: Context & Scope, Deployment View, Crosscutting Concepts, Risks & Technical Debt | cut: what product.md, this document, the tests or the decision records already hold |
+| `docs/decisions/NNNN-*.md` | MADR 4.0.0 | added: an accepted record is superseded, never edited, to keep the history of why |
+| `docs/product.md` | req42 2.0.2: Business Goals, Stakeholders, Scope, Quality Requirements, Constraints, Domain Terminology, Risks & Assumptions | cut: backlog (tracker), supporting models, assets, teams (nothing checks them). Added: Non-goals in Scope, so the builder knows what to refuse; Critical Journeys with ids, for E2E-2 |
+| `docs/roadmap.md` | req42 2.0.2: Roadmap | cut: dates, replaced by order, since an expired date forces an approval that changes no intent. Added: each item names its goal and its work item |
+
+| id | class | phase | measure | limit |
+|---|---|---|---|---|
+| DOC-1 | A | hook | `README.md` breaks a requirement of its standard | 0 |
+| DOC-2 | A | hook | a document of the table above is missing a required heading, or has a section that is empty or still holds template text (decision record: Context and Problem Statement, Considered Options, Decision Outcome) | 0 |
+| DOC-3 | A | hook | a relative link or referenced repository path that does not resolve | 0 |
+| DOC-4 | A | nightly | an external link that does not resolve | 0 |
+| DOC-5 | A | pr | an accepted decision record edited beyond its status | 0 |
+| DOC-6 | A | pr | a shell block in README Install or Usage that fails | 0 |
+| DOC-7 | A | hook | journey ids in `docs/product.md` differ from those in `journeys` | 0 differences |
+
 ## Tests, all levels
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
@@ -119,7 +142,7 @@ Control paths (CTL-1): this document, fixtures, limits, baselines, CI and hook c
 ## End to end, release and ship
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
-| E2E-1 | A | rc | an e2e that depends on `src/main`; retries above 0; a surface without a declared driver (web Playwright, CLI terminal driver on the real binary, API client on the deployed RC); environment not deployed as in production; other repos not pinned in `e2e.lock` to RC or final versions | 0 |
+| E2E-1 | A | rc | an e2e that depends on `src/main`; retries above 0; a surface without a declared driver (web: a driver of a real browser; CLI: terminal driver on the real binary, API client on the deployed RC); environment not deployed as in production; other repos not pinned in `e2e.lock` to RC or final versions | 0 |
 | E2E-2 | A | rc | declared critical journeys without at least one e2e | 0 |
 | REL-1 | A | rc | e2e run against anything but an immutable `-rc.N` artifact with a recorded digest; RC that does not build and start | 0 |
 | REL-2 | A | release | final version whose digest is not an RC digest with a green e2e record | 0 |
@@ -131,6 +154,7 @@ Control paths (CTL-1): this document, fixtures, limits, baselines, CI and hook c
 |---|---|---|---|---|
 | JDG-1 | C | pr | design rubric, five anchored questions scored 0/1/2 with cited evidence: could this be smaller with the same clarity; is each DDD building block required by the spec; is each behaviour proven at the lowest level that can prove it; is each business rule owned in one place; is each parameter object a cohesive domain concept and not a bag of unrelated values | any 0 blocks |
 | JDG-2 | C | pr | readability rubric, four anchored questions scored 0/1/2 with cited evidence: do comments explain why, not what; does each test name's X and Y match its body; do names reveal intent (what it is, not how it is stored), one word per concept, consistent; does each function do one thing at one level of abstraction and either change state or answer a question, never both | any 0 blocks |
+| JDG-3 | C | pr | documentation rubric, three anchored questions scored 0/1/2 with cited evidence: is each fact stated in one place; does the text explain what the code cannot; are the decision records consistent with product.md | any 0 blocks |
 
 ## Phases
 `hook` (pre-push, ≤ 10 s): unit tests and static checks. A convenience: skipping the hook is possible, so it is not a gate.
@@ -139,7 +163,7 @@ Control paths (CTL-1): this document, fixtures, limits, baselines, CI and hook c
 `rc`: an `-rc.N` artifact is cut from main on demand; smoke and all e2e run on it.
 `release`: the same artifact (same digest) is promoted to a final version; nothing is rebuilt.
 `ship`: deploy to production; only final versions.
-`nightly`: full mutation, IT-2, drift.
+`nightly`: full mutation, IT-2, drift, external links.
 
 ## Open
-gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language: element kinds, dependency resolution, banned APIs, tools; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (the layout fits services only; none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1 and JDG-2 calibration sets; the builder's retry budget.
+gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language: element kinds, dependency resolution, banned APIs, tools; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (the layout fits services only; none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1, JDG-2 and JDG-3 calibration sets; how DOC-6 judges a command that does not terminate (until then, not-assessed); the builder's retry budget.
