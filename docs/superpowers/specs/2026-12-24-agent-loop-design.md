@@ -79,6 +79,8 @@ Rules are read from the tables in `constitution/`, joining those of the base bra
 
 The constitution gains this clause, since its migration clause covers only violations. A decision record holds the choice.
 
+New dependency: the `time` crate, in infrastructure only, for today's date and date arithmetic, which the standard library lacks.
+
 ## Approaches
 
 For unchecked rules: a pending list with expiry (chosen: honest and mergeable); blocking every unassessed rule (nothing could be merged, not even new checks); reporting without blocking (a warning, which the constitution forbids).
