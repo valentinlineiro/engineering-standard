@@ -8,7 +8,6 @@ pub struct Violation {
 #[derive(Debug, PartialEq)]
 pub struct Report {
     pub violations: Vec<Violation>,
-    pub unassessed: Vec<Violation>,
 }
 
 pub struct Finding<'a> {

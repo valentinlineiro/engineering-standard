@@ -1,5 +1,6 @@
 use super::{Document, Finding, Parts, Violation};
 
+const PLACEHOLDER: &str = "{{fill:";
 const DOCUMENTS: [(&str, &[&str]); 3] = [
     (
         "docs/development.md",
@@ -43,6 +44,7 @@ pub fn check(parts: &Parts) -> Vec<Violation> {
     found.extend(records.flat_map(record));
     let product = parts.document("docs/product.md");
     found.extend(product.into_iter().flat_map(identified));
+    found.extend(templated(parts));
     found
 }
 
@@ -57,12 +59,22 @@ fn documents(parts: &Parts) -> Vec<Violation> {
     DOCUMENTS.iter().flat_map(checked).collect()
 }
 
-pub fn unassessed(_parts: &Parts) -> Vec<Violation> {
-    let message = "template text cannot be assessed until templates exist".to_string();
-    vec![finding(Finding {
-        path: "docs",
-        message,
-    })]
+fn templated(parts: &Parts) -> Vec<Violation> {
+    let checked = parts.documents.iter().filter(|kept| is_checked(kept));
+    let unfilled = checked.filter(|kept| kept.text.contains(PLACEHOLDER));
+    let report = |document: &Document| {
+        finding(Finding {
+            path: &document.path,
+            message: "template text".to_string(),
+        })
+    };
+    unfilled.map(report).collect()
+}
+
+fn is_checked(document: &Document) -> bool {
+    let path = document.path.as_str();
+    let listed = DOCUMENTS.iter().any(|entry| entry.0 == path);
+    listed || path == "README.md" || document.is_record()
 }
 
 fn finding(found: Finding) -> Violation {

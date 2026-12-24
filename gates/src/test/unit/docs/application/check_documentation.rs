@@ -14,13 +14,13 @@ fn shouldFailWithReadErrorWhenRepositoryIsUnreadable() {
 }
 
 #[test]
-fn shouldReportTemplateTextAsUnassessedWhenRun() {
-    let expected = Ok(vec!["DOC-2"]);
+fn shouldReportMissingDocumentsWhenRepositoryIsEmpty() {
+    let expected = Ok(vec!["DOC-1", "DOC-2", "DOC-2", "DOC-2"]);
     let result = CheckDocumentation::new(Box::new(EmptyRepository))
         .run()
         .map(|report| {
             report
-                .unassessed
+                .violations
                 .iter()
                 .map(|entry| entry.rule)
                 .collect::<Vec<_>>()

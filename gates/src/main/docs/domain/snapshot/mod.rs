@@ -38,7 +38,6 @@ impl Snapshot {
         ];
         Report {
             violations: violations.concat(),
-            unassessed: required::unassessed(&self.parts),
         }
     }
 }
