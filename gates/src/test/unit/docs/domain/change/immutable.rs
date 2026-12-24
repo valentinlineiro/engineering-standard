@@ -72,3 +72,49 @@ fn shouldReportEditWhenStatusGoesBackToProposed() {
     );
     assert_eq!(result, expected);
 }
+
+fn checked(before: &str, after: String) -> Vec<String> {
+    let record = Record {
+        path: "docs/decisions/0001-x.md".to_string(),
+        before: before.to_string(),
+        after: Some(after),
+    };
+    let change = Change::new(Parts {
+        paths: Vec::new(),
+        records: vec![record],
+        control: Vec::new(),
+    });
+    messages(change.check().violations)
+}
+
+#[test]
+fn shouldReportEditWhenAcceptedStatusCarriesAComment() {
+    let before = ACCEPTED.replace("accepted", "accepted # final");
+    let expected = vec!["accepted record edited"];
+    let result = checked(&before, before.replace("Text.", "Other."));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportEditWhenTextFollowsTheReplacingNumber() {
+    let after = superseded().replace("ADR-0002", "ADR-0002 never mind");
+    let expected = vec!["accepted record edited"];
+    let result = messages(edited(Some(after)).check().violations);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportEditWhenRetiringAddsASecondDate() {
+    let after = superseded().replace("\n---\n#", "\ndate: and more prose\n---\n#");
+    let expected = vec!["accepted record edited"];
+    let result = messages(edited(Some(after)).check().violations);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportEditWhenTheNewDateIsProse() {
+    let after = superseded().replace("2026-02-02", "whenever");
+    let expected = vec!["accepted record edited"];
+    let result = messages(edited(Some(after)).check().violations);
+    assert_eq!(result, expected);
+}

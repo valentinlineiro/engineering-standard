@@ -5,6 +5,16 @@ constitution/
 gates/
 templates/
 .github/
+.cargo/
+rust-toolchain
+rust-toolchain.toml
+rustfmt.toml
+.rustfmt.toml
+clippy.toml
+.clippy.toml
+.gitattributes
+.gitmodules
+fixtures/
 control-paths
 journeys
 docs/product.md

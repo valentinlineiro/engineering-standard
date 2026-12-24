@@ -2,7 +2,7 @@
 
 A language-neutral engineering standard that lets a human supervise instead of approving each step.
 
-The repository holds the standard, its documentation and the first checks. They run on every change proposal and on `main`; see the [roadmap](docs/roadmap.md) for what is missing.
+The repository holds the standard, its documentation and the first checks. They run on every change proposal, the documentation checks also on `main`; see the [roadmap](docs/roadmap.md) for what is missing.
 
 ## Install
 

@@ -57,7 +57,15 @@ impl GitHistory {
     }
 
     fn paths(&self, commit: &str) -> Result<Vec<String>, ReadError> {
-        let diff = ["diff", "--no-renames", "--name-only", "-z", commit, "HEAD"];
+        let diff = [
+            "diff",
+            "--no-renames",
+            "--ignore-submodules=none",
+            "--name-only",
+            "-z",
+            commit,
+            "HEAD",
+        ];
         let listed = self.git().output(&diff)?;
         Ok(listed.split_terminator('\0').map(str::to_string).collect())
     }

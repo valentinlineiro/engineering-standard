@@ -16,6 +16,12 @@ pub fn history(fixture: &str) -> PathBuf {
         .join("fixtures")
         .join(fixture);
     let root = std::env::temp_dir().join(format!("gate-{fixture}-{}", std::process::id()));
+    let root = root.join(
+        std::thread::current()
+            .name()
+            .unwrap_or("main")
+            .replace(':', "-"),
+    );
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).expect("scratch folder");
     git((&root, &["init", "-q"]));
@@ -23,6 +29,18 @@ pub fn history(fixture: &str) -> PathBuf {
     git((&root, &["tag", "base"]));
     git((&root, &["rm", "-rq", "."]));
     commit((&source.join("after"), &root));
+    root
+}
+
+/// The history of a fixture plus a gitlink that `.gitmodules` asks git to ignore.
+pub fn submodule(fixture: &str) -> PathBuf {
+    let root = history(fixture);
+    let hidden = "[submodule \"sub\"]\n\tpath = rules/sub\n\turl = ./sub\n\tignore = all\n";
+    fs::write(root.join(".gitmodules"), hidden).expect("modules file");
+    git((&root, &["add", ".gitmodules"]));
+    let link = "160000,1111111111111111111111111111111111111111,rules/sub";
+    git((&root, &["update-index", "--add", "--cacheinfo", link]));
+    git((&root, &["commit", "-qm", "submodule"]));
     root
 }
 

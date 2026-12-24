@@ -1,4 +1,4 @@
-use crate::scratch::history;
+use crate::scratch::{history, submodule};
 use gate::docs::application::check_change::CheckChange;
 use gate::docs::application::check_control::CheckControl;
 use gate::docs::infrastructure::out::persistence::GitHistory;
@@ -56,5 +56,22 @@ fn shouldEscalateNothingWhenFixtureIsCtl1Pass() {
 fn shouldEscalateWhenFixtureIsCtl1Fail() {
     let expected = vec!["CTL-1"];
     let result = escalated_rules("CTL-1.fail");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldEscalateWhenAControlFileIsMovedAway() {
+    let expected = vec!["CTL-1"];
+    let result = escalated_rules("CTL-1.rename");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldEscalateWhenAHiddenSubmoduleIsAdded() {
+    let changes = GitHistory::new(submodule("CTL-1.rename"));
+    let report = CheckControl::new(Box::new(changes)).run("base");
+    let found = report.expect("history is readable").violations;
+    let expected = true;
+    let result = found.iter().any(|violation| violation.path == "rules/sub");
     assert_eq!(result, expected);
 }

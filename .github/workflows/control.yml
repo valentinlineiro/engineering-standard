@@ -1,9 +1,12 @@
 name: control
 
-# pull_request_target takes this file from the base branch, so a change cannot
+# pull_request_target takes this file from the default branch, so a change cannot
 # edit the check that judges it. The change is only read: nothing in it is run.
+# Only changes into main are judged; "edited" reruns it when the base changes.
 on:
   pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
 
 permissions:
   contents: read
@@ -18,7 +21,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Build the gate of the base branch
+      - name: Build the gate of the default branch
         run: |
           cargo build --release --locked --manifest-path gates/Cargo.toml
           cp gates/target/release/gate "$RUNNER_TEMP/gate"
