@@ -10,8 +10,9 @@ In order.
 4. A Rust adapter, rule by rule, run on `gates/`: code and test rules first. Goal G-1. Work item: #5.
 5. A pilot on one product. Goal G-2. Work item: #15.
 6. Calibration sets for the judge rubrics. Goal G-1. Work item: #4.
-7. The full cycle: end to end, release, ship and nightly checks. Goal G-1. Work item: #16.
-8. Cross-cutting topics the constitution does not cover yet, such as security and observability, and what a product needs to adopt it: versioning and a licence. Goal G-2. Work item: #6.
+7. The agent loop, from an event to a verified delivery, with what is learned fed back to the project or the standard. Goal G-1. Work item: #18.
+8. The full cycle: end to end, release, ship and nightly checks. Goal G-1. Work item: #16.
+9. Cross-cutting topics the constitution does not cover yet, such as security and observability, and what a product needs to adopt it: versioning and a licence. Goal G-2. Work item: #6.
 
 ---
 
