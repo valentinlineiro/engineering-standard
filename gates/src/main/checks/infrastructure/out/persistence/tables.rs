@@ -1,10 +1,9 @@
 use super::git::unreadable;
-use crate::checks::domain::coverage::{Entry, Rule};
+use crate::checks::domain::coverage::{Entry, PHASES, Rule};
 use crate::checks::domain::shared::{ReadError, is_date};
 use std::collections::HashSet;
 
 const HEADER: [&str; 3] = ["id", "class", "phase"];
-const PHASES: [&str; 6] = ["hook", "pr", "rc", "release", "ship", "nightly"];
 const SEPARATED: usize = 2;
 
 /// The rows of every table whose header starts `id | class | phase`.

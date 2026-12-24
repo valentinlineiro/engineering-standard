@@ -91,3 +91,11 @@ fn shouldSkipRuleWhenItsPhaseIsNotCovered() {
     let result = found(evidence(book(vec![moved("ARC-1")])));
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldEscalateOnceWhenSeveralControlPathsChanged() {
+    let expected = only((Status::Escalate, "a.md: bad (and 1 more)"));
+    let broken = vec![violation("CTL-1"), violation("CTL-1")];
+    let result = found(with_check(("CTL-1", ran(broken))));
+    assert_eq!(result, expected);
+}

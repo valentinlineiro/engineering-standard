@@ -1,8 +1,10 @@
+pub mod assessment;
 pub mod mapper;
 
 use crate::checks::application::check_change::CheckChange;
 use crate::checks::application::check_control::CheckControl;
 use crate::checks::application::check_documentation::CheckDocumentation;
+use crate::checks::application::run_phase::RunPhase;
 use std::io::Write;
 use std::process::ExitCode;
 
@@ -10,6 +12,7 @@ pub struct Checks {
     pub documentation: CheckDocumentation,
     pub change: CheckChange,
     pub control: CheckControl,
+    pub phase: RunPhase,
 }
 
 pub fn serve(checks: Checks) -> ExitCode {
@@ -21,7 +24,15 @@ pub fn serve(checks: Checks) -> ExitCode {
     let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
     match words.as_slice() {
         ["docs"] => answer(mapper::outcome(checks.documentation.run())),
-        other => answer(compared((&checks, other))),
+        other => answer(dispatched((&checks, other))),
+    }
+}
+
+fn dispatched(asked: (&Checks, &[&str])) -> mapper::Outcome {
+    let (checks, words) = asked;
+    match assessment::asked(words) {
+        Some(run) => assessment::printed(checks.phase.run(&run)),
+        None => compared(asked),
     }
 }
 

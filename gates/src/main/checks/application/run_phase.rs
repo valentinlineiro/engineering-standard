@@ -1,0 +1,66 @@
+use super::changes::Changes;
+use super::clock::Clock;
+use super::repository::Repository;
+use super::rulebook::{Asked, Rulebook};
+use crate::checks::domain::change::Change;
+use crate::checks::domain::coverage::assess::{Evidence, Line, Ran, assess};
+use crate::checks::domain::shared::ReadError;
+
+const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9"];
+const CHANGE: &[&str] = &["DOC-5", "DOC-8"];
+const CONTROL: &[&str] = &["CTL-1"];
+
+pub struct Sources {
+    pub repository: Box<dyn Repository>,
+    pub changes: Box<dyn Changes>,
+    pub rulebook: Box<dyn Rulebook>,
+    pub clock: Box<dyn Clock>,
+}
+
+pub struct RunPhase {
+    sources: Sources,
+}
+
+impl RunPhase {
+    pub fn new(sources: Sources) -> Self {
+        Self { sources }
+    }
+
+    pub fn run(&self, asked: &Asked) -> Result<Vec<Line>, ReadError> {
+        Ok(assess(Evidence {
+            phase: asked.phase.clone(),
+            book: self.sources.rulebook.book(asked)?,
+            ran: self.ran(asked),
+            window: self.sources.clock.window(),
+        }))
+    }
+
+    fn ran(&self, asked: &Asked) -> Vec<Ran> {
+        let snapshot = self.sources.repository.snapshot();
+        let change = self.change(asked);
+        let change = change.as_ref().map_err(Clone::clone);
+        vec![
+            Ran {
+                rules: DOCUMENTATION,
+                outcome: snapshot.map(|found| found.check()),
+            },
+            Ran {
+                rules: CHANGE,
+                outcome: change.clone().map(Change::check),
+            },
+            Ran {
+                rules: CONTROL,
+                outcome: change.map(Change::escalations),
+            },
+        ]
+    }
+
+    fn change(&self, asked: &Asked) -> Result<Change, ReadError> {
+        match &asked.base {
+            Some(base) => self.sources.changes.since(base),
+            None => Err(ReadError {
+                message: "no base given".to_string(),
+            }),
+        }
+    }
+}

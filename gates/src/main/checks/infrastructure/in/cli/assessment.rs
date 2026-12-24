@@ -1,0 +1,79 @@
+use super::mapper::{self, FAIL, NOT_ASSESSED, Outcome, PASS};
+use crate::checks::application::rulebook::Asked;
+use crate::checks::domain::coverage::PHASES;
+use crate::checks::domain::coverage::assess::{Line, Status};
+use crate::checks::domain::shared::ReadError;
+use std::collections::HashSet;
+
+const COUNTED: [Status; 5] = [
+    Status::Pass,
+    Status::Fail,
+    Status::Escalate,
+    Status::Pending,
+    Status::NotAssessed,
+];
+
+/// `run --phase <phase> [--base <rev>]`.
+pub fn asked(words: &[&str]) -> Option<Asked> {
+    let (phase, base) = match words {
+        ["run", "--phase", phase] => (phase, None),
+        ["run", "--phase", phase, "--base", base] => (phase, Some(base.to_string())),
+        _ => return None,
+    };
+    PHASES.contains(phase).then(|| Asked {
+        phase: phase.to_string(),
+        base,
+    })
+}
+
+pub fn printed(run: Result<Vec<Line>, ReadError>) -> Outcome {
+    let found = match run {
+        Ok(found) => found,
+        Err(error) => return mapper::outcome(Err(error)),
+    };
+    let mut lines: Vec<String> = found.iter().map(written).collect();
+    lines.push(summary(&found));
+    Outcome {
+        status: exit(&found),
+        lines,
+    }
+}
+
+fn exit(found: &[Line]) -> u8 {
+    let any = |status| found.iter().any(|line| line.status == status);
+    if any(Status::Fail) {
+        return FAIL;
+    }
+    if any(Status::NotAssessed) {
+        return NOT_ASSESSED;
+    }
+    PASS
+}
+
+fn written(line: &Line) -> String {
+    let status = word(line.status);
+    let text = format!(
+        "{status} {} {} {} {}",
+        line.rule, line.class, line.phase, line.detail
+    );
+    text.trim_end().to_string()
+}
+
+fn summary(found: &[Line]) -> String {
+    let counts = COUNTED.map(|status| {
+        let of_status = found.iter().filter(|line| line.status == status);
+        let rules: HashSet<&str> = of_status.map(|line| line.rule.as_str()).collect();
+        format!("{} {}", rules.len(), word(status))
+    });
+    counts.join(", ")
+}
+
+fn word(status: Status) -> &'static str {
+    match status {
+        Status::Pass => "pass",
+        Status::Fail => "fail",
+        Status::Escalate => "escalate",
+        Status::Pending => "pending",
+        Status::NotAssessed => "not-assessed",
+    }
+}

@@ -4,7 +4,7 @@ pub const PASS: u8 = 0;
 pub const FAIL: u8 = 1;
 pub const NOT_ASSESSED: u8 = 2;
 
-const USAGE: &str = "usage: gate docs | gate change --base <rev> | gate control --base <rev>\n\ndocs: DOC-1, 2, 3, 7 and 9. change: DOC-5 and 8. control: CTL-1, fails when a control path changed.\nExit status: 0 pass, 1 fail, 2 not assessed.";
+const USAGE: &str = "usage: gate docs | gate change --base <rev> | gate control --base <rev> | gate run --phase <phase> [--base <rev>]\n\ndocs: DOC-1, 2, 3, 7 and 9. change: DOC-5 and 8. control: CTL-1, fails when a control path changed.\nrun: every rule of hook, pr, rc, release, ship or nightly; pr includes hook.\nExit status: 0 pass, 1 fail, 2 not assessed.";
 
 #[derive(Debug, PartialEq)]
 pub struct Outcome {

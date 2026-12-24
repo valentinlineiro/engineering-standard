@@ -103,22 +103,33 @@ fn checked(asked: (&Ran, &Rule)) -> Vec<Line> {
         Ok(report) => report,
         Err(error) => return vec![line((Status::NotAssessed, rule, &error.message))],
     };
-    let status = if rule.id == ESCALATED {
-        Status::Escalate
-    } else {
-        Status::Fail
-    };
     let broken = report
         .violations
         .iter()
         .filter(|found| found.rule == rule.id);
-    let lines: Vec<Line> = broken
-        .map(|found| line((status, rule, &format!("{}: {}", found.path, found.message))))
+    let found: Vec<String> = broken
+        .map(|found| format!("{}: {}", found.path, found.message))
         .collect();
-    if lines.is_empty() {
+    reported((rule, found))
+}
+
+/// A failure is listed finding by finding; an escalation names one and counts the rest.
+fn reported(asked: (&Rule, Vec<String>)) -> Vec<Line> {
+    let (rule, found) = asked;
+    let Some(first) = found.first() else {
         return vec![line((Status::Pass, rule, ""))];
+    };
+    if rule.id != ESCALATED {
+        let failed = found.iter();
+        return failed
+            .map(|detail| line((Status::Fail, rule, detail)))
+            .collect();
     }
-    lines
+    let more = match found.len() - 1 {
+        0 => String::new(),
+        others => format!(" (and {others} more)"),
+    };
+    vec![line((Status::Escalate, rule, &format!("{first}{more}")))]
 }
 
 fn unchecked(asked: (&Evidence, &Rule)) -> Line {

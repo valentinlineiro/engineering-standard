@@ -22,3 +22,5 @@ pub struct Book {
     pub pending: Vec<Entry>,
     pub base_pending: Option<Vec<Entry>>,
 }
+
+pub const PHASES: [&str; 6] = ["hook", "pr", "rc", "release", "ship", "nightly"];
