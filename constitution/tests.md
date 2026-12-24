@@ -1,0 +1,45 @@
+# Test and release rules
+
+Part of the [engineering constitution](rules.md); its conventions apply here.
+
+## Tests, all levels
+| id | class | phase | measure | limit |
+|---|---|---|---|---|
+| TST-1 | A | hook | use case without a unit test; test without an assertion | 0 |
+| TST-2 | A | hook | a test outside `src/test/unit`, `src/test/it`, `src/test/e2e` (tests are recognised by the runner configuration); any test in `doubles/` or `kit/`; any non-test logic file in `unit/`, `it/` or `e2e/`; a unit or integration test whose path does not mirror the module it tests; same test title at more than one level | 0 |
+| TST-3 | A | hook | test title not camelCase `shouldXWhenY` (X the result, Y the input), pattern `^should[A-Z]\w*When[A-Z]\w*$`; parameterised titles included | 0 |
+| TST-4 | A | hook | any mocking library or API (mocks, spies, stubs with behaviour, module replacement, fake timers); time is an application contract | 0 |
+| TST-5 | A | hook | fixed waits (`sleep`, `setTimeout`, polling without a deadline) | 0 |
+| TST-6 | A | hook | duration of a unit test above 50 ms; of an integration test above 1 s | 0 |
+| TST-7 | B | pr | mutation score on changed domain and application files; nightly on all of them | ≥ 80 %, ratchet |
+| TST-8 | A | hook | `skip`, `only`, `todo` or `fixme` in any test file of any level | 0 |
+
+## Unit tests
+| id | class | phase | measure | limit |
+|---|---|---|---|---|
+| UT-1 | A | hook | an application contract passed as an argument that is not an instance of a double from `src/test/doubles/` or of a class in a `fakes/` folder of `src/main/infrastructure/out/`; use case not called directly by the test | 0 |
+| UT-2 | A | hook | body shape: `expected`, then `result` (a direct call, or the test kit's standard error capture), then exactly one strict equality of both; `expected` depends on `result`; partial or asymmetric equality; any interaction assertion (that a call happened) | exactly this shape |
+| UT-3 | A | hook | I/O in the dependency closure of a unit test (network, filesystem, subprocess, database driver, containers) | 0 |
+| UT-4 | A | hook | control flow in a test body; test inheritance; module-level mutable state | 0 |
+
+## Test doubles
+| id | class | phase | measure | limit |
+|---|---|---|---|---|
+| DBL-1 | A | hook | a double (fakes excepted, see DBL-2) with control flow, callbacks, or calls outside the allowlist (get, put, contains, remove on an in-memory map; append to a list; field access; simple arithmetic) | 0 |
+| DBL-2 | A | hook | a double that needs logic outside a `fakes/` folder; a fake, or any application contract with more than one implementation, without a contract suite shared by all of them; fakes are source code and obey every rule | 100 % |
+
+## Integration tests
+| id | class | phase | measure | limit |
+|---|---|---|---|---|
+| IT-1 | A | pr | for every application contract in the slice, a double or a non-production adapter instead of the production adapter on its real engine, unless the contract is listed in `externals`; state seeded outside the test (setup shared across tests, module scope, shared fixture); contract suites in `it/contract/` are exempt, they exist to run both implementations | 0 |
+| IT-2 | A | nightly | result differs when the suite runs shuffled twice or each test runs alone | 0 differences |
+
+## End to end, release and ship
+| id | class | phase | measure | limit |
+|---|---|---|---|---|
+| E2E-1 | A | rc | an e2e that depends on `src/main`; retries above 0; a surface without a declared driver (web: a driver of a real browser; CLI: terminal driver on the real binary, API: a client against the deployed RC); environment not deployed as in production; other repos not pinned in `e2e.lock` to RC or final versions | 0 |
+| E2E-2 | A | rc | declared critical journeys without at least one e2e | 0 |
+| REL-1 | A | rc | e2e run against anything but an immutable `-rc.N` artifact with a recorded digest; RC that does not build and start | 0 |
+| REL-2 | A | release | final version whose digest is not an RC digest with a green e2e record | 0 |
+| REL-3 | A | ship | production receiving a prerelease version or a digest without REL-2; deployment by any path other than the verifying tool | 0 |
+| DRIFT-1 | A | nightly | scheduled unit, integration and e2e run on main fails | exit 0 |

@@ -1,11 +1,22 @@
 # engineering-standard
 
-A language-neutral engineering standard, and the machinery that enforces it.
+A language-neutral engineering standard that lets a human supervise instead of approving each step.
 
-- `constitution/` what is required: mechanically checkable rules, phases, limits.
-- `adapters/<language>/` how each rule is recognised and checked in one language, with fixtures `<id>.pass` and `<id>.fail`.
-- `gates/` the runner that executes the checks per phase and decides.
-- `examples/` a conformant project and one minimal violation per rule.
-- `self/` checks that only apply to this repository.
+Today the repository holds the standard and its documentation. No check enforces it yet: see the [roadmap](docs/roadmap.md).
 
-Status: constitution drafted; adapters, gates, examples and self checks not written yet. This repository is judged by its own latest final release; the first release is cut by hand.
+## Contents
+
+- [constitution/rules.md](constitution/rules.md): what is required, starting point of the standard.
+- [docs/product.md](docs/product.md): goals, scope and critical journeys.
+- [docs/development.md](docs/development.md): context, concepts and risks.
+- [docs/decisions/](docs/decisions/): why things are as they are.
+
+## Contributing
+
+Questions and proposals go to the repository's issue tracker. This is a private repository: changes are accepted only from people the owner has invited, as change proposals that the owner approves.
+
+## License
+
+Except `docs/product.md`, `docs/roadmap.md` and `docs/development.md`, which are CC BY-SA 4.0:
+
+UNLICENSED © Valentín Liñeiro
