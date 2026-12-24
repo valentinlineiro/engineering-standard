@@ -2,6 +2,8 @@ name: gates
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
   push:
     branches: [main]
 
@@ -14,8 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - run: cargo fmt --manifest-path gates/Cargo.toml --check
       - run: cargo clippy --manifest-path gates/Cargo.toml --locked -- -D warnings
       - run: cargo test --manifest-path gates/Cargo.toml --locked
       - run: cargo run --release --manifest-path gates/Cargo.toml --locked -- docs
+      - if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: cargo run --release --manifest-path gates/Cargo.toml --locked -- change --base "origin/$BASE_REF"

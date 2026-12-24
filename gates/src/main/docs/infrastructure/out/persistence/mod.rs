@@ -1,7 +1,12 @@
+mod git;
+mod history;
 pub mod markdown;
+
+pub use history::GitHistory;
 
 use crate::docs::application::repository::Repository;
 use crate::docs::domain::snapshot::{Document, Parts, ReadError, Snapshot, is_fixture};
+use git::{Git, normalized, unreadable};
 use markdown::{Source, parse};
 use std::path::PathBuf;
 use std::process::Command;
@@ -18,13 +23,7 @@ impl GitRepository {
     }
 
     fn tracked(&self) -> Result<Vec<String>, ReadError> {
-        let mut git = Command::new("git");
-        git.arg("-C").arg(&self.root).args(["ls-files", "-z"]);
-        let output = git.output().map_err(unreadable)?;
-        if !output.status.success() {
-            return Err(unreadable(String::from_utf8_lossy(&output.stderr)));
-        }
-        let listed = String::from_utf8(output.stdout).map_err(unreadable)?;
+        let listed = Git(&self.root).output(&["ls-files", "-z"])?;
         let paths = listed.split_terminator('\0');
         let present = paths.filter(|path| self.root.join(path).exists());
         Ok(present.map(str::to_string).collect())
@@ -76,20 +75,10 @@ fn is_document(path: &str) -> bool {
     path.ends_with(".md") && !is_fixture(path)
 }
 
-fn normalized(text: &str) -> String {
-    text.trim_start_matches('\u{feff}').replace("\r\n", "\n")
-}
-
 pub fn top_level() -> PathBuf {
     let mut git = Command::new("git");
     git.args(["rev-parse", "--show-toplevel"]);
     let output = git.output().ok().filter(|found| found.status.success());
     let text = output.and_then(|found| String::from_utf8(found.stdout).ok());
     text.map_or_else(|| ".".into(), |root| root.trim_end().into())
-}
-
-fn unreadable(cause: impl ToString) -> ReadError {
-    ReadError {
-        message: cause.to_string(),
-    }
 }

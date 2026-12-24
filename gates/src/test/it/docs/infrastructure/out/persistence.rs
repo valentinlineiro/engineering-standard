@@ -1,3 +1,5 @@
+mod history;
+
 use gate::docs::application::check_documentation::CheckDocumentation;
 use gate::docs::domain::snapshot::{Parts, Snapshot, Violation};
 use gate::docs::infrastructure::out::persistence::GitRepository;
