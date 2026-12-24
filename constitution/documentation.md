@@ -7,11 +7,13 @@ The human approves changes of intent, not routine steps: intent is written in co
 
 | file | standard | cut or added |
 |---|---|---|
-| `README.md` | Standard Readme, `spec.md` at bef4320 | cut: matching the forge's description (tool binding); example code linted as project code (not language-neutral); external links move to DOC-4; requirements about meaning move to JDG-3 |
+| `README.md` | Standard Readme, `spec.md` at bef4320 | cut: matching the forge's description (tool binding) and the repository, folder or package name (a checkout can have any name); example code linted as project code (not language-neutral); external links move to DOC-4; requirements about meaning move to JDG-3 |
 | `docs/development.md` | arc42 9.1.3: `Context and Scope`, `Deployment View`, `Cross-cutting Concepts`, `Risks and Technical Debts` | cut: what product.md, the constitution, the tests or the decision records already hold |
 | `docs/decisions/NNNN-*.md` | MADR 4.0.0 | added: an accepted record is superseded, never edited, to keep the history of why |
 | `docs/product.md` | req42 2.0.2: `Business Goals`, `Stakeholder`, `Scope`, `Quality Requirements`, `Constraints`, `Domain Terminology`, `Risks & Assumptions` | cut: backlog (tracker), supporting models, assets, teams (nothing checks them). Added: `Non-goals` as a subsection of `Scope`, so the builder knows what to refuse; a `Critical Journeys` section, for E2E-2 |
 | `docs/roadmap.md` | req42 2.0.2: `Roadmap` | cut: who delivers (nothing checks it); dates, replaced by order, since an expired date forces an approval that changes no intent. Added: each item names its goal and its work item; a finished item is not removed for being finished |
+
+The checks skip `fixtures/` directories, which hold deliberate violations. A documentation repository, in Standard Readme's sense, has no file under a `src/` directory. A license owner is marked by `©`, `(c)` or `Copyright`.
 
 Goals carry ids `G-<n>` and critical journeys ids `J-<n>`. A section with nothing to say reads `None, because <reason>`. Templates derived from arc42 and req42 keep their attribution and CC BY-SA 4.0 licence.
 

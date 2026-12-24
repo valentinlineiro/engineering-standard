@@ -1,0 +1,75 @@
+use gate::docs::domain::snapshot::{Parts, Snapshot, Violation};
+use gate::docs::infrastructure::out::persistence::markdown::{Source, parse};
+
+pub const README: &str = "# thing-doer\n\nDoes things.\n\n## Contributing\n\nAsk in the tracker; changes are accepted.\n\n## License\n\nMIT © Ada\n";
+pub const PRODUCT: &str = "# Product\n\n## Business Goals\n\n- G-1, speed.\n\n## Stakeholder\n\nOwner.\n\n## Scope\n\nAll.\n\n### Non-goals\n\nNone, because new.\n\n## Quality Requirements\n\nFast.\n\n## Constraints\n\nNone, because new.\n\n## Domain Terminology\n\nThing.\n\n## Risks & Assumptions\n\nNone, because new.\n\n## Critical Journeys\n\n- J-1 A thing is done.\n";
+pub const ROADMAP: &str = "# Roadmap\n\n## Roadmap\n\n1. Do it. Goal G-1. Work item: #2.\n";
+pub const DEVELOPMENT: &str = "# Development\n\n## Context and Scope\n\nA.\n\n## Deployment View\n\nB.\n\n## Cross-cutting Concepts\n\nC.\n\n## Risks and Technical Debts\n\nD.\n";
+
+pub struct Page {
+    pub path: &'static str,
+    pub text: String,
+}
+
+pub struct Repo {
+    parts: Parts,
+}
+
+impl Repo {
+    pub fn conformant() -> Self {
+        let pages = [
+            ("README.md", README),
+            ("docs/product.md", PRODUCT),
+            ("docs/roadmap.md", ROADMAP),
+            ("docs/development.md", DEVELOPMENT),
+        ];
+        let parts = Parts {
+            documents: pages.map(document).to_vec(),
+            paths: pages.map(|page| page.0.to_string()).to_vec(),
+            journeys: vec!["J-1 A thing is done".to_string()],
+        };
+        Self { parts }
+    }
+
+    pub fn with(mut self, page: Page) -> Self {
+        self.parts.documents.retain(|kept| kept.path != page.path);
+        self.parts.paths.push(page.path.to_string());
+        self.parts.documents.push(document((page.path, &page.text)));
+        self
+    }
+
+    pub fn without(mut self, path: &str) -> Self {
+        self.parts.documents.retain(|kept| kept.path != path);
+        self
+    }
+
+    pub fn with_path(mut self, path: &str) -> Self {
+        self.parts.paths.push(path.to_string());
+        self
+    }
+
+    pub fn with_journeys(mut self, lines: &[&str]) -> Self {
+        self.parts.journeys = lines.iter().map(|line| line.to_string()).collect();
+        self
+    }
+
+    pub fn violations(self) -> Vec<Violation> {
+        Snapshot::new(self.parts).check().violations
+    }
+}
+
+fn document(page: (&str, &str)) -> gate::docs::domain::snapshot::Document {
+    let source = Source {
+        path: page.0.to_string(),
+        text: page.1.to_string(),
+    };
+    parse(source)
+}
+
+pub fn violation(line: (&'static str, &str, &str)) -> Violation {
+    Violation {
+        rule: line.0,
+        path: line.1.to_string(),
+        message: line.2.to_string(),
+    }
+}

@@ -1,0 +1,110 @@
+use super::{Document, Finding, Parts, Violation};
+
+const DOCUMENTS: [(&str, &[&str]); 3] = [
+    (
+        "docs/development.md",
+        &[
+            "Context and Scope",
+            "Deployment View",
+            "Cross-cutting Concepts",
+            "Risks and Technical Debts",
+        ],
+    ),
+    (
+        "docs/product.md",
+        &[
+            "Business Goals",
+            "Stakeholder",
+            "Scope",
+            "Non-goals",
+            "Quality Requirements",
+            "Constraints",
+            "Domain Terminology",
+            "Risks & Assumptions",
+            "Critical Journeys",
+        ],
+    ),
+    ("docs/roadmap.md", &["Roadmap"]),
+];
+const RECORD: [&str; 3] = [
+    "Context and Problem Statement",
+    "Considered Options",
+    "Decision Outcome",
+];
+
+struct Expected<'a> {
+    document: &'a Document,
+    headings: &'a [&'a str],
+}
+
+pub fn check(parts: &Parts) -> Vec<Violation> {
+    let mut found = documents(parts);
+    let records = parts.documents.iter().filter(|kept| kept.is_record());
+    found.extend(records.flat_map(record));
+    let product = parts.document("docs/product.md");
+    found.extend(product.into_iter().flat_map(identified));
+    found
+}
+
+fn documents(parts: &Parts) -> Vec<Violation> {
+    let checked = |(path, headings): &(&str, &[&str])| match parts.document(path) {
+        Some(document) => headed(Expected { document, headings }),
+        None => vec![finding(Finding {
+            path,
+            message: "missing document".to_string(),
+        })],
+    };
+    DOCUMENTS.iter().flat_map(checked).collect()
+}
+
+pub fn unassessed(_parts: &Parts) -> Vec<Violation> {
+    let message = "template text cannot be assessed until templates exist".to_string();
+    vec![finding(Finding {
+        path: "docs",
+        message,
+    })]
+}
+
+fn finding(found: Finding) -> Violation {
+    found.under("DOC-2")
+}
+
+fn headed(expected: Expected) -> Vec<Violation> {
+    let document = expected.document;
+    let problem = |title: &&str| {
+        let message = match document.section(title) {
+            None => format!("missing heading {title}"),
+            Some(section) if section.body.trim().is_empty() => format!("empty section {title}"),
+            Some(_) => return None,
+        };
+        let path = &document.path;
+        Some(finding(Finding { path, message }))
+    };
+    expected.headings.iter().filter_map(problem).collect()
+}
+
+fn record(document: &Document) -> Vec<Violation> {
+    let headings = &RECORD;
+    let mut found = headed(Expected { document, headings });
+    let absent = finding(Finding {
+        path: &document.path,
+        message: "record without status".to_string(),
+    });
+    found.extend(document.status().is_none().then_some(absent));
+    found
+}
+
+fn identified(document: &Document) -> Vec<Violation> {
+    let kinds = [
+        ("Business Goals", "G-", "goal"),
+        ("Critical Journeys", "J-", "journey"),
+    ];
+    let problem = |(title, prefix, kind): (&str, &str, &str)| {
+        let section = document.section(title)?;
+        let named = section.items().any(|item| item.starts_with(prefix));
+        let message = format!("no {kind} id");
+        let path = &document.path;
+        (!named).then(|| finding(Finding { path, message }))
+    };
+    kinds.into_iter().filter_map(problem).collect()
+}

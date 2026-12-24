@@ -1,0 +1,25 @@
+[package]
+name = "gate"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Runs the checks of the engineering standard"
+
+[lib]
+path = "src/main/lib.rs"
+
+[[bin]]
+name = "gate"
+path = "src/main/main.rs"
+
+[[test]]
+name = "unit"
+path = "src/test/unit/main.rs"
+
+[[test]]
+name = "it"
+path = "src/test/it/main.rs"
+
+[dependencies]
+pulldown-cmark = "0.13.6"
+spdx = "0.13.8"

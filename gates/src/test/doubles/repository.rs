@@ -1,0 +1,24 @@
+use gate::docs::application::repository::Repository;
+use gate::docs::domain::snapshot::{Parts, ReadError, Snapshot};
+
+pub struct UnreadableRepository;
+
+impl Repository for UnreadableRepository {
+    fn snapshot(&self) -> Result<Snapshot, ReadError> {
+        Err(ReadError {
+            message: "boom".to_string(),
+        })
+    }
+}
+
+pub struct EmptyRepository;
+
+impl Repository for EmptyRepository {
+    fn snapshot(&self) -> Result<Snapshot, ReadError> {
+        Ok(Snapshot::new(Parts {
+            documents: Vec::new(),
+            paths: Vec::new(),
+            journeys: Vec::new(),
+        }))
+    }
+}

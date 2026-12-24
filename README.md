@@ -2,7 +2,23 @@
 
 A language-neutral engineering standard that lets a human supervise instead of approving each step.
 
-Today the repository holds the standard and its documentation. No check enforces it yet: see the [roadmap](docs/roadmap.md).
+The repository holds the standard, its documentation and the first checks. Nothing runs them automatically yet: see the [roadmap](docs/roadmap.md).
+
+## Install
+
+Needs a Rust toolchain with Cargo, and git.
+
+```sh
+cargo build --release --manifest-path gates/Cargo.toml
+```
+
+## Usage
+
+```sh
+cargo run --quiet --manifest-path gates/Cargo.toml -- --help
+```
+
+Run `gates/target/release/gate docs` at the root of a repository. It checks DOC-1, DOC-2, DOC-3, DOC-7 and DOC-9 over its tracked files and exits 0 (pass), 1 (fail) or 2 (not assessed).
 
 ## Contents
 

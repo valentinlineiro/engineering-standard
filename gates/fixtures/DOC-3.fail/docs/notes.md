@@ -1,0 +1,3 @@
+# Notes
+
+[see](gone.md)
