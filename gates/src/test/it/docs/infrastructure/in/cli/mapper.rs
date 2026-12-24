@@ -21,7 +21,6 @@ fn shouldPassWhenReportIsEmpty() {
     };
     let result = outcome(Ok(Report {
         violations: Vec::new(),
-        unassessed: Vec::new(),
     }));
     assert_eq!(result, expected);
 }

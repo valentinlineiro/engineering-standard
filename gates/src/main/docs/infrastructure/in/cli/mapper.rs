@@ -28,26 +28,15 @@ pub fn usage(status: u8) -> Outcome {
 }
 
 fn reported(report: Report) -> Outcome {
-    let failed = report.violations.iter().map(|found| line(("fail", found)));
-    let unknown = report
-        .unassessed
-        .iter()
-        .map(|found| line(("not-assessed", found)));
-    let lines = failed.chain(unknown).collect();
-    let clean = if report.unassessed.is_empty() {
-        PASS
-    } else {
-        NOT_ASSESSED
-    };
+    let lines = report.violations.iter().map(line).collect();
     let status = if report.violations.is_empty() {
-        clean
+        PASS
     } else {
         FAIL
     };
     Outcome { status, lines }
 }
 
-fn line(entry: (&str, &Violation)) -> String {
-    let (verdict, found) = entry;
-    format!("{verdict} {} {}: {}", found.rule, found.path, found.message)
+fn line(found: &Violation) -> String {
+    format!("fail {} {}: {}", found.rule, found.path, found.message)
 }

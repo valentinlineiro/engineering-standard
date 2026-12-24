@@ -84,3 +84,33 @@ fn shouldReportHeadingWhenItIsQuoted() {
     );
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldReportTemplateTextWhenAPlaceholderRemains() {
+    let expected = vec![violation(("DOC-2", "docs/development.md", "template text"))];
+    let result = development(kit::DEVELOPMENT.replace("B.", "{{fill: where}}")).violations();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportTemplateTextWhenReadmeKeepsAPlaceholder() {
+    let expected = vec![violation(("DOC-2", "README.md", "template text"))];
+    let result = readme_with_placeholder().violations();
+    assert_eq!(result, expected);
+}
+
+fn readme_with_placeholder() -> Repo {
+    let page = Page {
+        path: "README.md",
+        text: kit::README.replace("Ask", "{{fill: where}} Ask"),
+    };
+    conformant().with(page)
+}
+
+#[test]
+fn shouldReportNothingWhenPlaceholderIsQuotedAsCode() {
+    let expected = Vec::new();
+    let result =
+        development(kit::DEVELOPMENT.replace("B.", "Blanks are `{{fill: ...}}`.")).violations();
+    assert_eq!(result, expected);
+}
