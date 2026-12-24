@@ -1,6 +1,6 @@
 # Security rules: design
 
-Status: approved by the owner.
+Status: approved by the owner; corrected after review. `constitution/security.md` is authoritative for the wording of each rule and its references.
 
 ## Intent
 
@@ -16,35 +16,27 @@ The security axis has no rule, so the system stops nothing on it. Add few rules 
 
 A new part, `constitution/security.md`, listed under Parts.
 
-| id | class | phase | measure | limit | reference |
-|---|---|---|---|---|---|
-| SEC-1 | A | hook | a secret in the tree or in the history | 0 | OSPS Baseline v2026.08.28, BR-07.01 |
-| SEC-2 | A | pr | a dependency, direct or transitive, with a published vulnerability; nightly over main too | 0 | OSPS Baseline v2026.08.28 |
-| SEC-3 | A | pr | a static security analysis finding | 0 | OSPS Baseline v2026.08.28 |
-| SEC-4 | A | pr | automation where a change not yet accepted can read a secret, or a job holds more permission than it uses | 0 | OSPS Baseline v2026.08.28, BR-01 |
-| SEC-5 | A | ship | deploying an artifact whose build provenance is missing or does not verify | 0 | SLSA 1.2, Build L2 |
-| SEC-6 | A | rc | no ASVS level of at least 1 declared under `Quality Requirements` in `docs/product.md`, or a requirement of that level with neither a test nor an approved exclusion | 0 | OWASP ASVS 5.0.0 |
+| id | phase | what it stops |
+|---|---|---|
+| SEC-1 | hook | secrets in tree or history |
+| SEC-2 | pr | vulnerable or malicious dependencies |
+| SEC-3 | pr | static security findings |
+| SEC-4 | pr | automation that exposes secrets or permissions |
+| SEC-5 | ship | artifacts without verified provenance |
+| SEC-6 | rc | ASVS requirements with no evidence |
+| SEC-7 | nightly | SEC-2 on main, so an advisory on an idle branch is seen |
 
 The constitution names no scanner: the adapter or `gates/forge/` binds each rule to a tool. A rule whose tool cannot run is not-assessed.
 
-The six enter `pending-rules` in the same change, dated 2027-06-22. SEC-2 and SEC-3 are the cheapest to check and SEC-6 the most valuable.
+The seven enter `pending-rules` in the same change, dated 2027-06-22. SEC-2 and SEC-3 are the cheapest to check and SEC-6 the most valuable.
 
 ## Exceptions
 
-SUP-1 stays: no suppression in code. A false positive or a vulnerability with no fix is recorded outside the code, in a root file `exceptions`, a control path, so only the owner accepts it. One per line: rule, subject, expiry, reason.
-
-| rule | what may be excepted | expiry |
-|---|---|---|
-| SEC-1 | a false positive, or a secret already revoked (history may not be rewritable) | none |
-| SEC-2, SEC-3 | one finding | at most 180 days |
-| SEC-6 | one requirement or one whole chapter that does not apply | none |
-| SEC-4, SEC-5 | nothing | |
-
-An expired or unused line fails. This settles the exceptions topic for security only.
+SUP-1 stays: no suppression in code. What a tool cannot clear is recorded in a root file `exceptions`, a control path, so only the owner accepts it. A false positive or an unexploitable finding does not expire; an accepted real one does, within 180 days.
 
 ## SEC-6 mapping
 
-A root file `asvs`, one line per covered requirement: requirement id and test path. It is not a control path: adding coverage changes no intent. The check confirms that the level's requirements are all mapped or excepted and that each test exists.
+A root file `asvs` maps each requirement to a test or, when the requirement asks for documentation, to a heading. It is not a control path: adding coverage changes no intent.
 
 ## Risks
 

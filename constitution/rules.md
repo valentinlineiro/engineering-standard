@@ -64,7 +64,7 @@ Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook
 `rc`: an `-rc.N` artifact is cut from main on demand; smoke and all e2e run on it.
 `release`: the same artifact (same digest) is promoted to a final version; nothing is rebuilt.
 `ship`: deploy to production; only final versions.
-`nightly`: full mutation, IT-2, drift, external links.
+`nightly`: full mutation, IT-2, drift, external links, dependency vulnerabilities on main.
 
 ## Open
 gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language: element kinds, dependency resolution, banned APIs, tools; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (the layout fits services only; none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1, JDG-2 and JDG-3 calibration sets.
