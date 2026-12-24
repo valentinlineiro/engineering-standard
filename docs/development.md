@@ -18,6 +18,7 @@ None, because the constitution and the [decision records](decisions/) hold them.
 - The gate reads the rules of the repository it runs in, so a product cannot use it before the pilot.
 - CTL-1 is not enforced against a builder that holds the owner's credentials: it can approve its own change.
 - The required check `ctl-1` can be impersonated: a change that adds its own job with that name can be merged while the owner's approval is pending (tested on 2026-12-24). Until a code owner review with a separate builder identity replaces it, CTL-1 warns but does not block.
+- OPS-4 and OPS-5 escalate, and an escalation does not change the exit status of the gate; the approval job has to cover them when they get a check.
 - GitHub blocks `pull_request_target` in public repositories by default. The repository's Actions policy allows it for `control.yml`; that setting lives outside the repository, and without it `ctl-1` never reports.
 - The gate is code with no Rust adapter, so the code and test rules are not assessed on it.
 - The judge has no calibration set.

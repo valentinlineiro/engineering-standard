@@ -18,6 +18,8 @@ fixtures/
 control-paths
 pending-rules
 exceptions
+sensitive
+slo/
 journeys
 docs/product.md
 docs/roadmap.md
