@@ -18,6 +18,7 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 - Control files are read-only to the builder: the paths listed in Layout / Control paths. A diff touching one stops the run (CTL-1). In the factory they are also mounted read-only, because CTL-1 runs at `pr` and the hook is bypassable. `docs/product.md`, `docs/roadmap.md` and `journeys` are the exception to read-only: the builder proposes a change to them, in a change without production code (DOC-8), and CTL-1 escalates it.
 - Limits come from principle (Clean Code, the constitution), never from the state of existing code. A rule applies to the whole tree. A repo adopting a rule that its code violates enters a migration: the violations are listed with an expiry date, set when the rule is adopted (180 days), the list may only shrink, and a violation past its date blocks. Nothing stays frozen forever.
 - A repository whose gate does not yet check every rule lists the others in `pending-rules`, one id and date each, at most 180 days ahead. A listed rule is reported `pending` and does not block until its date has passed. The list may only shrink and no date may move later, except for a rule introduced by the same change. A rule neither checked nor listed is not-assessed.
+- A finding that cannot be fixed is never suppressed in code. It is recorded in the file `exceptions` at the root, a control path, one per line: rule, subject, expiry date or `-`, reason. Only a rule that says what may be excepted accepts one. An expired or unused line fails.
 - A rule that fails is retried by the builder at most 3 times, then the run escalates to the human with the failing rule and evidence.
 - Each phase runs the test levels assigned to it: `hook` unit; `pr` unit and integration; `rc` end to end.
 - Principles (no checks): minimal code, simplest implementation, patterns are tools, ties broken by fewer abstractions, fewer dependencies, clearer names, lowest test level that proves the behaviour. They are the tie-break text of JDG-1.
@@ -29,6 +30,7 @@ Every part is equally binding.
 - [code.md](code.md): architecture and domain, errors, code.
 - [tests.md](tests.md): tests at every level, doubles, end to end, release and ship.
 - [documentation.md](documentation.md): the documents and their rules.
+- [security.md](security.md): secrets, dependencies, analysis, automation, provenance and ASVS.
 
 ## Layout
 Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed, so nothing about it is declared per repo. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
@@ -46,7 +48,7 @@ src/test/{unit,it,e2e,doubles,kit}/              unit and it mirror src/main by 
 ```
 Not checked by the layout: anything outside `src/`, type-declaration-only files, and generated code, which must be reproducible (the generator command is a control path, CI regenerates and diffs, and only `infrastructure/` may depend on it).
 
-Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook configuration, the configuration of every check, formatter, type checker, test runner and mutation tool, the dependency manifest (all keys) and its lock, the registry configuration, the ownership file, the per-layer dependency allowlist, the test kit, `externals`, `journeys`, `e2e.lock`, the generator list, the DOC-6 long-running declarations, `docs/product.md`, `docs/roadmap.md`, the document templates, `pending-rules`, the adapter and the checker themselves. The adapter lists the concrete paths for its language. The file `control-paths` at the root holds them, one per line, a trailing `/` covering a folder; the check reads it from the base branch.
+Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook configuration, the configuration of every check, formatter, type checker, test runner and mutation tool, the dependency manifest (all keys) and its lock, the registry configuration, the ownership file, the per-layer dependency allowlist, the test kit, `externals`, `journeys`, `e2e.lock`, the generator list, the DOC-6 long-running declarations, `docs/product.md`, `docs/roadmap.md`, the document templates, `pending-rules`, `exceptions`, the adapter and the checker themselves. The adapter lists the concrete paths for its language. The file `control-paths` at the root holds them, one per line, a trailing `/` covering a folder; the check reads it from the base branch.
 
 ## Judge
 | id | class | phase | measure | limit |

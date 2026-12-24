@@ -25,6 +25,7 @@ The constitution, the adapters that bind it to a language, the gates that run it
 ## Quality Requirements
 
 - A person can read any one document in about ten minutes (DOC-9).
+- Security: OWASP ASVS 5.0.0, level 1.
 
 ## Constraints
 

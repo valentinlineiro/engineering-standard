@@ -1,6 +1,6 @@
 # Security rules: design
 
-Status: the six rules and the ASVS level 1 floor are approved by the owner. Everything marked **(proposed)** is not yet.
+Status: approved by the owner.
 
 ## Intent
 
@@ -29,7 +29,7 @@ The constitution names no scanner: the adapter or `gates/forge/` binds each rule
 
 The six enter `pending-rules` in the same change, dated 2027-06-22. SEC-2 and SEC-3 are the cheapest to check and SEC-6 the most valuable.
 
-## Exceptions (proposed)
+## Exceptions
 
 SUP-1 stays: no suppression in code. A false positive or a vulnerability with no fix is recorded outside the code, in a root file `exceptions`, a control path, so only the owner accepts it. One per line: rule, subject, expiry, reason.
 
@@ -42,7 +42,7 @@ SUP-1 stays: no suppression in code. A false positive or a vulnerability with no
 
 An expired or unused line fails. This settles the exceptions topic for security only.
 
-## SEC-6 mapping (proposed)
+## SEC-6 mapping
 
 A root file `asvs`, one line per covered requirement: requirement id and test path. It is not a control path: adding coverage changes no intent. The check confirms that the level's requirements are all mapped or excepted and that each test exists.
 
