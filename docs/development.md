@@ -19,7 +19,6 @@ None, because nothing is built or deployed: the files are read from the reposito
 - No rule is checked automatically, so by the constitution's own convention this repository is not assessed, and compliance is only what a reader verifies.
 - The judge has no calibration set.
 - No end to end test exists for the critical journeys (E2E-2).
-- Roadmap items have no work item yet (DOC-2).
 
 ---
 
