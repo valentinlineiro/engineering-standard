@@ -1,6 +1,6 @@
-use gate::docs::application::changes::Changes;
-use gate::docs::domain::change::Change;
-use gate::docs::domain::shared::ReadError;
+use gate::checks::application::changes::Changes;
+use gate::checks::domain::change::Change;
+use gate::checks::domain::shared::ReadError;
 
 pub struct UnreadableChanges;
 

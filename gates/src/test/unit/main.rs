@@ -1,4 +1,4 @@
-mod docs;
+mod checks;
 #[path = "../doubles/mod.rs"]
 mod doubles;
 #[path = "../kit/mod.rs"]

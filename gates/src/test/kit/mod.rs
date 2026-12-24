@@ -1,5 +1,5 @@
-use gate::docs::domain::snapshot::{Parts, Snapshot, Violation};
-use gate::docs::infrastructure::out::persistence::markdown::{Source, parse};
+use gate::checks::domain::snapshot::{Parts, Snapshot, Violation};
+use gate::checks::infrastructure::out::persistence::markdown::{Source, parse};
 
 pub const README: &str = "# thing-doer\n\nDoes things.\n\n## Contributing\n\nAsk in the tracker; changes are accepted.\n\n## License\n\nMIT © Ada\n";
 pub const PRODUCT: &str = "# Product\n\n## Business Goals\n\n- G-1, speed.\n\n## Stakeholder\n\nOwner.\n\n## Scope\n\nAll.\n\n### Non-goals\n\nNone, because new.\n\n## Quality Requirements\n\nFast.\n\n## Constraints\n\nNone, because new.\n\n## Domain Terminology\n\nThing.\n\n## Risks & Assumptions\n\nNone, because new.\n\n## Critical Journeys\n\n- J-1 A thing is done.\n";
@@ -65,7 +65,7 @@ impl Repo {
 type Named<'a> = (&'a str, &'a str);
 pub type Line<'a> = (&'static str, &'a str, &'a str);
 
-fn document(page: Named) -> gate::docs::domain::snapshot::Document {
+fn document(page: Named) -> gate::checks::domain::snapshot::Document {
     let source = Source {
         path: page.0.to_string(),
         text: page.1.to_string(),
