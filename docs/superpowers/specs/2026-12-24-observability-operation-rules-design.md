@@ -1,6 +1,6 @@
 # Observability and operation rules: design
 
-Status: the nine rules are approved by the owner as a base. Everything marked **(proposed)** is not yet.
+Status: approved by the owner. `constitution/operation.md` is authoritative for the wording of each rule.
 
 ## Intent
 
@@ -38,11 +38,11 @@ Each objective is a line under `Quality Requirements` in `docs/product.md`: jour
 
 The declared events and attributes are a registry in the repository, not a control path: adding telemetry changes no intent.
 
-## OPS-4 (proposed)
+## OPS-4
 
 A gate cannot tell a fix from a feature, and whoever writes the change would label it. So with a budget spent, or one that cannot be read, OPS-4 does not block: it escalates, and the owner merges fixes and security changes only.
 
-## Sensitive data (proposed)
+## Sensitive data
 
 A root file `sensitive`, a control path, lists the attribute names or patterns that are sensitive. Kept in the registry, the builder could drop a mark and pass OBS-5.
 
