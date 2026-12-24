@@ -15,6 +15,8 @@
 
 The constitution, the adapters that bind it to a language, the gates that run it, `examples/` (a conformant project and one minimal violation per rule) and `self/` (checks only for this repository). It meets two external systems: a tracker, which holds work items and progress, and a forge, which holds change proposals and their approval.
 
+Deploys: nothing.
+
 ### Non-goals
 
 - Inventing formats where a published standard exists.

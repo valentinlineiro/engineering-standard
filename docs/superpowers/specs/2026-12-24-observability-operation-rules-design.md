@@ -10,7 +10,7 @@ Nothing in the constitution says what a running product must emit or how it is o
 
 - Leave it to each product: no rule to check, and the system stops nothing.
 - Require the full SRE practice and every OpenTelemetry signal: much of it gives no limit that can block.
-- **Chosen:** nine rules a check can decide, referencing OpenTelemetry and the Google SRE Workbook. DORA metrics give no blocking limit; no published version of OpenSLO or OpenFeature was found, so none is referenced.
+- **Chosen:** nine rules a check can decide, referencing OpenTelemetry and the Google SRE Workbook. DORA metrics give no blocking limit; no published version of OpenSLO was found and OpenFeature is before 1.0, so neither is referenced.
 
 ## Rules
 
@@ -27,6 +27,8 @@ A new part, `constitution/operation.md`.
 | OPS-2 | ship | deploying with no multiwindow, multi-burn-rate alert for each objective | SRE Workbook, alerting on SLOs |
 | OPS-3 | ship | a deployment that fires the fast-burn alert and is not reverted without a human | SRE Workbook |
 | OPS-4 | pr | a change while an error budget is spent | SRE Workbook, error budget policy |
+
+Review added OPS-5, OPS-4 at `ship`; OPS does not apply to a repository that deploys nothing; `slo/` is a control path.
 
 All enter `pending-rules` dated 2027-06-22. The SRE Workbook is CC BY-NC-ND 4.0, so it is linked and never copied. No exception is accepted for these rules.
 
