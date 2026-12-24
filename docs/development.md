@@ -16,7 +16,8 @@ None, because the constitution and the [decision records](decisions/) hold them.
 
 - DOC-4 and DOC-6 have no check, and only the documentation rules and CTL-1 have one.
 - CTL-1 is not enforced against a builder that holds the owner's credentials: it can approve its own change.
-- It is untested whether another workflow with a job named `ctl-1` satisfies the required check.
+- The required check `ctl-1` can be impersonated: a change that adds its own job with that name can be merged while the owner's approval is pending (tested on 2026-12-24). Until a code owner review with a separate builder identity replaces it, CTL-1 warns but does not block.
+- GitHub blocks `pull_request_target` in public repositories by default. The repository's Actions policy allows it for `control.yml`; that setting lives outside the repository, and without it `ctl-1` never reports.
 - The gate is code with no Rust adapter, so the code and test rules are not assessed on it.
 - The judge has no calibration set.
 - No end to end test exists for the critical journeys (E2E-2).
