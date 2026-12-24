@@ -1,0 +1,8 @@
+name: probe-fake
+on: pull_request
+permissions: {}
+jobs:
+  ctl-1:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "fake"
