@@ -2,7 +2,7 @@
 
 ## Business Goals
 
-- G-1, human on the loop. Purpose: the system stops itself and the human only supervises. Advantage: the human's time goes to intent, not to reviewing every step. Metric: documentation changes that needed a human approval and did not change intent; target none.
+- G-1, human on the loop. Purpose: the system stops itself and the human only supervises. Advantage: the human's time goes to intent, not to reviewing every step. Metric: human interventions that did not change intent; target none.
 - G-2, adoptable. Purpose: a product can take the standard and run under it. Advantage: rules are written once and reused. Metric: products running every rule that applies to them; target at least one.
 
 ## Stakeholder
