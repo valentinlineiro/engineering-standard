@@ -1,4 +1,4 @@
-<!-- Structure derived from req42 2.0.2 (https://github.com/Hruschka/req42-framework) by Peter Hruschka and Gernot Starke, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), with sections cut and added. Keep this notice. A section with nothing to say reads "None, because <reason>". -->
+<!-- Structure derived from req42 2.0.2 (https://github.com/Hruschka/req42-framework) by Peter Hruschka and Gernot Starke, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), with sections cut and added. Keep this notice; the document is under the same licence. A section with nothing to say reads "None, because <reason>"; Business Goals and Critical Journeys always need their ids. -->
 
 # Product
 
@@ -38,6 +38,6 @@
 
 ## Critical Journeys
 
-<!-- One per line, with its id. The same lines go in the `journeys` file; each needs an end to end test. -->
+<!-- One per line, with its id. The `journeys` file holds the same text without the leading "- "; each needs an end to end test. -->
 
 - J-1 {{fill: who does what}}

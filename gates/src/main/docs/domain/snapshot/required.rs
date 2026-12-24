@@ -1,6 +1,7 @@
 use super::{Document, Finding, Parts, Violation};
 
 const PLACEHOLDER: &str = "{{fill:";
+const QUOTED: &str = "`{{fill:";
 const DOCUMENTS: [(&str, &[&str]); 3] = [
     (
         "docs/development.md",
@@ -61,7 +62,7 @@ fn documents(parts: &Parts) -> Vec<Violation> {
 
 fn templated(parts: &Parts) -> Vec<Violation> {
     let checked = parts.documents.iter().filter(|kept| is_checked(kept));
-    let unfilled = checked.filter(|kept| kept.text.contains(PLACEHOLDER));
+    let unfilled = checked.filter(|kept| is_unfilled(&kept.text));
     let report = |document: &Document| {
         finding(Finding {
             path: &document.path,
@@ -69,6 +70,11 @@ fn templated(parts: &Parts) -> Vec<Violation> {
         })
     };
     unfilled.map(report).collect()
+}
+
+fn is_unfilled(text: &str) -> bool {
+    let unquoted = text.replace(QUOTED, "");
+    unquoted.contains(PLACEHOLDER)
 }
 
 fn is_checked(document: &Document) -> bool {

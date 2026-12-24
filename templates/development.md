@@ -1,4 +1,4 @@
-<!-- Structure derived from arc42 9.1.3 (https://arc42.org) by Peter Hruschka and Gernot Starke, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), with sections cut. Keep this notice. A section with nothing to say reads "None, because <reason>". -->
+<!-- Structure derived from arc42 9.1.3 (https://arc42.org) by Peter Hruschka and Gernot Starke, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), with sections cut. Keep this notice; the document is under the same licence. A section with nothing to say reads "None, because <reason>". -->
 
 # Development
 

@@ -106,3 +106,11 @@ fn readme_with_placeholder() -> Repo {
     };
     conformant().with(page)
 }
+
+#[test]
+fn shouldReportNothingWhenPlaceholderIsQuotedAsCode() {
+    let expected = Vec::new();
+    let result =
+        development(kit::DEVELOPMENT.replace("B.", "Blanks are `{{fill: ...}}`.")).violations();
+    assert_eq!(result, expected);
+}
