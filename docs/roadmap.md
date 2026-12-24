@@ -6,9 +6,12 @@ In order.
 
 1. Checks for the documentation rules, with fixtures, run on this repository. Goal G-1. Work item: #2.
 2. Document templates, taken from this repository's documents. Goal G-2. Work item: #3.
-3. Calibration sets for the judge rubrics. Goal G-1. Work item: #4.
-4. Gate and adapter contract, and a first adapter. Goal G-2. Work item: #5.
-5. Cross-cutting topics the constitution does not cover yet, such as security and observability. Goal G-2. Work item: #6.
+3. A gate that knows every rule and reports each as passed, failed or not assessed, by phase. Goal G-1. Work item: #5.
+4. A Rust adapter, rule by rule, run on `gates/`: code and test rules first. Goal G-1. Work item: #5.
+5. A pilot on one product. Goal G-2. Work item: #15.
+6. Calibration sets for the judge rubrics. Goal G-1. Work item: #4.
+7. The full cycle: end to end, release, ship and nightly checks. Goal G-1. Work item: #16.
+8. Cross-cutting topics the constitution does not cover yet, such as security and observability, and what a product needs to adopt it: versioning and a licence. Goal G-2. Work item: #6.
 
 ---
 
