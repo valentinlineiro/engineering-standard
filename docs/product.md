@@ -28,7 +28,7 @@ The constitution, the adapters that bind it to a language, the gates that run it
 
 ## Constraints
 
-- The repository is private.
+- The repository is public and unlicensed: others may read it, not reuse it.
 
 ## Domain Terminology
 

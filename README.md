@@ -2,7 +2,7 @@
 
 A language-neutral engineering standard that lets a human supervise instead of approving each step.
 
-The repository holds the standard, its documentation and the first checks. Nothing runs them automatically yet: see the [roadmap](docs/roadmap.md).
+The repository holds the standard, its documentation and the first checks. They run on every change proposal and on `main`; see the [roadmap](docs/roadmap.md) for what is missing.
 
 ## Install
 
@@ -30,7 +30,7 @@ Run `gates/target/release/gate docs` at the root of a repository. It checks DOC-
 
 ## Contributing
 
-Questions and proposals go to the repository's issue tracker. This is a private repository: changes are accepted only from people the owner has invited, as change proposals that the owner approves.
+Questions and proposals go to the repository's issue tracker. Changes are accepted only from people the owner has invited, as change proposals that the owner approves.
 
 ## License
 

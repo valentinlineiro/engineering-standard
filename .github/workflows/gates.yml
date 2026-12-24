@@ -1,0 +1,21 @@
+name: gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: cargo fmt --manifest-path gates/Cargo.toml --check
+      - run: cargo clippy --manifest-path gates/Cargo.toml --locked -- -D warnings
+      - run: cargo test --manifest-path gates/Cargo.toml --locked
+      - run: cargo run --release --manifest-path gates/Cargo.toml --locked -- docs
