@@ -1,6 +1,6 @@
 # Documentation: design
 
-Status: approved 2026-12-24. The rules live in `constitution/rules.md`.
+Status: approved 2026-12-24. The rules live in `constitution/rules.md`, which supersedes this document where they differ.
 
 ## Intent
 A product adopting the standard has documentation that stays true with a human on the loop:
@@ -65,5 +65,4 @@ Every A rule gets `.pass` and `.fail` fixtures. Checks are language-neutral and 
 - No line limit on documents: the standard has none. "Curated" is left to JDG-3.
 
 ## Open
-1. DOC-6 with long-running commands (starting a server) needs a success criterion.
-2. JDG-3 needs a calibration set.
+1. JDG-3 needs a calibration set.
