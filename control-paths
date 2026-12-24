@@ -1,0 +1,11 @@
+# CTL-1: a change touching one of these needs the owner's approval.
+# Read from the base branch, so a change cannot remove its own entry.
+# One path per line; a trailing slash covers everything under it.
+constitution/
+gates/
+templates/
+.github/
+control-paths
+journeys
+docs/product.md
+docs/roadmap.md

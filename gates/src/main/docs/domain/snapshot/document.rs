@@ -1,4 +1,4 @@
-const RECORD_DIGITS: usize = 4;
+use super::super::shared::is_record;
 
 #[derive(Clone)]
 pub struct Body {
@@ -42,12 +42,7 @@ impl Document {
     }
 
     pub fn is_record(&self) -> bool {
-        let name = self
-            .path
-            .strip_prefix("docs/decisions/")
-            .unwrap_or_default();
-        let digits = name.chars().take_while(char::is_ascii_digit).count();
-        digits == RECORD_DIGITS && name[digits..].starts_with('-')
+        is_record(&self.path)
     }
 
     pub fn status(&self) -> Option<&str> {

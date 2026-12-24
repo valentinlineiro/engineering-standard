@@ -14,7 +14,7 @@ None, because the constitution and the [decision records](decisions/) hold them.
 
 ## Risks and Technical Debts
 
-- Only DOC-1, DOC-2, DOC-3, DOC-7 and DOC-9 have checks.
+- DOC-4 and DOC-6 have no check, and only the documentation rules and CTL-1 have one.
 - The gate is code with no Rust adapter, so the code and test rules are not assessed on it.
 - The judge has no calibration set.
 - No end to end test exists for the critical journeys (E2E-2).

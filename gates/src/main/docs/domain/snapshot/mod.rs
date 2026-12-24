@@ -1,16 +1,14 @@
 mod document;
-mod errors;
 mod journeys;
 mod links;
 mod readme;
-mod report;
 mod required;
 mod roadmap;
 mod words;
 
+use super::shared::is_source;
+pub use super::shared::{Finding, ReadError, Report, Violation, is_fixture};
 pub use document::{Body, Document, Lead, Outline, Section};
-pub use errors::ReadError;
-pub use report::{Finding, Report, Violation};
 
 pub struct Parts {
     pub documents: Vec<Document>,
@@ -54,13 +52,4 @@ impl Parts {
     pub fn has_code(&self) -> bool {
         self.paths.iter().any(|path| is_source(path))
     }
-}
-
-fn is_source(path: &str) -> bool {
-    let mut folders = path.split('/');
-    !is_fixture(path) && folders.any(|folder| folder == "src")
-}
-
-pub fn is_fixture(path: &str) -> bool {
-    path.starts_with("fixtures/") || path.starts_with("gates/fixtures/")
 }

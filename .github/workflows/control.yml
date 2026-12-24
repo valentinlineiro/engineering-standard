@@ -1,0 +1,57 @@
+name: control
+
+# pull_request_target takes this file from the base branch, so a change cannot
+# edit the check that judges it. The change is only read: nothing in it is run.
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      escalate: ${{ steps.control.outputs.escalate }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build the gate of the base branch
+        run: |
+          cargo build --release --locked --manifest-path gates/Cargo.toml
+          cp gates/target/release/gate "$RUNNER_TEMP/gate"
+      - name: Look for changed control paths
+        id: control
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch -q origin "pull/$NUMBER/head"
+          git checkout -q --detach "$HEAD"
+          if "$RUNNER_TEMP/gate" control --base "$BASE"; then
+            echo "escalate=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "escalate=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  approval:
+    needs: detect
+    if: needs.detect.outputs.escalate == 'true'
+    runs-on: ubuntu-latest
+    environment: owner-approval
+    steps:
+      - run: echo "Approved by the owner"
+
+  ctl-1:
+    needs: [detect, approval]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require no control change, or an approved one
+        env:
+          ESCALATE: ${{ needs.detect.outputs.escalate }}
+          APPROVAL: ${{ needs.approval.result }}
+        run: test "$ESCALATE" = "false" || test "$APPROVAL" = "success"

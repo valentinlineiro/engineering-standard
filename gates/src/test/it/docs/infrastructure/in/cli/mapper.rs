@@ -1,4 +1,4 @@
-use gate::docs::domain::snapshot::{ReadError, Report};
+use gate::docs::domain::shared::{ReadError, Report};
 use gate::docs::infrastructure::r#in::cli::mapper::{NOT_ASSESSED, Outcome, outcome};
 
 #[test]

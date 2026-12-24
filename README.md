@@ -18,7 +18,11 @@ cargo build --release --manifest-path gates/Cargo.toml
 cargo run --quiet --manifest-path gates/Cargo.toml -- --help
 ```
 
-Run `gates/target/release/gate docs` at the root of a repository. It checks DOC-1, DOC-2, DOC-3, DOC-7 and DOC-9 over its tracked files and exits 0 (pass), 1 (fail) or 2 (not assessed). It does not check link fragments.
+Run `gates/target/release/gate` in a git repository. Each command exits 0 (pass), 1 (fail) or 2 (not assessed).
+
+- `gate docs`: DOC-1, DOC-2, DOC-3, DOC-7 and DOC-9 over the tracked files.
+- `gate change --base <rev>`: DOC-5 and DOC-8 over the commits since `<rev>`.
+- `gate control --base <rev>`: CTL-1, failing when a path in `control-paths` changed.
 
 ## Contents
 

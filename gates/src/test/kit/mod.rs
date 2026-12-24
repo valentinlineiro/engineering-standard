@@ -87,3 +87,5 @@ pub fn messages(found: Vec<Violation>) -> Vec<String> {
         .map(|violation| violation.message)
         .collect()
 }
+
+pub const ACCEPTED: &str = "---\nstatus: accepted\ndate: 2026-01-01\n---\n# X\n\nText.\n";
