@@ -72,3 +72,7 @@ The constitution names no platform, provider, format or tool. Adapters read the 
 - Production spend that no quota covers, such as storage, is only seen by the limit and the alerts.
 - Run time varies with the machine, so a run near the limit may fail once and pass the next time.
 - All eight enter `pending-rules`; none is checked yet.
+
+## Review
+
+An adversarial review found 5 critical, 7 important and 4 minor points. Fixed in the rules, which win over this text: a human approval counts in the run record, COST-7 measured at `pr`, the change limit adding up over attempts and enforced by the environment that runs the builder, declarations read from the main branch, quotas counted per attempt and not below the declared load, defined reading of time and bills, and alerts under `slo/`.

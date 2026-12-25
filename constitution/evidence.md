@@ -6,6 +6,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 - In it, `policy` names the declared release of the standard and its digest, `resourceUri` the repository or the artifact, and `timeVerified` is required. `verificationResult` is `PASSED` when no rule that is not pending failed or was not assessed; `verifiedLevels` is empty, or `FAILED` when the result is.
 - `inputAttestations` names a [test-result](https://github.com/in-toto/attestation/blob/main/spec/predicates/test-result.md) statement over the same subject. `passedTests` and `failedTests` hold the id of every rule that passed or failed, and each test that SEC-6 takes as evidence, by file and title. A rule that is not-assessed or pending is in neither. What a rubric cites is a file the statement names by digest.
 - A **verifier** is the identity that signs run records. The file `verifiers` at the root, read from the main branch, lists those the repository accepts; one is removed only if compromised.
+- A rule that escalated and that the human approved is listed in `passedTests`, and the statement names the approval as a file by digest. The builder cannot make an approval.
 - A `hook` run is not a gate and leaves no record. A `pr` run includes the `hook` rules.
 - Wherever a rule reads an earlier result, as REL-2, REL-3 and SEC-6 do, it means a record signed by an accepted verifier. Where the first complete run decides, it is the earliest record for that digest that lists the rule.
 - The commit of a digest is the one its build provenance names, verified as SEC-5 says.

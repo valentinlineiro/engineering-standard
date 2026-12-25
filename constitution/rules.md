@@ -67,7 +67,7 @@ Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook
 | JDG-3 | C | pr | documentation rubric, four anchored questions scored 0/1/2 with cited evidence: is each fact stated in one place; does the text explain what the code cannot, including what its standard asks to be described; are the decision records with status `accepted` consistent with product.md; is every statement in README.md and docs/development.md consistent with the code and configuration | any 0 blocks |
 
 ## Phases
-`hook` (pre-push, ≤ 10 s): unit tests and static checks. A convenience: skipping the hook is possible, so it is not a gate.
+`hook` (pre-push, ≤ 10 s, which [COST-7](cost.md) checks at `pr`): unit tests and static checks. A convenience: skipping the hook is possible, so it is not a gate.
 `pr`: the hook set, integration tests, mutation on changed files, judge. In the factory this is the verification before the PR is merged.
 `main`: nothing is re-run, valid only if the PR was tested against the merge result (branch up to date or merge queue) and direct pushes to main are impossible.
 `rc`: an `-rc.N` artifact is cut from main on demand; smoke and all e2e run on it.
