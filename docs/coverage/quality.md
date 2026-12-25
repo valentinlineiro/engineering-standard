@@ -6,7 +6,7 @@ States are those of [coverage](../coverage.md).
 
 | characteristic | subcharacteristics | state | rules or what is missing |
 |---|---|---|---|
-| Functional suitability | completeness, correctness, appropriateness | partial | E2E-2, TST, WF-1; LOOP-2 and LOOP-6 trace each request; completeness of the whole is not judged |
+| Functional suitability | completeness, correctness, appropriateness | partial | E2E-2, TST, WF-1; LOOP-6 traces requests proven by a test or fixture; completeness of the whole is not judged |
 | Performance efficiency | time behaviour, capacity | covered | PERF-1 to PERF-4 |
 | Performance efficiency | resource utilization | partial | COST bounds money, not resources |
 | Compatibility | interoperability | covered | API |

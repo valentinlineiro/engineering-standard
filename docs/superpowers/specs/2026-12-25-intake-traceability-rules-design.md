@@ -20,7 +20,7 @@ What a product was asked to do stays proven after the change that delivered it. 
 
 The change record gains a field `replaces`: one line per earlier evidence test or fixture that this change moves or retires, as old and new, or old and nothing.
 
-The **trace** is every done criterion of every record on main, followed through the `replaces` lines after it. Records are still never edited.
+The **trace** is every test and fixture the records on main name, followed through the `replaces` lines after it. Records are still never edited.
 
 | id | class | phase | requirement |
 |---|---|---|---|
@@ -31,13 +31,17 @@ The **trace** is every done criterion of every record on main, followed through 
 - does each `replaces` line keep what the old test proved, or remove only behaviour the source asks to remove;
 - does the request respect the non-goals of `product.md`. A change that does not is blocked; after the retries the human decides, and changing a non-goal is its own change (`DOC-8`).
 
+## After review
+
+The [work rules](../../../constitution/work.md) are the current text: `LOOP-6` now requires each traced test to exist, run and pass, and the judge also reads edits to them.
+
 ## Order of work
 
 The human's, in the roadmap. No rule: the order in which work was taken is not visible in a change, and a failing rule already blocks everything else.
 
 ## Not covered
 
-A test weakened without being renamed or skipped. Mutation testing and `JDG-2` catch part of it.
+A request proven by a rule id or by a path that is not a test.
 
 ## Risks
 
