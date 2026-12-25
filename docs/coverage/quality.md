@@ -15,7 +15,7 @@ States are those of [coverage](../coverage.md).
 | Interaction capability | error protection | partial | API-6 rejects bad values |
 | Interaction capability | recognizability, learnability, operability, engagement, assistance, self-descriptiveness | gap | no usability rule beyond accessibility |
 | Reliability | availability, fault tolerance, recoverability | covered | OPS, RES, CON, DATA-4, DATA-5 |
-| Reliability | faultlessness | partial | TST-7; defects have no rule |
+| Reliability | faultlessness | partial | TST-7, LOOP-4; no measure of defects left open |
 | Security | confidentiality, integrity, authenticity, accountability, non-repudiation, resistance | partial | SEC-6, OBS-3; the minimum level asks little of accountability and non-repudiation |
 | Maintainability | modularity, reusability, analysability, modifiability, testability | covered | code and test rules, JDG-1, JDG-2 |
 | Flexibility | adaptability, replaceability | covered | layout, ARC-1, adapters |
@@ -30,8 +30,8 @@ States are those of [coverage](../coverage.md).
 | Requirements | partial | product.md, journeys, change records and LOOP-6; no description of the whole product |
 | Architecture, Design, Construction | covered | code rules |
 | Testing | covered | tests |
-| Operations | partial | operation; infrastructure and incidents missing |
-| Maintenance | partial | versioning; defects missing |
+| Operations | partial | operation and OPS-6; infrastructure missing |
+| Maintenance | partial | versioning, LOOP-4 and OPS-6 for defects and incidents |
 | Configuration management | partial | control paths, lock; runtime configuration missing |
 | Management | partial | intake by LOOP-1 and JDG-4; order and progress are not checked |
 | Process | partial | phases and WF rules |
