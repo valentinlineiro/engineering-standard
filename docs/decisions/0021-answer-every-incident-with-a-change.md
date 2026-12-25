@@ -10,7 +10,7 @@ A deployment could be reverted and nothing else happen: no rule said what an inc
 
 ## Considered Options
 
-- The incident returns as a change, with a failing test where code changes and a lesson.
+- The incident returns as a change, with a failing test where production code changes, and a lesson or the reason for none.
 - A separate postmortem record with its own actions: a second file type, another uncalibrated rubric, and actions that duplicate requests.
 - Recovery metrics as goals: nothing blocks.
 

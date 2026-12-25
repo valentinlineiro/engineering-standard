@@ -32,4 +32,12 @@ Changes elsewhere:
 Severity levels, on-call, communication with users, legal notification (Vulnerability response comes next), where users report a defect, the cost of an incident.
 
 ## Sources
-SRE Book, ch. 14 and 15; SRE Workbook, ch. 10; NIST SP 800-61r3, RS.AN-03 and RC.RP-06 (those passages only). ISO/IEC 27035 and 20000-1 not read. The 7 days are this constitution's own, the same as FLOW-2.
+SRE Book, ch. 14 and 15; NIST SP 800-61r3, RS.AN-03 and RC.RP-06 (those passages only). ISO/IEC 27035 and 20000-1 not read. The 7 days are this constitution's own, the same as FLOW-2.
+
+## After review
+Where this differs from the design above, this holds.
+- The listed events are incidents whether entered or not; a missing entry is an unreadable register.
+- The builder no longer adds entries: an entry it wrote would be a request of its own, and as `defect` it passed FLOW-3.
+- The change for an incident leaves nothing of it to another change (JDG-4), and its lesson, added or `none`, says cause and why nothing caught it.
+- An event after the entry is answered is a new entry, so a recurrence blocks again.
+- `Deploys: nothing` is stated for OPS-6 itself.
