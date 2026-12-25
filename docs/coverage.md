@@ -30,7 +30,7 @@ Gaps and partials of the four matrices, grouped. Order is the proposed one.
 | Agent work | left after the work rules: documented tools; sharing work among several agents |
 | Agent security | left after the agent rules: communication between agents; isolation of the workspace; origin of models, skills and tool servers; detecting misbehaviour |
 | Intake and requirements | left after the trace: the order in which work is taken; keeping requests proven by other than a test or fixture |
-| Flow and validation | size and age of a change; work in progress; visibility of work; measuring whether a goal was reached; customer feedback; risk review; lessons |
+| Flow and validation | left after the flow rules: whether a reached target is acted on; lessons of a request abandoned before anything merges |
 | Defects and incidents | a test that fails without the fix; what follows an incident; root cause |
 | Vulnerability response | how reports arrive; time to fix; publishing what was found |
 | Verification depth | threat model; dynamic and fuzz testing; test data; secret rotation; no binaries in the repository |

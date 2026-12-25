@@ -25,7 +25,7 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 - Principles (no checks): minimal code, simplest implementation, patterns are tools, ties broken by fewer abstractions, fewer dependencies, clearer names, lowest test level that proves the behaviour. They are the tie-break text of JDG-1.
 
 ## Parts
-The standard repository is judged by its own latest final release, never by the change under review; the first release is cut by hand.
+The standard repository is judged by its latest final release, never the change under review; its first release is cut by hand.
 
 Every part is equally binding.
 - [code.md](code.md): architecture and domain, errors, code.
@@ -43,6 +43,7 @@ Every part is equally binding.
 - [cost.md](cost.md): money and time budgets of production and of building a change.
 - [agents.md](agents.md): what a run of the builder or the judge can read, reach and do.
 - [work.md](work.md): what each change records and proves.
+- [flow.md](flow.md): flow of work and goals.
 
 ## Layout
 Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed, so nothing about it is declared per repo. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
@@ -70,7 +71,7 @@ Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook
 | JDG-3 | C | pr | documentation rubric, four anchored questions scored 0/1/2 with cited evidence: is each fact stated in one place; does the text explain what the code cannot, including what its standard asks to be described; are the decision records with status `accepted` consistent with product.md; is every statement in README.md and docs/development.md consistent with the code and configuration | any 0 blocks |
 
 ## Phases
-`hook` (pre-push, ≤ 10 s, which [COST-7](cost.md) checks at `pr`): unit tests and static checks. A convenience: skipping the hook is possible, so it is not a gate.
+`hook` (pre-push, ≤ 10 s, which [COST-7](cost.md) checks at `pr`): unit tests and static checks. A convenience: it can be skipped, so no gate.
 `pr`: the hook set, integration tests, mutation on changed files, judge. In the factory this is the verification before the PR is merged.
 `main`: nothing is re-run, valid only if the PR was tested against the merge result (branch up to date or merge queue) and direct pushes to main are impossible.
 `rc`: an `-rc.N` artifact is cut from main on demand; smoke and all e2e run on it.
