@@ -33,3 +33,14 @@ A licence mark in every file (REUSE); detecting third-party code a model reprodu
 
 ## Sources
 OSPS Baseline 2026.08.28: LE-01.01, LE-02, LE-03, VM-05; DCO 1.1; SPDX License List; Apache 3rd Party License Policy and Generative Tooling Guidance; Linux Foundation generative AI policy. ISO/IEC 5230 was not read. OSPS asks a free licence of open source projects; a proprietary product may be `UNLICENSED` here.
+
+## After review
+Where this differs from the design above, `constitution/licensing.md` holds.
+
+- LIC-5 is new: a change to README's `License` needs the owner.
+- LIC-1 accepts `SEE LICENSE IN` only for `LICENSE`; the product's licence is what stands before the owner.
+- The owner's own packages, named in the ownership file, are not dependencies.
+- LIC-3 names the files that travel with a dependency.
+- LIC-4 judges added commits only; co-authors count; tools, listed bots and empty merges need no sign-off; "run" means a run of the builder.
+- The template adds `Unicode-3.0`, which common Rust dependencies need.
+- Named gaps: base images and system packages; a licence file that contradicts the declaration.

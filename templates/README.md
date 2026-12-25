@@ -24,4 +24,4 @@
 
 UNLICENSED © {{fill: owner}}
 
-<!-- Replace UNLICENSED with an SPDX identifier, or SEE LICENSE IN <filename>. Name here the documents under another licence: those made from the product, roadmap and development templates are CC BY-SA 4.0. -->
+<!-- Replace UNLICENSED with an SPDX identifier, or SEE LICENSE IN LICENSE. Name here the documents under another licence: those made from the product, roadmap and development templates are CC BY-SA 4.0. -->

@@ -26,7 +26,7 @@ For products that call a model.
 | confabulation; harmful bias; dangerous, violent or hateful content; obscene, degrading or abusive content; information integrity; CBRN information or capabilities | gap | no evaluation of model output |
 | data privacy | partial | DATA-6 to DATA-9, OBS-5; not what is sent to a model |
 | information security | partial | security rules; AGT-2 bounds instruction injection for the agents, not for the product |
-| intellectual property | partial | LIC-2, LIC-4; code a model reproduces is not detected |
+| intellectual property | partial | LIC-2 for dependencies; code a model reproduces is not detected |
 | value chain and integration | gap | AGT-4 pins the agents' models, not the product's |
 | human and AI configuration | gap | what a person is told a model did |
 | environmental impacts | out | no published limit to take |
