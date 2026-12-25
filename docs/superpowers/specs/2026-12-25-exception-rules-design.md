@@ -36,3 +36,12 @@ Recording who approved a line, which the history holds; limiting how many lines 
 
 ## Sources
 NIST OSCAL plan of action and milestones, where an accepted risk is recorded with the risk; vendor guidance on exception registers, read through summaries. No standard sets a duration. The 180 and 14 days are this constitution's own.
+
+## After review
+Where this differs from the design above, the parts hold.
+
+- A line has four tab separated fields. SEC-2 and SEC-3 reasons start with their kind, and only `accepted` has a date, which is required.
+- A SEC-2 line never answers an exploited entry, and answers only what it names.
+- The repair delay is 14 days, for lines live when the entry was dated, and covers the runs that deliver the change.
+- EXC-3 judges a one-change rule's line only where it is added, needs every covered rule to have run, and does not stop a repair.
+- EXC-4 also runs on supported LTS branches.
