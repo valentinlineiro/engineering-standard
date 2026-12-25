@@ -18,7 +18,7 @@ States are those of [coverage](../coverage.md).
 | Risk management | partial | risk sections exist; nothing revisits them |
 | Configuration management | partial | control paths |
 | Information management | covered | documentation |
-| Business analysis, stakeholder needs, requirements | partial | product.md; no traceability |
+| Business analysis, stakeholder needs, requirements | partial | product.md; requests proven by a test or fixture are traced (LOOP-6) |
 | Architecture, design, implementation | covered | code rules |
 | System analysis | out | a technique, not an outcome |
 | Integration, verification | covered | tests, phases |

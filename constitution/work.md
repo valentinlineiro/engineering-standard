@@ -16,9 +16,12 @@ Part of the [engineering constitution](rules.md); its conventions apply here. Wh
 | done | one line per done criterion, each with its evidence |
 | scope | the paths the change may touch; the record itself is always within it |
 | dependencies | one justification per dependency the change adds |
+| replaces | one line per test or fixture of the trace that the change moves or retires: old and new, or old and nothing |
 | decision | only for a change that CTL-1 escalates: the decision of intent needed |
 
 A run resumes an unmerged change from its record: a criterion without evidence is what is left.
+
+- The **trace** is every fixture, every test a change record on the base branch names by file and title, and every test in a file under `src/test/` that one names by path, with their `replaces` lines applied in the order the records reached that branch. A moved test is a renamed one. It is what keeps a request proven after the change that delivered it.
 
 ## Rules
 | id | class | phase | measure | limit |
@@ -28,9 +31,12 @@ A run resumes an unmerged change from its record: a criterion without evidence i
 | LOOP-3 | A | pr | a change that CTL-1 escalates whose record names no decision | 0 |
 | LOOP-4 | A | pr | a change of production code whose source is marked `defect` and whose evidence holds no test that fails an assertion against the base branch's production code, or fixture the base check judges wrongly | 0 |
 | LOOP-5 | A | pr | a change record the base branch holds that is edited, renamed or deleted | 0 |
-| JDG-4 | C | pr | request rubric, four anchored questions scored 0/1/2 with cited evidence, read against the source itself: does the change meet every done criterion, with evidence that shows it met; do `asked` and `done` add no intent, cover the source or name what is left to another change and why, and name no data that is not public; is the declared scope no wider than the request needs; is a source that reports wrong behaviour marked `defect` | any 0 blocks |
+| LOOP-6 | A | pr | a test or fixture of the trace, after the `replaces` lines of this change's record, that does not exist, is skipped or fails | 0 |
+| JDG-4 | C | pr | request rubric, seven anchored questions scored 0/1/2 with cited evidence, read against the source itself: does the change meet every done criterion, with evidence that shows it met; do `asked` and `done` add no intent, cover the source or name what is left to another change and why, and name no data that is not public; is the declared scope no wider than the request needs; is a source that reports wrong behaviour marked `defect`; does each `replaces` line keep what the old one proved, or remove or change only behaviour the source asks to, or that the change it reverts brought; does each trace test or fixture the change edits still prove what it proved; does the request respect the Non-goals of `docs/product.md` | any 0 blocks |
 
-Only LOOP-5 accepts an exception, to remove a secret or personal data from a record: the subject is the record. A revert keeps the record it reverts. WF-2 reads `scope` and DEP-1 reads `dependencies`; the builder writes both, so only JDG-4 judges them. The judge is the review by another than the author, in a separate run (AGT-7). JDG-4 blocks only while it passes calibration, as [rules.md](rules.md) says for every rubric.
+Only LOOP-5 accepts an exception, to remove a secret or personal data from a record: the subject is the record, and its evidence and `replaces` lines stay. A revert keeps the record it reverts. WF-2 reads `scope` and DEP-1 reads `dependencies`; the builder writes both, so only JDG-4 judges them. The judge is the review by another than the author, in a separate run (AGT-7). JDG-4 blocks only while it passes calibration, as [rules.md](rules.md) says for every rubric.
+
+The order of work is the human's, in the roadmap; no rule checks it. A criterion proven by a rule id or by any other path is not traced.
 
 A request the judge cannot read, such as one made in a conversation, is written by the human, or approved as written, where it can. The run record names by digest the source as the judge read it; a source that differs no longer has that verdict.
 
@@ -39,6 +45,6 @@ A request the judge cannot read, such as one made in a conversation, is written 
 - The judge cannot read the source, or who wrote or approved it.
 
 ## Standards
-Read 2026-12-25.
+Read 2026-12-25. ISO/IEC/IEEE 29148:2018, on requirements, was not read; nothing is taken from it.
 
 No published standard covers the way from a request to a verified change. From [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), Anthropic: progress is kept outside the conversation and the author does not declare the work done (LOOP-2, JDG-4). The rest is this constitution's own.
