@@ -16,4 +16,4 @@ Nothing said what a release carries, until when it is looked after, or how a pro
 
 ## Decision Outcome
 
-Verifiable and ended on notice. How long to support is the owner's intent, and a product with no end date stated can be abandoned in silence.
+Verifiable and ended on notice. Only the latest version is supported, plus at most two long-term lines the owner declares, each with a branch that takes fixes: more would multiply what has to be fixed and verified. How long to support is the owner's intent, and a product with no end date stated can be abandoned in silence.

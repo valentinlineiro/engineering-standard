@@ -9,7 +9,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | SEC-2 | A | pr | a dependency, direct or transitive, with a published vulnerability or published as malicious | 0 |
 | SEC-3 | A | pr | a static security analysis finding | 0 |
 | SEC-4 | A | pr | an automation job whose permissions are not declared, or that declares a write permission or a secret without its reason; untrusted metadata, such as a branch name or a title, used unsanitised in a job; a change not yet accepted running where it can read a secret, the forge settings being part of the evidence | 0 |
-| SEC-5 | A | ship | deploying an artifact whose build provenance is missing, or does not verify as signed by the expected hosted build platform, for this repository, from a commit on main, for the deployed digest | 0 |
+| SEC-5 | A | ship | deploying an artifact whose build provenance is missing, or does not verify as signed by the expected hosted build platform, for this repository, from a commit on main or an [LTS branch](release.md), for the deployed digest | 0 |
 | SEC-6 | A | rc | no ASVS level of at least 1 declared under `Quality Requirements` in `docs/product.md`, or a requirement of that level or below with neither evidence in `asvs` nor an exception | 0 |
 | SEC-7 | A | nightly | a dependency of main, direct or transitive, with a published vulnerability or published as malicious | 0 |
 

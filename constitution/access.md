@@ -15,7 +15,7 @@ An **access adapter** states, for one platform, how identities, their access, th
 |---|---|---|---|---|
 | ACC-1 | A | pr | a sensitive access observed that `access` does not declare; a line not observed 7 days after it reached main; access neither observed nor attested | 0 |
 | ACC-2 | A | pr | a person with sensitive access and no second factor | 0 |
-| ACC-3 | A | pr | a main branch or release tag of a repository of the product that can be rewritten or deleted, a way into main that skips the gate on the merge result, or an identity that can bypass either | 0 |
+| ACC-3 | A | pr | a main or [LTS](release.md) branch or release tag of a repository of the product that can be rewritten or deleted, a way into such a branch that skips the gate on the merge result, or an identity that can bypass either | 0 |
 | ACC-4 | A | pr | an identity, other than an owner's own that only that person uses and the deployment applying the description, that can approve as the human or administer a resource | 0 |
 | ACC-5 | A | pr | an agent environment or automation job that can use a person's credential, or an identity more than one person uses | 0 |
 | ACC-6 | A | pr | a repository of the product that `access` does not list, whose `standard-version` names no release, or whose main does not require the gate | 0 |

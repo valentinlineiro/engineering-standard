@@ -37,3 +37,12 @@ A minimum support duration; independent release of modules, since a product has 
 
 ## Sources
 OSPS Baseline 2026.08.28, BR-02, BR-04, BR-06, DO-03 to DO-05, QA-02; Regulation (EU) 2024/2847, article 13 and annex I; NIST SSDF 1.1 PS.2 and PS.3, read from the coverage matrix only.
+
+## After review
+Where this differs from the design above, `constitution/release.md` holds.
+
+- Releases came only from main, so an older supported line could never be fixed. The owner chose: the latest version, plus at most two long-term lines, each with its branch, taking fixes only and after main (REL-13).
+- `rc`, SEC-5, ACC-3, API-3, API-4 and DATA-5 know those branches and retirement.
+- A version in production stays supported; README.md states the support.
+- REL-12 reads production only and asks that stores be gone; REL-11 does not stop repairs.
+- Exceptions for withdrawn assets, forced ends, dependencies and faults main does not hold.

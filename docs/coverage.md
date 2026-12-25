@@ -37,7 +37,7 @@ Gaps and partials of the four matrices, grouped. Order is the proposed one.
 | Licensing | left after LIC-1 to LIC-5: third-party code copied into the tree; base images and system packages; licence marks per file; patents and trademarks |
 | Infrastructure and configuration | left after INF-1 to INF-5: security requirements of infrastructure; a layout for infrastructure repositories; how providers and dependencies are chosen beyond a justification |
 | Access and governance | left after ACC-1 to ACC-6: whether a declared access is still used; recovery of a single owner’s account; roles other than owner; public discussion |
-| Release and end of life | left after REL-4 to REL-12: keeping versions whose support ended; telling installed copies; a minimum support period |
+| Release and end of life | left after REL-4 to REL-13: keeping versions whose support ended; telling installed copies; a minimum support period |
 | Usability and capacity | learnability, operability and error protection; resource use and growth |
 | Products that use a model | behaviour that is not deterministic; instruction injection; harmful or invented output |
 | Internationalisation | languages, cultures, time zones, encodings |

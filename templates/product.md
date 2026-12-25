@@ -24,6 +24,8 @@
 
 {{fill: qualities that can be checked}}
 
+Support: {{fill: latest, plus one line `LTS <major> until <YYYY-MM>` per long-term line, at most 2}}
+
 ## Constraints
 
 {{fill: what is given and not negotiable}}
