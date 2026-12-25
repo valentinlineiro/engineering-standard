@@ -1,5 +1,6 @@
 //! What a syntax tree of Rust says to the checks.
 
+use super::marks::marks;
 use super::names::names;
 use super::recognition::tests;
 use crate::checks::domain::product::{Facts, Shape};
@@ -22,8 +23,12 @@ pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     let tree = tree.ok_or_else(|| failed("the source was not parsed"))?;
     let nodes = descendants(tree.root_node());
     let sources: Vec<Source> = nodes.iter().map(|node| (*node, text)).collect();
+    let marked = marks((tree.root_node(), text))?;
     Ok(Facts {
         names: names((tree.root_node(), text))?,
+        suppressions: marked.suppressions,
+        skips: marked.skips,
+        literals: marked.literals,
         shape: shape((tree.root_node(), &sources)),
         tests: tests(&sources),
         pulls: sources.iter().copied().filter_map(pulls).collect(),

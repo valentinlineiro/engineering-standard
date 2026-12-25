@@ -5,12 +5,14 @@ mod format;
 mod language;
 mod layout;
 mod manifest;
+mod marks;
 mod naming;
 mod placement;
 
-pub use facts::{Facts, Name, Role, Shape, Tests};
+pub use facts::{Facts, Mark, Name, Role, Shape, Tests};
 pub use format::format;
 pub use layout::layout;
+pub use marks::marks;
 pub use naming::naming;
 pub use placement::placement;
 

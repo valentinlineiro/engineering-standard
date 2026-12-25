@@ -3,10 +3,21 @@
 pub struct Facts {
     /// Every name the source declares.
     pub names: Vec<Name>,
+    /// What disables or relaxes a check.
+    pub suppressions: Vec<Mark>,
+    /// What skips a test or leaves it for later.
+    pub skips: Vec<Mark>,
+    /// Numbers other than -1, 0 and 1 outside a named constant.
+    pub literals: Vec<Mark>,
     pub shape: Shape,
     pub tests: Tests,
     /// The files it takes code from by path, empty when the path is not written.
     pub pulls: Vec<String>,
+}
+
+pub struct Mark {
+    pub line: usize,
+    pub text: String,
 }
 
 pub struct Name {

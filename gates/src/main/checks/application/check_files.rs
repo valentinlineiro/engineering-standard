@@ -2,16 +2,19 @@ use super::language::Language;
 use super::repository::Repository;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
-use crate::checks::domain::product::{Products, Unit, format, layout, naming, placement, units};
+use crate::checks::domain::product::{
+    Products, Unit, format, layout, marks, naming, placement, units,
+};
 use crate::checks::domain::shared::{ReadError, Report};
 
 const LAYOUT: &[&str] = &["LAY-1"];
 const PLACEMENT: &[&str] = &["TST-2"];
 const FORMAT: &[&str] = &["FMT-1"];
 const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
+const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1"];
 
 /// The rules judged on the source units of each product.
-pub(super) fn check_files(sources: (&dyn Repository, &dyn Language)) -> [Ran; 4] {
+pub(super) fn check_files(sources: (&dyn Repository, &dyn Language)) -> Vec<Ran> {
     let (repository, language) = sources;
     let files = repository.tracked();
     let read = files.and_then(|files| read((&files, language)));
@@ -19,7 +22,7 @@ pub(super) fn check_files(sources: (&dyn Repository, &dyn Language)) -> [Ran; 4]
         Ok(products) => Ok(judge(products)),
         Err(error) => Err(error.clone()),
     };
-    [
+    vec![
         group((
             LAYOUT,
             judged(|found| layout((&found.units, &found.strays))),
@@ -27,6 +30,7 @@ pub(super) fn check_files(sources: (&dyn Repository, &dyn Language)) -> [Ran; 4]
         group((PLACEMENT, judged(|found| placement(&found.units)))),
         group((FORMAT, formatted((language, &read)))),
         group((NAMES, judged(naming))),
+        group((MARKS, judged(|found| marks(&found.units)))),
     ]
 }
 

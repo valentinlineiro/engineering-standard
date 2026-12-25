@@ -94,12 +94,11 @@ fn closure_role(parameters: Node<'_>) -> Role {
 fn written(source: Source<'_>) -> Vec<(Node<'_>, Role)> {
     let (body, code) = source;
     let parts = children(body);
-    let declared = parts.windows(2).enumerate().filter_map(|(at, pair)| {
-        if !KEYWORDS.contains(&text((pair[0], code))) {
-            return None;
-        }
-        let skipped = usize::from(text((pair[1], code)) == "mut");
-        let next = parts.get(at + 1 + skipped)?;
+    let keywords = parts.iter().enumerate();
+    let keywords = keywords.filter(|(_, part)| KEYWORDS.contains(&text((**part, code))));
+    let declared = keywords.filter_map(|(at, _)| {
+        let mut after = parts.iter().skip(at + 1);
+        let next = after.find(|part| text((**part, code)) != "mut")?;
         (next.kind() == "identifier").then_some((*next, Role::Other))
     });
     declared.collect()

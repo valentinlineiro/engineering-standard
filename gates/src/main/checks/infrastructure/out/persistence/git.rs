@@ -63,8 +63,9 @@ fn next_blob(rest: &[u8]) -> Result<(&[u8], &[u8]), ReadError> {
         .rsplit_once(" blob ")
         .and_then(|found| found.1.parse::<usize>().ok());
     let size = size.ok_or_else(cut)?;
-    let content = rest.get(end + 1..end + 1 + size).ok_or_else(cut)?;
-    let left = rest.get(end + 2 + size..).ok_or_else(cut)?;
+    let after = rest.get(end + 1..).ok_or_else(cut)?;
+    let content = after.get(..size).ok_or_else(cut)?;
+    let left = after.get(size + 1..).ok_or_else(cut)?;
     Ok((content, left))
 }
 
