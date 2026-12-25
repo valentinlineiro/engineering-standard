@@ -16,20 +16,20 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 A rule whose tool cannot run is not-assessed. The adapter states the vulnerability source and how fresh it must be. The checks skip the files under the root `fixtures/` and `gates/fixtures/`, which hold deliberate violations.
 
 ## Vulnerability response
-The **vulnerability register** is read from a source the builder cannot write; a step outside the run, or the human, enters and closes its entries. An entry is a report received from outside, a vulnerability that SEC-2 or SEC-7 finds in what users run, or whatever else the human declares one. It is an entry whether or not it was entered: one missing is a register that cannot be read. It is dated when the project could first know: the report received, or the advisory published.
+The **vulnerability register** is read from a source the builder cannot write; a step outside the run, or the human, enters and closes its entries. An entry is a report received from outside, a vulnerability or malicious package in what users run, or whatever else the human declares one. The step outside the run scans what users run, as SEC-7 scans main, and enters what it finds; such a finding is a source only as its entry. It is an entry whether or not it was entered: one missing is a register that cannot be read. Entries of one cause, up to when they are answered, are one, joined by that step or the human and dated by the first. It is dated when the project could first know: the report received, or the advisory published.
 
-An entry is **exploited** when the source the adapter names lists it as actively exploited, or a report or the human says so. It is **answered** when a change whose [source](work.md) is the entry has merged and what users run holds it, deployed or released, or the human has closed it with a reason: not affected, a false positive, or accepted for at most 180 days.
+An entry is **exploited** when the source the adapter names lists it as actively exploited, or a report or the human says so. It is **answered** when a change whose [source](work.md) is the entry has merged and what users run holds it, deployed or released, or the human has closed it with a reason: not affected, a false positive, cannot be exploited, or accepted for at most 180 days, after which it is open again, dated when the acceptance ends. A SEC-2 line in `exceptions` answers the entry of that advisory for as long as it lasts.
 
-Its **deadline** is 3 days from its date if exploited, and 14 days if not.
+Its **deadline** is 14 days from its date, or, once exploited, 3 days from when it became so if that is earlier.
 
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
 | SEC-8 | A | pr | no `SECURITY.md` at the root naming a contact, a private way to report and a time to first answer | 0 |
-| SEC-9 | A | ship | a deployment or release while an entry past its deadline is not answered, or the register cannot be read, stops the run and escalates to the human; the builder cannot approve it. Not applied to one that delivers the fix of such an entry | 0 |
+| SEC-9 | A | ship | a deployment or release while an entry past its deadline is not answered, or the register cannot be read, stops the run and escalates to the human; the builder cannot approve it. Not applied to one that delivers the fix of such an entry, when every other entry past its deadline has an open change | 0 |
 | SEC-10 | A | pr | an entry that is exploited, not answered and not acknowledged by the human in the register stops the run and escalates | 0 |
-| SEC-11 | A | nightly | a delivered fix of a vulnerability of the product itself with no published advisory naming the affected versions, the fixed version and what a user does | 0 |
+| SEC-11 | A | nightly | a delivered fix of a vulnerability of the product itself with no advisory, where users of the product can read it, naming the affected versions, the fixed version and what a user does | 0 |
 
-SEC-9 and SEC-10 also run at nightly. SEC-9 passes before the first delivery to users; `Deploys: nothing` leaves releases under it. SEC-10 is how the human hears in time of what they may have to report to an authority: whether and what to report is theirs.
+SEC-9 also runs at release and nightly, SEC-10 at nightly. SEC-9 passes before the first delivery to users; `Deploys: nothing` leaves releases under it. The step that enters an exploited entry tells the human at once, and SEC-10 then stops the run: what they may have to report to an authority, and whether to, is theirs.
 
 ## Standards
 | standard | rules |

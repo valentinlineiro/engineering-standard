@@ -53,6 +53,6 @@ States are those of [coverage](../coverage.md).
 | PW.6 | hardened build | adapter | |
 | PW.7, PW.8 | analyse and test | partial | SEC-3, SEC-6; no dynamic or fuzz testing |
 | PW.9 | secure default settings | covered | SEC-6, through ASVS |
-| RV.1 | identify vulnerabilities continuously | covered | SEC-7; reports from outside enter the register |
+| RV.1 | identify vulnerabilities continuously | partial | SEC-7 and reports from outside; no policy of roles and disclosure |
 | RV.2 | assess and remediate | covered | SEC-9 deadlines; acceptance for at most 180 days |
 | RV.3 | root cause | partial | FLOW-4 asks a lesson; nothing asks to look for similar vulnerabilities |
