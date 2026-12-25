@@ -16,4 +16,4 @@ A unit named `utils` or `helpers` has no reason to refuse a new member, so it on
 
 ## Decision Outcome
 
-List and judge. The name is the symptom; whether a unit has one purpose only a judge can tell. `tools`, `support`, `manager` and `base` can be words of a product's domain, so the judge decides them.
+List and judge. The name is the symptom; whether a unit has one purpose only a judge can tell. `utility`, `tools`, `support`, `manager` and `base` can be words of a product's domain, so the judge decides them.

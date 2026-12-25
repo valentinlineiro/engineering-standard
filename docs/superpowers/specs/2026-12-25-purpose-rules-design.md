@@ -29,3 +29,8 @@ Restricting what a free function may do; a rule on unit size, which FMT-1 and CL
 
 ## Sources
 The advice against these names, not an enforced standard: Dave Cheney, "Avoid package names like base, util, or common"; search summaries only.
+
+## After review
+- `utility` and `utilities` left the list: in billing or energy they are domain words. UC-1 keeps `Helper` and `Utility` as before.
+- `util`, `utils`, `misc` and `miscellaneous` fail in any position; the rest only as the last word. Modules, namespaces, packages and use cases are covered too.
+- How a name is split into words is in the rule. Generated, vendored and framework-imposed names are exempt.
