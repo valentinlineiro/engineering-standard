@@ -46,7 +46,7 @@ Every part is equally binding.
 - [flow.md](flow.md): flow of work and goals.
 
 ## Layout
-Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed, so nothing about it is declared per repo. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
+Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed: no repo declares it. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
 ```
 src/main/main                                    process entry; the only element that depends on composition
 src/main/composition/<module>/                   composition root per module; composition/shared/ for cross-cutting wiring (server, pool, logger)
