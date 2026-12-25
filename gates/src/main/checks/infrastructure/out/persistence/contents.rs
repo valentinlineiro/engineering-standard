@@ -8,6 +8,7 @@ use std::path::Path;
 
 const EXCEPTIONS: &str = "exceptions";
 /// A submodule holds no content of its own; the text of a symbolic link is judged.
+const LINK: &str = "120000";
 const SUBMODULE: &str = "160000";
 const REGULAR: [&str; 2] = ["100644", "100755"];
 
@@ -29,6 +30,7 @@ pub(super) fn tracked(root: &Path) -> Result<Vec<Tracked>, ReadError> {
         .map(|(file, bytes)| Tracked {
             path: file.path.to_string(),
             blob: file.blob.to_string(),
+            link: file.mode == LINK,
             bytes,
         });
     Ok(found.collect())

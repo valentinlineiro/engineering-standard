@@ -4,7 +4,7 @@ pub mod check_control;
 pub mod check_documentation;
 mod check_files;
 pub mod clock;
-pub mod formatter;
+pub mod language;
 pub mod repository;
 pub mod rulebook;
 pub mod run_phase;

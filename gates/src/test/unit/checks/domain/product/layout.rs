@@ -1,8 +1,9 @@
-use super::{CODE, paths, product};
-use gate::checks::domain::product::layout;
+use super::{CODE, file, paths, product};
+use gate::checks::domain::contents::Tracked;
+use gate::checks::domain::product::{layout, units};
 
 fn outside(files: &[(&str, &str)]) -> Vec<String> {
-    paths(layout(&product(files)))
+    paths(layout((&product(files), &[])))
 }
 
 #[test]
@@ -64,5 +65,63 @@ fn shouldReportUnitWhenItsModuleHasABody() {
 fn shouldReportNothingWhenTheUnitIsNotUnderSrc() {
     let expected: Vec<String> = Vec::new();
     let result = outside(&[("build.rs", CODE)]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenTheUnitOnlyDeclaresTypes() {
+    let expected: Vec<String> = Vec::new();
+    let types = "// the licence\n#[cfg(any(\n    unix,\n))]\nmod a; // first\nextern crate alloc;\n\
+                 #[derive(Debug)]\npub struct A;\npub enum B {}\ntype C = A;\npub trait D {\n    fn e();\n}\n";
+    let result = outside(&[("src/types.rs", types)]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportUnitWhenACommentHidesItsCode() {
+    let expected = vec!["src/a.rs".to_string()];
+    let result = outside(&[("src/a.rs", "use core::fmt /*\n// */; pub fn b() {}\n")]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportUnitWhenItPullsCodeFromAFileThatIsNoUnit() {
+    // Once for the macro that is no declaration, once per file it pulls.
+    let expected = vec!["src/lib.rs".to_string(); 3];
+    let pulling = "#[path = \"a.txt\"]\nmod a;\ninclude!(concat!(\"b\", \".inc\"));\n";
+    let result = outside(&[("src/lib.rs", pulling)]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenThePathItNamesIsAUnit() {
+    let expected: Vec<String> = Vec::new();
+    let result = outside(&[
+        ("src/test/it/main.rs", "#[path = \"../kit/a.rs\"]\nmod a;\n"),
+        ("src/test/kit/a.rs", CODE),
+    ]);
+    assert_eq!(result, expected);
+}
+
+fn stray(tracked: &[Tracked]) -> Vec<String> {
+    let found = units(tracked).expect("units");
+    paths(layout((&[], &found.strays)))
+}
+
+#[test]
+fn shouldReportLinkWhenItSitsUnderSrc() {
+    let expected = vec!["src/main/a".to_string()];
+    let link = Tracked {
+        link: true,
+        ..file(("src/main/a", "../../stuff"))
+    };
+    let result = stray(&[link]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportManifestWhenItSitsUnderSrc() {
+    let expected = vec!["src/main/a/Cargo.toml".to_string()];
+    let result = stray(&[file(("src/main/a/Cargo.toml", ""))]);
     assert_eq!(result, expected);
 }

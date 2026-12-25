@@ -1,6 +1,6 @@
 use crate::doubles::changes::UnreadableChanges;
 use crate::doubles::clock::FixedClock;
-use crate::doubles::formatter::SilentFormatter;
+use crate::doubles::language::SilentLanguage;
 use crate::doubles::repository::EmptyRepository;
 use crate::doubles::rulebook::{OneRulebook, UnreadableRulebook};
 use gate::checks::application::rulebook::{Asked, Rulebook};
@@ -14,7 +14,7 @@ fn run(rulebook: Box<dyn Rulebook>) -> Result<Vec<Line>, ReadError> {
         changes: Box::new(UnreadableChanges),
         rulebook,
         clock: Box::new(FixedClock),
-        formatter: Box::new(SilentFormatter),
+        language: Box::new(SilentLanguage),
     };
     RunPhase::new(sources).run(&Asked {
         phase: "pr".to_string(),

@@ -4,6 +4,7 @@ fn file(found: (&str, &[u8])) -> Tracked {
     Tracked {
         path: found.0.to_string(),
         blob: "0123".to_string(),
+        link: false,
         bytes: found.1.to_vec(),
     }
 }

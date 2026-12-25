@@ -4,7 +4,7 @@ use crate::rulebook::HookRulebook;
 use gate::checks::application::rulebook::Asked;
 use gate::checks::application::run_phase::{RunPhase, Sources};
 use gate::checks::domain::coverage::assess::Status;
-use gate::checks::infrastructure::out::format::Rustfmt;
+use gate::checks::infrastructure::out::language::Rust;
 use gate::checks::infrastructure::out::persistence::GitRepository;
 use std::path::Path;
 
@@ -18,7 +18,7 @@ fn judged(fixture: &str) -> Vec<Status> {
         changes: Box::new(UnreadableChanges),
         rulebook: Box::new(HookRulebook(rule.to_string())),
         clock: Box::new(FixedClock),
-        formatter: Box::new(Rustfmt::new(root)),
+        language: Box::new(Rust::new(root)),
     };
     let asked = Asked {
         phase: "hook".to_string(),

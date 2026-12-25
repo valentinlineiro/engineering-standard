@@ -1,9 +1,13 @@
 //! The source units of each product, as the Rust adapter recognises them.
 
+mod facts;
 mod format;
+mod language;
 mod layout;
+mod manifest;
 mod placement;
 
+pub use facts::{Facts, Shape, Tests};
 pub use format::format;
 pub use layout::layout;
 pub use placement::placement;
@@ -11,65 +15,80 @@ pub use placement::placement;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::shared::{ReadError, is_fixture};
 
-const MANIFEST: &str = "Cargo.toml";
-/// Code in these has no adapter yet, so nothing about it can be told.
-const UNADAPTED: [&str; 14] = [
-    "c", "cc", "cpp", "cs", "go", "java", "js", "jsx", "kt", "php", "py", "rb", "ts", "tsx",
-];
-
 pub struct Unit {
     /// The path in the repository.
     pub path: String,
     /// The folder of its product, empty or ending in a slash.
     pub root: String,
+    pub source: Source,
+    /// What the language adapter reads in the source.
+    pub facts: Facts,
+}
+
+impl Unit {
     /// The path inside its product.
-    pub name: String,
-    pub edition: String,
+    pub fn name(&self) -> &str {
+        &self.path[self.root.len()..]
+    }
+}
+
+pub struct Source {
     pub text: String,
+    /// The edition of the language, when the manifests tell it.
+    pub edition: Option<String>,
 }
 
-struct Product<'a> {
-    root: &'a str,
-    manifest: &'a Tracked,
+/// A file under `src/` that would take code out of sight of the layout.
+pub struct Stray {
+    pub path: String,
+    pub fault: &'static str,
 }
 
-pub fn units(files: &[Tracked]) -> Result<Vec<Unit>, ReadError> {
+pub struct Products {
+    pub units: Vec<Unit>,
+    pub strays: Vec<Stray>,
+}
+
+pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
     let judged = || files.iter().filter(|file| !is_fixture(&file.path));
-    if let Some(file) = judged().find(|file| is_unadapted(&file.path)) {
+    if let Some(file) = judged().find(|file| language::is_unadapted(file)) {
         return unreadable(format!("{}: no adapter for its language", file.path));
     }
-    let products: Vec<Product> = judged().filter_map(product).collect();
-    let sources = judged().filter(|file| file.path.ends_with(".rs"));
-    sources.map(|file| unit((file, &products))).collect()
-}
-
-fn product(file: &Tracked) -> Option<Product<'_>> {
-    let root = file.path.strip_suffix(MANIFEST)?;
-    let whole = root.is_empty() || root.ends_with('/');
-    whole.then_some(Product {
-        root,
-        manifest: file,
+    let manifests: Vec<&Tracked> = judged().filter(|file| manifest::is_root(file)).collect();
+    let sources = judged().filter(|file| !file.link && file.path.ends_with(".rs"));
+    let units = sources.map(|file| unit((file, &manifests)));
+    Ok(Products {
+        units: units.collect::<Result<_, _>>()?,
+        strays: judged().filter_map(stray).collect(),
     })
 }
 
-fn is_unadapted(path: &str) -> bool {
-    let code = path.rsplit_once('.').map(|parts| parts.1);
-    let in_source = path.split('/').any(|folder| folder == "src");
-    in_source && code.is_some_and(|extension| UNADAPTED.contains(&extension))
+fn stray(file: &Tracked) -> Option<Stray> {
+    if !language::is_under_source(&file.path) {
+        return None;
+    }
+    let link = file.link.then_some("a symbolic link under src/");
+    let manifest = manifest::is_manifest(&file.path).then_some("a manifest under src/");
+    link.or(manifest).map(|fault| Stray {
+        path: file.path.clone(),
+        fault,
+    })
 }
 
-fn unit(asked: (&Tracked, &[Product])) -> Result<Unit, ReadError> {
-    let (file, products) = asked;
-    let holding = products.iter().filter(|p| file.path.starts_with(p.root));
-    let Some(product) = holding.max_by_key(|product| product.root.len()) else {
+fn unit(asked: (&Tracked, &[&Tracked])) -> Result<Unit, ReadError> {
+    let (file, manifests) = asked;
+    let Some(root) = manifest::root((&file.path, manifests)) else {
         return unreadable(format!("{}: no Cargo.toml above it", file.path));
+    };
+    let source = Source {
+        text: text(file)?.replace("\r\n", "\n"),
+        edition: manifest::edition((root, manifests)),
     };
     Ok(Unit {
         path: file.path.clone(),
-        root: product.root.to_string(),
-        name: file.path[product.root.len()..].to_string(),
-        edition: edition(product.manifest)?,
-        text: text(file)?,
+        root: root.to_string(),
+        source,
+        facts: Facts::default(),
     })
 }
 
@@ -78,41 +97,6 @@ fn text(file: &Tracked) -> Result<String, ReadError> {
     text.or_else(|_| unreadable(format!("{}: not UTF-8", file.path)))
 }
 
-/// Cargo takes 2015 when a manifest names none.
-fn edition(manifest: &Tracked) -> Result<String, ReadError> {
-    let text = text(manifest)?;
-    let mut lines = text.lines().map(str::trim);
-    let Some(line) = lines.find(|line| line.starts_with("edition")) else {
-        return Ok("2015".to_string());
-    };
-    match line.split('"').nth(1) {
-        Some(edition) => Ok(edition.to_string()),
-        None => unreadable(format!("{}: the edition is not written", manifest.path)),
-    }
-}
-
 fn unreadable<T>(message: String) -> Result<T, ReadError> {
     Err(ReadError { message })
-}
-
-/// Whether a unit holds nothing but `mod` and `use` declarations.
-fn declares_only(text: &str) -> bool {
-    let code = text.lines().map(str::trim).filter(|line| {
-        let attribute = line.starts_with('#') && line.ends_with(']');
-        !line.starts_with("//") && !attribute
-    });
-    let code: Vec<&str> = code.collect();
-    let code = code.join("\n");
-    code.split(';').all(is_declaration)
-}
-
-fn is_declaration(statement: &str) -> bool {
-    let statement = statement.trim();
-    let bare = match statement.strip_prefix("pub(") {
-        Some(rest) => rest.split_once(')').map_or(statement, |found| found.1),
-        None => statement.strip_prefix("pub ").unwrap_or(statement),
-    };
-    let bare = bare.trim_start();
-    let module = bare.starts_with("mod ") && !bare.contains('{');
-    bare.is_empty() || bare.starts_with("use ") || module
 }

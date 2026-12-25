@@ -1,7 +1,7 @@
 use super::changes::Changes;
 use super::check_files::{check_files, group};
 use super::clock::Clock;
-use super::formatter::Formatter;
+use super::language::Language;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
 use crate::checks::domain::change::Change;
@@ -20,7 +20,7 @@ pub struct Sources {
     pub changes: Box<dyn Changes>,
     pub rulebook: Box<dyn Rulebook>,
     pub clock: Box<dyn Clock>,
-    pub formatter: Box<dyn Formatter>,
+    pub language: Box<dyn Language>,
 }
 
 pub struct RunPhase {
@@ -58,7 +58,7 @@ impl RunPhase {
         ];
         ran.extend(check_files((
             self.sources.repository.as_ref(),
-            self.sources.formatter.as_ref(),
+            self.sources.language.as_ref(),
         )));
         ran
     }

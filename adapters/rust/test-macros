@@ -1,0 +1,4 @@
+# The macros whose call is a test.
+fuzz_target
+proptest
+quickcheck

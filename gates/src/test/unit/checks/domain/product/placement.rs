@@ -68,3 +68,51 @@ fn shouldReportTitleWhenItRepeatsAtAnotherLevel() {
     ]);
     assert_eq!(result, expected);
 }
+
+fn in_production(text: &str) -> Vec<String> {
+    misplaced(&[("src/main/a/mod.rs", text)])
+}
+
+#[test]
+fn shouldReportEveryDisguisedTestWhenItSitsInProductionCode() {
+    let disguised = [
+        "#[cfg_attr(all(), test)]\nfn a() {}\n",
+        "use core::prelude::v1::test as check;\n",
+        "/// ```\n/// a();\n/// ```\npub fn a() {}\n",
+        "#[bench]\nfn a() {}\n",
+        "proptest! {\n    #[test]\n    fn a() {}\n}\n",
+        "macro_rules! a {\n    () => {\n        #[test]\n        fn b() {}\n    };\n}\n",
+    ];
+    let expected = vec![1; 6];
+    let result: Vec<usize> = disguised
+        .iter()
+        .map(|text| in_production(text).len())
+        .collect();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenTestsAreOnlyMentioned() {
+    let mentioned = "/// ```text\n/// a\n/// ```\n#[cfg_attr(test, derive(Debug))]\npub struct A;\n\
+                     pub const B: &str = r\"\n#[test]\n\";\n// #[test]\n";
+    let expected: Vec<String> = Vec::new();
+    let result = in_production(mentioned);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportHelperWhenACommentPosesAsItsTest() {
+    let expected = vec!["src/test/unit/a/mod.rs".to_string()];
+    let result = misplaced(&[("src/test/unit/a/mod.rs", "/*\n#[test]\n*/\npub fn b() {}\n")]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenTheTestIsAFuzzTarget() {
+    let expected: Vec<String> = Vec::new();
+    let result = misplaced(&[
+        ("src/main/a.rs", CODE),
+        ("src/test/fuzz/a.rs", "fuzz_target!(|bytes: &[u8]| {});\n"),
+    ]);
+    assert_eq!(result, expected);
+}
