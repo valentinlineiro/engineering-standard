@@ -12,7 +12,7 @@ pub fn titles(units: &[Unit]) -> Report {
 }
 
 fn judged(unit: &Unit) -> Vec<Violation> {
-    let named = unit.facts.tests.titles.iter();
+    let named = unit.facts.tests.titles.iter().chain(&unit.facts.cases);
     let wrong = named.filter(|title| !title.is_empty() && !is_told(title));
     let found = wrong.map(|title| {
         let message = format!("`{title}` is not shouldXWhenY");

@@ -29,5 +29,8 @@
 (for_expression pattern: (_) @pattern)
 (closure_parameters (_) @pattern)
 
-; @body: a macro body is not parsed, its declarations are read by keyword.
-(token_tree) @body
+; A label is declared by what it names.
+(loop_expression (label (identifier) @name))
+(while_expression (label (identifier) @name))
+(for_expression (label (identifier) @name))
+(block (label (identifier) @name))

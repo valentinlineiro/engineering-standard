@@ -9,6 +9,8 @@ pub struct Facts {
     pub skips: Vec<Mark>,
     /// Numbers other than -1, 0 and 1 outside a named constant.
     pub literals: Vec<Mark>,
+    /// The titles that parameterised tests give their cases.
+    pub cases: Vec<String>,
     pub shape: Shape,
     pub tests: Tests,
     /// The files it takes code from by path, empty when the path is not written.

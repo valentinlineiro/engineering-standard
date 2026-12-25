@@ -73,7 +73,9 @@ fn stem(file: &str) -> &str {
 
 fn is_empty_word(name: &str) -> bool {
     let words = words(name);
-    let banned = BANNED.contains(&name.to_lowercase().as_str());
+    let hidden = name.trim_start_matches('_');
+    let hidden = hidden.trim_end_matches(|letter: char| letter.is_ascii_digit());
+    let banned = BANNED.contains(&hidden.to_lowercase().as_str());
     let suffix = words
         .last()
         .is_some_and(|last| SUFFIXES.contains(&last.as_str()));
@@ -88,7 +90,7 @@ fn is_in_series(asked: (&str, &[Name])) -> bool {
     };
     let others: BTreeSet<(&str, u64)> = all
         .iter()
-        .filter_map(|other| numbered(&other.text))
+        .filter_map(|other| numbered(bare(&other.text)))
         .collect();
     let before = number.checked_sub(1);
     let before = before.is_some_and(|before| others.contains(&(stem, before)));

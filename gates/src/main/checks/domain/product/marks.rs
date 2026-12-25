@@ -12,27 +12,27 @@ pub fn marks(units: &[Unit]) -> Report {
 }
 
 fn judged(unit: &Unit) -> Vec<Violation> {
-    let tests = &unit.facts.tests;
-    let tested = unit.name().starts_with(TESTS) || !tests.titles.is_empty() || tests.documented;
-    let production = unit.name().starts_with(PRODUCTION);
-    let found = [
-        (
-            "SUP-1",
-            "suppresses a check",
-            Some(&unit.facts.suppressions),
-        ),
-        ("TST-8", "skips a test", tested.then_some(&unit.facts.skips)),
-        (
-            "MAG-1",
-            "has no name",
-            production.then_some(&unit.facts.literals),
-        ),
-    ];
-    let judged = found.into_iter().flat_map(|(rule, fault, marks)| {
-        let marks = marks.into_iter().flatten();
+    let found = applying(unit).into_iter();
+    let judged = found.flat_map(|(rule, fault, marks)| {
+        let marks = marks.iter();
         marks.map(move |mark| violation(((rule, &unit.path), (mark, fault))))
     });
     judged.collect()
+}
+
+/// Each rule with what it says and the marks of the unit that it judges.
+fn applying(unit: &Unit) -> [(&'static str, &'static str, &[Mark]); 3] {
+    let facts = &unit.facts;
+    let tests = &facts.tests;
+    let tested = unit.name().starts_with(TESTS) || !tests.titles.is_empty() || tests.documented;
+    let skips = if tested { &facts.skips[..] } else { &[] };
+    let production = unit.name().starts_with(PRODUCTION);
+    let literals = if production { &facts.literals[..] } else { &[] };
+    [
+        ("SUP-1", "suppresses a check", &facts.suppressions),
+        ("TST-8", "skips a test", skips),
+        ("MAG-1", "has no name", literals),
+    ]
 }
 
 fn violation(found: ((&'static str, &str), (&Mark, &str))) -> Violation {

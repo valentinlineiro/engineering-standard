@@ -1,35 +1,32 @@
 //! What a syntax tree of Rust says to the checks.
 
+use super::fragments::fragments;
 use super::marks::marks;
 use super::names::names;
 use super::recognition::tests;
 use crate::checks::domain::product::{Facts, Shape};
 use crate::checks::domain::shared::ReadError;
-use tree_sitter::{Node, Parser};
+use tree_sitter::Node;
 
 const FORMATTER: [&str; 2] = ["rustfmt", "rustfmt_skip"];
 
 pub(super) type Source<'held> = (Node<'held>, &'held str);
 
 pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
-    let failed = |message: &str| ReadError {
-        message: message.to_string(),
-    };
-    let mut parser = Parser::new();
-    let grammar = tree_sitter_rust::LANGUAGE.into();
-    let loaded = parser.set_language(&grammar);
-    loaded.map_err(|error| failed(&error.to_string()))?;
-    let tree = parser.parse(text, None);
-    let tree = tree.ok_or_else(|| failed("the source was not parsed"))?;
-    let nodes = descendants(tree.root_node());
-    let sources: Vec<Source> = nodes.iter().map(|node| (*node, text)).collect();
-    let marked = marks((tree.root_node(), text))?;
+    let fragments = fragments(text)?;
+    let root = fragments[0].tree.root_node();
+    let sources: Vec<Source> = descendants(root)
+        .into_iter()
+        .map(|node| (node, text))
+        .collect();
+    let marked = marks(&fragments)?;
     Ok(Facts {
-        names: names((tree.root_node(), text))?,
+        names: names(&fragments)?,
+        cases: marked.cases,
         suppressions: marked.suppressions,
         skips: marked.skips,
         literals: marked.literals,
-        shape: shape((tree.root_node(), &sources)),
+        shape: shape((root, &sources)),
         tests: tests(&sources),
         pulls: sources.iter().copied().filter_map(pulls).collect(),
     })

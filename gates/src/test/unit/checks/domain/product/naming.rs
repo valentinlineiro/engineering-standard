@@ -123,3 +123,73 @@ fn shouldReportPackageWhenItsNameIsMisc() {
     let result = messages(&units(&[manifest]).expect("units"));
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldReportNamesWhenAMacroBodyDeclaresThemInAnyForm() {
+    let written = [
+        "fn set() {\n    assert!([0].iter().any(|x| *x == 0));\n}\n",
+        "macro_rules! made {\n    () => {\n        let (total, q) = (1, 2);\n    };\n}\n",
+        "macro_rules! made {\n    () => {\n        fn set(q: u8) {}\n    };\n}\n",
+        "lazy! {\n    for q in [1] {}\n}\n",
+        "lazy! {\n    struct Held<'z>(&'z u8);\n}\n",
+        "lazy! {\n    mod utils {}\n}\n",
+        "lazy! {\n    mod held {\n        struct DateHelper;\n    }\n}\n",
+    ];
+    let expected = vec![1; written.len()];
+    let result: Vec<usize> = written.iter().map(|text| judged(text).len()).collect();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassMacroBodyWhenItOnlyUsesNames() {
+    let expected: Vec<String> = Vec::new();
+    let text = "fn set(held: *const u8) {\n    for i in 0..1 {\n        check!(held as *const u8, i > 0);\n    }\n}\n";
+    let result = judged(text);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassGuardWhenItUsesAnIndex() {
+    let expected: Vec<String> = Vec::new();
+    let text = "fn set() {\n    for i in 0..1 {\n        match Some(1) {\n            Some(_) if i > 0 => (),\n            _ => (),\n        }\n    }\n}\n";
+    let result = judged(text);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportUppercaseNameWhenItCanOnlyBeABinding() {
+    let expected = [(1, "T"), (2, "N")].map(letter).to_vec();
+    let text = "fn set(T: u8) {\n    let N = T;\n    match N { E => () }\n}\n";
+    let result = judged(text);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNameWhenAnUnderscoreOrDigitHidesIt() {
+    let expected = [(1, "_tmp"), (2, "foo2")].map(empty_word).to_vec();
+    let result = judged("fn set(_tmp: u8) {\n    let foo2 = 1;\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSeriesWhenTheNamesAreRaw() {
+    let expected = [(1, "r#item1"), (1, "item2")].map(empty_word).to_vec();
+    let result = judged("fn set(r#item1: u8, item2: u8) {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportLetterWhenItIsALoopLabel() {
+    let expected = vec![letter((2, "a"))];
+    let result = judged("fn set() {\n    'a: loop {\n        break 'a;\n    }\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassIndexWhenAWhileLoopCountsWithIt() {
+    let expected: Vec<String> = Vec::new();
+    let result = judged(
+        "fn set(size: u8) {\n    let mut i = 0;\n    while i < size {\n        i += 1;\n    }\n}\n",
+    );
+    assert_eq!(result, expected);
+}

@@ -1,0 +1,71 @@
+//! What the words of an attribute ask for.
+
+/// Outside and inside a string alternate between quotes.
+const EVERY_OTHER: usize = 2;
+type Says = fn(&[&str]) -> bool;
+
+pub(super) struct Said {
+    pub relaxes: bool,
+    pub skips: bool,
+    /// The title a parameterised test gives this case.
+    pub case: Option<String>,
+}
+
+pub(super) fn said(written: &str) -> Said {
+    let plain = written.replace("r#", "");
+    let words = words(&plain);
+    Said {
+        relaxes: asks((&words, relaxes)),
+        skips: asks((&words, ignores)),
+        case: case((&plain, &words)),
+    }
+}
+
+/// The attribute says it, or a `cfg_attr` adds it.
+fn asks(asked: (&[&str], Says)) -> bool {
+    let (words, says) = asked;
+    let added = words.first() == Some(&"cfg_attr");
+    says(words) || (added && (1..words.len()).any(|at| says(&words[at..])))
+}
+
+fn relaxes(words: &[&str]) -> bool {
+    matches!(
+        words,
+        ["allow" | "expect" | "rustfmt_skip", ..]
+            | ["rustfmt" | "mutants", "skip", ..]
+            | ["coverage", "off", ..]
+    )
+}
+
+fn ignores(words: &[&str]) -> bool {
+    match words {
+        ["ignore", ..] => true,
+        ["test_case", rest @ ..] => rest.contains(&"ignore") || rest.contains(&"inconclusive"),
+        _ => false,
+    }
+}
+
+/// `case::name` of rstest, or the `; "name"` of test_case.
+fn case(asked: (&str, &[&str])) -> Option<String> {
+    let (written, words) = asked;
+    if written.starts_with("case::") {
+        return words.get(1).map(|name| name.to_string());
+    }
+    if words.first() != Some(&"test_case") {
+        return None;
+    }
+    let title = written.rsplit_once(';')?.1.trim_start();
+    let title = title.strip_prefix('"')?.split('"').next();
+    title.map(str::to_string)
+}
+
+/// The words outside the quoted strings.
+fn words(written: &str) -> Vec<&str> {
+    let outside = written.split('"').step_by(EVERY_OTHER);
+    let parts = outside.flat_map(|part| part.split(|letter: char| !is_of_a_word(letter)));
+    parts.filter(|word| !word.is_empty()).collect()
+}
+
+fn is_of_a_word(letter: char) -> bool {
+    letter.is_alphanumeric() || letter == '_'
+}

@@ -1,109 +1,64 @@
 //! What relaxes a check, skips a test or hides a number, by the adapter.
 
-use super::queries::captured;
-use super::syntax::{Source, children, text};
+use super::attributes::{Said, said};
+use super::fragments::Fragment;
+use super::queries::{Captured, captured};
+use super::syntax::{Source, text};
 use crate::checks::domain::product::Mark;
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
 const QUERY: &str = include_str!("../../../../../../../adapters/rust/marks.scm");
-/// Where a number has a name: a constant, a discriminant or an attribute.
-const NAMED: [&str; 5] = [
+/// Where a number has a name: a constant or an attribute.
+const NAMED: &[&str] = &[
     "const_item",
     "static_item",
-    "enum_variant",
+    "const_parameter",
     "attribute_item",
     "inner_attribute_item",
 ];
+/// Code that runs: a number there is not the value being named.
+const RUNS: &[&str] = &["closure_expression", "function_item"];
 const UNNAMED_VALUES: &[u128] = &[0, 1];
-/// Outside and inside a string alternate between quotes.
-const EVERY_OTHER: usize = 2;
 const RADIXES: &[(&str, u32)] = &[("0x", 16), ("0o", 8), ("0b", 2)];
-type Says = fn(&[&str]) -> bool;
 
 #[derive(Default)]
 pub(super) struct Marks {
     pub suppressions: Vec<Mark>,
     pub skips: Vec<Mark>,
     pub literals: Vec<Mark>,
+    /// The titles that parameterised tests give their cases.
+    pub cases: Vec<String>,
 }
 
-pub(super) fn marks(tree: Source<'_>) -> Result<Marks, ReadError> {
-    let code = tree.1;
+pub(super) fn marks(fragments: &[Fragment]) -> Result<Marks, ReadError> {
     let mut found = Marks::default();
-    for (capture, node) in captured((QUERY, tree))? {
-        let mark = || mark((node, code));
-        match capture.as_str() {
+    for capture in captured((QUERY, fragments))? {
+        let mark = || mark(&capture);
+        match capture.name.as_str() {
             "silenced" => found.suppressions.push(mark()),
             "skipped" => found.skips.push(mark()),
-            "attribute" => judge((&mut found, (node, code))),
-            "body" => written((&mut found, (node, code))),
-            _ if is_unnamed((node, code)) => found.literals.push(mark()),
+            "attribute" => {
+                let Said {
+                    relaxes,
+                    skips,
+                    case,
+                } = said(text(capture.source()));
+                found.suppressions.extend(relaxes.then(mark));
+                found.skips.extend(skips.then(mark));
+                found.cases.extend(case);
+            }
+            _ if is_unnamed(capture.source()) => found.literals.push(mark()),
             _ => (),
         }
     }
     Ok(found)
 }
 
-fn mark(source: Source<'_>) -> Mark {
+fn mark(capture: &Captured<'_>) -> Mark {
     Mark {
-        line: source.0.start_position().row + 1,
-        text: text(source).to_string(),
-    }
-}
-
-fn judge(asked: (&mut Marks, Source<'_>)) {
-    let (found, source) = asked;
-    let words = words(text(source));
-    if asks((&words, relaxes)) {
-        found.suppressions.push(mark(source));
-    }
-    if asks((&words, ignores)) {
-        found.skips.push(mark(source));
-    }
-}
-
-/// The attribute says it, or a `cfg_attr` adds it.
-fn asks(asked: (&[&str], Says)) -> bool {
-    let (words, says) = asked;
-    let added = words.first() == Some(&"cfg_attr");
-    says(words) || (added && (1..words.len()).any(|at| says(&words[at..])))
-}
-
-fn relaxes(words: &[&str]) -> bool {
-    matches!(
-        words,
-        ["allow" | "expect" | "rustfmt_skip", ..]
-            | ["rustfmt" | "mutants", "skip", ..]
-            | ["coverage", "off", ..]
-    )
-}
-
-fn ignores(words: &[&str]) -> bool {
-    words.first() == Some(&"ignore")
-}
-
-/// The words outside the quoted strings.
-fn words(written: &str) -> Vec<&str> {
-    let outside = written.split('"').step_by(EVERY_OTHER);
-    let parts = outside.flat_map(|part| part.split(|letter: char| !is_of_a_word(letter)));
-    parts.filter(|word| !word.is_empty()).collect()
-}
-
-fn is_of_a_word(letter: char) -> bool {
-    letter.is_alphanumeric() || letter == '_'
-}
-
-/// A macro body is not parsed: `#[..]` and `todo!` are still written there.
-fn written(asked: (&mut Marks, Source<'_>)) {
-    let (found, (body, code)) = asked;
-    let parts = children(body);
-    for (first, second) in parts.iter().zip(parts.iter().skip(1)) {
-        match (text((*first, code)), text((*second, code))) {
-            ("#", inside) if inside.starts_with('[') => judge((found, (*second, code))),
-            ("todo", "!") => found.skips.push(mark((*first, code))),
-            _ => (),
-        }
+        line: capture.line(),
+        text: text(capture.source()).to_string(),
     }
 }
 
@@ -121,9 +76,21 @@ fn is_index(node: Node<'_>) -> bool {
             .is_some_and(|parent| parent.kind() != "range_expression")
 }
 
+/// A constant or an attribute holds it, or it is the value of a discriminant.
 fn is_named(node: Node<'_>) -> bool {
-    let mut above = std::iter::successors(node.parent(), Node::parent);
-    above.any(|parent| NAMED.contains(&parent.kind()))
+    let mut at = node;
+    while let Some(parent) = at.parent() {
+        let discriminant =
+            parent.kind() == "enum_variant" && parent.child_by_field_name("value") == Some(at);
+        if discriminant || NAMED.contains(&parent.kind()) {
+            return true;
+        }
+        if RUNS.contains(&parent.kind()) {
+            return false;
+        }
+        at = parent;
+    }
+    false
 }
 
 fn is_unit_value(written: &str) -> bool {

@@ -99,3 +99,64 @@ fn shouldPassNumberWhenItIsInATest() {
     let result = tested("fn set() {\n    wait(30);\n}\n");
     assert_eq!(result, expected);
 }
+
+/// How many marks each of these production sources gets.
+fn counted(written: &[&str]) -> Vec<usize> {
+    written.iter().map(|text| production(text).len()).collect()
+}
+
+#[test]
+fn shouldReportAllowWhenItIsRawOrInsideAMacroModule() {
+    let written = [
+        "#[r#allow(dead_code)]\nfn set() {}\n",
+        "macro_rules! quiet {\n    () => {\n        mod held {\n            #![allow(dead_code)]\n        }\n    };\n}\n",
+    ];
+    let expected = vec![1, 1];
+    let result = counted(&written);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNumberWhenOnlyItsSurroundingsAreNamed() {
+    let written = [
+        "enum Held {\n    Bytes([u8; 32]),\n}\n",
+        "const RUN: fn(u64) -> u64 = |held| held * 86400;\n",
+        "static RUN: () = {\n    fn set() {\n        wait(30);\n    }\n};\n",
+    ];
+    let expected = vec![1, 1, 1];
+    let result = counted(&written);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassNumberWhenAMacroBodyOrParameterNamesIt() {
+    let written = [
+        "struct Ring<const SIZE: usize = 32>;\n",
+        "thread_local! {\n    static LIMIT: u32 = const { 42 };\n}\n",
+        "lazy! {\n    const WAIT: [u8; 2] = [30, 31];\n}\n",
+        "lazy! {\n    #[repr(align(64))]\n    enum Held {\n        Left = 7,\n    }\n}\n",
+    ];
+    let expected = vec![0; written.len()];
+    let result = counted(&written);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSkipWhenItIsAPathedTodoOrAnIgnoredCase() {
+    let written = [
+        "fn set() {\n    std::todo!()\n}\n",
+        "#[test_case(1 => ignore)]\nfn shouldAWhenB(held: u8) {}\n",
+    ];
+    let expected = vec![1, 1];
+    let result: Vec<usize> = written.iter().map(|text| tested(text).len()).collect();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassTransmuteWhenTheCompilerChecksIt() {
+    let expected = vec![0];
+    let result = counted(&[
+        "use zerocopy::transmute;\nfn set(size: u8) {\n    zerocopy::transmute!(size);\n}\n",
+    ]);
+    assert_eq!(result, expected);
+}
