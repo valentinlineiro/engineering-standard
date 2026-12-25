@@ -38,7 +38,7 @@ Gaps and partials of the four matrices, grouped. Order is the proposed one.
 | Infrastructure and configuration | left after INF-1 to INF-5: security requirements of infrastructure; a layout for infrastructure repositories; how providers and dependencies are chosen beyond a justification |
 | Access and governance | left after ACC-1 to ACC-6: whether a declared access is still used; recovery of a single owner’s account; roles other than owner; public discussion |
 | Release and end of life | left after REL-4 to REL-13: keeping versions whose support ended; telling installed copies; a minimum support period |
-| Usability and capacity | learnability, operability and error protection; resource use and growth |
+| Usability and capacity | left after USE-1 to USE-3 and CAP-1 to CAP-3: learnability, recognizability, operability, engagement, assistance and self-descriptiveness; user errors other than bad values and destructive slips; how much a product consumes; planning beyond 30 days |
 | Products that use a model | behaviour that is not deterministic; instruction injection; harmful or invented output |
 | Internationalisation | languages, cultures, time zones, encodings |
 | Exceptions | from no catalog: the convention in the rules has no rule id |
