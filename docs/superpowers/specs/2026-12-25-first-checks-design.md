@@ -1,0 +1,33 @@
+# First batch of checks and the Rust adapter: design
+
+## Intent
+The gate judges its own code by the standard: 18 more rules stop instead of being reported as pending (8 of 222 checked today, 26 after).
+
+## Approaches
+- **A. Configure existing tools.** `clippy`, `rustfmt`, `gitleaks`, `cargo-deny`. Many rules would be only partly covered, and a partly checked rule cannot leave `pending-rules`.
+- **B. Own checks over the syntax tree (chosen).** `tree-sitter`, with queries per language. Another language adds queries, not an engine. Every check is written here.
+- **C. Lints inside the compiler** (Dylint). Sees types; tied to unstable compiler interfaces and to Rust.
+
+## Design
+
+### Where things live
+- `adapters/rust/`: what the constitution asks a language adapter to state, as data: queries, file naming, test recognition. It joins `control-paths`. The gate embeds it, so the adapter and the engine are released together.
+- `gates/`: the engine. `tree-sitter` is used only under `infrastructure/out/`.
+- A **product root** is a directory holding a Cargo manifest. The layout applies to each; `gates/` is one. `src/main/lib.rs` counts as the process entry and holds only module declarations.
+
+### The rules, in three changes
+1. **Exceptions:** EXC-1, EXC-2, EXC-3. A finding gains a subject, and the lines of `exceptions` are applied to findings after every check has run.
+2. **Files:** LAY-1, FMT-1 (`rustfmt --check`, and 200 lines a file), TST-2, SEC-14, SEC-1.
+3. **Syntax:** SUP-1, TST-3, TST-8, CLS-1, INT-1, PAR-1, NAME-1, NAME-2, MAG-1, UT-4.
+
+Each change removes its ids from `pending-rules`, so the owner approves what starts to block. Each rule has a fixture that fails and one that passes, as today. What `gates/` violates is fixed in the same change.
+
+### External tools
+- SEC-1 runs `gitleaks`, at a pinned version checked by digest in the workflow. Where it is missing the rule is not-assessed and the run stops, so it must also be installed where the gate runs locally.
+- `rustfmt` comes with the pinned toolchain.
+
+## Non-goals
+The other code and test rules, CC-1 among them; architecture and domain rules, which need dependency resolution; migrations and baselines, so no product can adopt these rules with violations yet; a second language; SARIF output.
+
+## Sources
+tree-sitter and gitleaks from general knowledge, not verified in this session; Dylint and the 2026 Clippy goal from search summaries.
