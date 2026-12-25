@@ -31,7 +31,7 @@ fn is_told(title: &str) -> bool {
         .chars()
         .all(|letter| letter.is_alphanumeric() || letter == '_');
     let rest = title.strip_prefix(SHOULD).filter(|rest| starts_upper(rest));
-    words && rest.is_some_and(|rest| asks_when(rest))
+    words && rest.is_some_and(asks_when)
 }
 
 /// A `When` after the first letter, followed by what was given.
