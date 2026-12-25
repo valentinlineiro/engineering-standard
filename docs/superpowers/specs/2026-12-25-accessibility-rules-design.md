@@ -59,3 +59,11 @@ No claim of conformance to any standard, views no e2e reaches, documents the pro
 ## Review
 
 An adversarial review changed the wording: the rules apply per journey and user interface; the opt-out names one journey; views are taken where the adapter states, outside test code; a completion may use only the driver operations it allows; every criterion is decided by the check, A11Y-2 or the judge; the first judge run decides; what cannot be found or scored is not-assessed. `constitution/accessibility.md` wins.
+
+## Settled with the owner
+
+After the review:
+
+- `docs/product.md` names, per critical journey, the user interfaces a person does it through, or why none does.
+- The third-party exception covers A11Y-1 to A11Y-3.
+- A user interface is what a person does a critical journey through; logs, exports and documents are not one.
