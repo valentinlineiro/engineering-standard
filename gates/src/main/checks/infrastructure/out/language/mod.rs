@@ -1,6 +1,7 @@
 //! The adapter of Rust: its grammar and its formatter.
 
 mod doctests;
+mod recognition;
 mod syntax;
 
 use super::process::fed;
