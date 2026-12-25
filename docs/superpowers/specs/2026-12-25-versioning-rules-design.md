@@ -77,3 +77,7 @@ Non-goals: licence, how a product installs the gate, versioning of the product i
 - VER-4 covers checked rules only; VER-5 covers text and needs a calibrated judge (#4).
 - VER-3 to VER-6 run at `release`, which no workflow runs yet (#16).
 - All six enter `pending-rules` here.
+
+## Review
+
+An adversarial review found 3 critical, 5 important and 4 minor points; none changed an owner decision. Fixed in the rules, which win over this text: the order of 0.y and 1.0.0, VER-5 covering everything in a release, migrations opened by an upgrade, inherited dates on replacement, chains, retention in VER-3, and VER-7 for 1.0.0. Accepted: a product more than 360 days behind may reach not-assessed and escalate. Left to the gate (#5): running a retired check.
