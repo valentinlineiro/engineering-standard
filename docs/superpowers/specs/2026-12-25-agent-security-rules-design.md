@@ -20,17 +20,18 @@ The builder and the judge are agents. Instruction injection cannot be reliably d
 The file `agents` at the root, a control path, lists each agent environment: model, tools, skills and tool servers with their versions, network destinations, secrets, and how it is stopped. An **agent adapter**, a sixth adapter axis, states for one harness how this is read from its configuration and how the harness enforces it. A harness it cannot read is not-assessed.
 
 ## Rules
-A new part, `constitution/agents.md`. All class A, phase `pr`, limit 0, no exceptions.
+A new part, `constitution/agents.md`. All class A, phase `pr`, limit 0, no exceptions. The text in the constitution, tightened in review, is the one that binds.
 
 | id | measure |
 |---|---|
-| AGT-1 | an environment missing from `agents`, or one that allows a tool, secret or destination not listed there |
+| AGT-1 | an environment that allows or loads anything not listed in `agents` |
 | AGT-2 | an environment whose runs can have untrusted text, a sensitive reach and an outward action together, unless every outward action waits for an approval the environment enforces |
 | AGT-3 | instructions, skills, tool configuration or memory that an environment loads as trusted and that the builder can change without the owner's approval |
 | AGT-4 | a model, skill, plugin or tool server not fixed to a version |
 | AGT-5 | an environment with no stop that the owner can use from outside the run and that also revokes its credentials |
 | AGT-6 | a credential an agent run can read that stays valid after the run ends |
-| AGT-7 | a judge run that shares context, memory or credentials with the builder run it judges |
+| AGT-7 | an environment that lets a judge run use the context, memory or credentials of a builder run |
+| AGT-8 | an environment found in the tree and missing from `agents` |
 
 ## Sources
 | source | taken | rules |
@@ -52,7 +53,7 @@ A new part, `constitution/agents.md`. All class A, phase `pr`, limit 0, no excep
 - Untrusted text is a property of what a run can reach, so AGT-2 is strict: a run that can browse the web has it.
 
 ## Effect on this repository
-The rules enter `pending-rules`. When checked, they would fail today: the local session has all three properties and a lasting admin credential (AGT-2, AGT-6), and the remote builder's model credential outlives its run (AGT-6).
+The rules enter `pending-rules`. When checked, they would fail today: the local session has all three properties and a lasting admin credential (AGT-2, AGT-6), and the remote builder reads other people's comments while it can push and merge (AGT-2), with a model credential that outlives its run (AGT-6).
 
 ## Later
 The adapter for the first harness and the checks, with the Rust gate.

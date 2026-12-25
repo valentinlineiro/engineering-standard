@@ -36,7 +36,7 @@ Deploys: nothing.
 ## Domain Terminology
 
 - Constitution: the rules, in `constitution/`.
-- Adapter: how one language, one kind of surface, one runtime mechanism, one kind of store or one kind of user interface recognises and checks each rule.
+- Adapter: how one language, one kind of surface, one runtime mechanism, one kind of store, one kind of user interface or one agent harness recognises and checks each rule.
 - Gate: what runs the checks of a phase and decides.
 - Control path: a file whose change is escalated to the owner.
 

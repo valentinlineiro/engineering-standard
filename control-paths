@@ -24,6 +24,10 @@ slo/
 standard-version
 verifiers
 agents
+AGENTS.md
+CLAUDE.md
+.claude/
+.mcp.json
 journeys
 docs/product.md
 docs/roadmap.md

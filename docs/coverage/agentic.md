@@ -11,7 +11,7 @@ States are those of [coverage](../coverage.md). The builder is an agent; the hum
 | ASI03 identity and privilege abuse | partial | EVD-1, AGT-6, AGT-7; how the builder and the human are separated is not checked |
 | ASI04 agentic supply chain | partial | AGT-4 pins versions; origin and vulnerabilities of these components are not checked |
 | ASI05 unexpected code execution | partial | AGT-1, AGT-2; the workspace is not isolated from its machine |
-| ASI06 memory and context poisoning | covered | AGT-3 |
+| ASI06 memory and context poisoning | partial | AGT-2, AGT-3; poisoned content in main is not detected |
 | ASI07 insecure communication between agents | gap | |
 | ASI08 cascading failures | partial | 3 retries then escalate, COST-6 |
 | ASI09 exploitation of human trust | partial | retry escalations carry rule and evidence; other escalations need not say what they ask |
@@ -25,7 +25,7 @@ For products that call a model.
 |---|---|---|
 | confabulation; harmful bias; dangerous, violent or hateful content; obscene, degrading or abusive content; information integrity; CBRN information or capabilities | gap | no evaluation of model output |
 | data privacy | partial | DATA-6 to DATA-9, OBS-5; not what is sent to a model |
-| information security | partial | security rules; AGT-2 bounds instruction injection |
+| information security | partial | security rules; AGT-2 bounds instruction injection for the agents, not for the product |
 | intellectual property | gap | licensing |
 | value chain and integration | gap | AGT-4 pins the agents' models, not the product's |
 | human and AI configuration | gap | what a person is told a model did |
