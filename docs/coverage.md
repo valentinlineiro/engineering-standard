@@ -33,7 +33,7 @@ Gaps and partials of the four matrices, grouped. Order is the proposed one.
 | Flow and validation | left after the flow rules: whether a reached target is acted on; lessons of a request abandoned before anything merges |
 | Defects and incidents | left after LOOP-4 and OPS-6: severity and communication during an incident; a defect nobody reports; where users report one |
 | Vulnerability response | left after SEC-8 to SEC-11: a disclosure policy beyond contact and time to answer; VEX for what does not affect |
-| Verification depth | threat model; dynamic and fuzz testing; test data; secret rotation; no binaries in the repository |
+| Verification depth | left after SEC-12 to SEC-15, TST-9 and TST-10: scanning the deployed product; test data is only judged |
 | Licensing | the product's licence; licences accepted in dependencies; contributor authorization |
 | Infrastructure and configuration | production described in the repository; manual changes detected; how dependencies are chosen |
 | Access and governance | who decides; who holds which access; second factor; protection of the main branch as a rule; security parity across repositories; independent release |

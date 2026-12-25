@@ -14,7 +14,7 @@ States are those of [coverage](../coverage.md).
 | BR-04 | release notes with security changes | gap | |
 | BR-05 | standard dependency tooling | adapter | |
 | BR-06 | signed releases | covered | SEC-5, EVD |
-| BR-07 | secrets out of the repository, rotation policy | partial | SEC-1; rotation is missing |
+| BR-07 | secrets out of the repository, rotation policy | covered | SEC-1; SEC-15 bounds the age of a stored secret |
 | DO-01, DO-07 | user and build guides | covered | DOC-1, DOC-6 |
 | DO-02 | how to report defects | partial | DOC-1 requires Contributing, with where to ask; no guide to report a defect |
 | DO-03 | how to verify a release | gap | |
@@ -27,10 +27,10 @@ States are those of [coverage](../coverage.md).
 | QA-02 | dependency list and bill of materials | partial | lock; no bill of materials |
 | QA-03, QA-06 | checks and tests before merge | covered | phase `pr`, TST |
 | QA-04 | several repositories | partial | E2E-1 pins them; no security parity |
-| QA-05 | no binaries in the repository | gap | |
+| QA-05 | no binaries in the repository | covered | SEC-14 |
 | QA-07 | approval by another than the author | gap | CTL-1 covers control paths only |
 | SA-01, SA-02 | design and interface descriptions | covered | DOC-2, API-1 |
-| SA-03 | assessment and threat model per release | partial | SEC-6 verifies requirements; no threat model |
+| SA-03 | assessment and threat model per release | partial | SEC-6 and threats by entry (SEC-12, SEC-13); not revisited per release |
 | VM-01 to VM-03 | disclosure policy, contact, private report | partial | SEC-8: contact, private way and time to answer; no coordinated disclosure terms |
 | VM-04 | publish vulnerabilities and non-affected | partial | SEC-11 publishes fixed ones; no VEX for what does not affect |
 | VM-05, VM-06 | thresholds, blocking scans | partial | SEC-2, SEC-3, SEC-7; no licence thresholds |
@@ -47,11 +47,11 @@ States are those of [coverage](../coverage.md).
 | PS.1 | protect code from tampering | partial | CTL-1; access of people missing |
 | PS.2 | verify release integrity | partial | SEC-5 at `ship`; acquirers get no way to verify |
 | PS.3 | archive each release | partial | EVD-3 keeps records, not artifacts |
-| PW.1, PW.2 | secure design and its review | partial | ASVS only; no threat model |
+| PW.1, PW.2 | secure design and its review | partial | ASVS and threats by entry; no design review beyond the judge |
 | PW.4 | reuse secured software | covered | DEP-1, SEC-2 |
 | PW.5 | secure coding | covered | SEC-3, code rules |
 | PW.6 | hardened build | adapter | |
-| PW.7, PW.8 | analyse and test | partial | SEC-3, SEC-6; no dynamic or fuzz testing |
+| PW.7, PW.8 | analyse and test | partial | SEC-3, SEC-6, TST-9, TST-10; nothing scans the deployed product |
 | PW.9 | secure default settings | covered | SEC-6, through ASVS |
 | RV.1 | identify vulnerabilities continuously | partial | SEC-7 and reports from outside; no policy of roles and disclosure |
 | RV.2 | assess and remediate | covered | SEC-9 deadlines; acceptance for at most 180 days |

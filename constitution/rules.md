@@ -57,7 +57,7 @@ src/main/<module>/domain/shared/                 value objects and errors used b
 src/main/<module>/application/                   use cases (event subscribers are use cases); the contracts they depend on, in units holding only contracts
 src/main/<module>/infrastructure/in/<role>/      http, cli, message...: handlers, mappers, one error mapper
 src/main/<module>/infrastructure/out/<role>/     persistence, message, clock, config...: implement application contracts; fakes/ inside the role
-src/test/{unit,it,e2e,doubles,kit}/              unit and it mirror src/main by path; contract suites in it/contract/; doubles/ and kit/ hold no tests
+src/test/{unit,it,e2e,fuzz,doubles,kit}/         unit, it and fuzz mirror src/main by path; contract suites in it/contract/; doubles/ and kit/ hold no tests
 ```
 Not checked by the layout: anything outside `src/`, type-declaration-only files, and generated code, which must be reproducible (the generator command is a control path, CI regenerates and diffs, and only `infrastructure/` may depend on it).
 

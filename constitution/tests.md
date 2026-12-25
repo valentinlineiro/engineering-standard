@@ -6,13 +6,23 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
 | TST-1 | A | hook | use case without a unit test; test without an assertion | 0 |
-| TST-2 | A | hook | a test outside `src/test/unit`, `src/test/it`, `src/test/e2e` (tests are recognised by the runner configuration); any test in `doubles/` or `kit/`; any non-test logic file in `unit/`, `it/` or `e2e/`; a unit or integration test whose path does not mirror the module it tests; same test title at more than one level | 0 |
+| TST-2 | A | hook | a test outside `src/test/unit`, `src/test/it`, `src/test/e2e`, `src/test/fuzz` (tests are recognised by the runner configuration); any test in `doubles/` or `kit/`; any non-test logic file in `unit/`, `it/` or `e2e/`; a unit or integration test whose path does not mirror the module it tests; same test title at more than one level | 0 |
 | TST-3 | A | hook | test title not camelCase `shouldXWhenY` (X the result, Y the input), pattern `^should[A-Z]\w*When[A-Z]\w*$`; parameterised titles included | 0 |
 | TST-4 | A | hook | any mocking library or API (mocks, spies, stubs with behaviour, module replacement, fake timers); time is an application contract | 0 |
 | TST-5 | A | hook | fixed waits (`sleep`, `setTimeout`, polling without a deadline) | 0 |
 | TST-6 | A | hook | duration of a unit test above 50 ms; of an integration test above 1 s | 0 |
 | TST-7 | B | pr | mutation score on changed domain and application files; nightly on all of them | ≥ 80 %, ratchet |
 | TST-8 | A | hook | `skip`, `only`, `todo` or `fixme` in any test file of any level | 0 |
+
+## Fuzz tests
+A **fuzz test** lives in `src/test/fuzz/`, mirrors an [entry](security.md) and feeds it generated input. It **fails** on a crash, on an outcome that is neither a success nor a declared error, or on an input not answered within 1 s. An input that made it fail is kept, and run first ever after.
+
+| id | class | phase | measure | limit |
+|---|---|---|---|---|
+| TST-9 | A | pr | an entry with no fuzz test; the fuzz test of an entry whose code the change reaches failing within 60 s | 0 |
+| TST-10 | A | nightly | a fuzz test failing within 10 minutes | 0 |
+
+[NISTIR 8397](https://www.nist.gov/publications/guidelines-minimum-standards-developer-verification-software) counts fuzzing among the least a developer verifies; [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/running-clusterfuzzlite/github-actions/) runs it on each change and on a schedule. The times are this constitution's own.
 
 ## Unit tests
 | id | class | phase | measure | limit |
