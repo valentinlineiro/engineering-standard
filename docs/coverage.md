@@ -41,7 +41,6 @@ Gaps and partials of the four matrices, grouped. Order is the proposed one.
 | Usability and capacity | left after USE-1 to USE-3 and CAP-1 to CAP-3: learnability, recognizability, operability, engagement, assistance and self-descriptiveness; user errors other than bad values and destructive slips; how much a product consumes; planning beyond 30 days |
 | Products that use a model | left after MDL-1 to MDL-7: truth, tone and bias; watching live outputs; training; what is sent to a model beyond the data rules |
 | Internationalisation | left after I18N-1 to I18N-11: right-to-left writing; confusable characters; cultural conventions beyond formats |
-| Exceptions | from no catalog: the convention in the rules has no rule id |
 
 The open specification of the gate, adapters and judge stays where the rules list it, under `Open`.
 

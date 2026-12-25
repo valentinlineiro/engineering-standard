@@ -18,7 +18,7 @@ A rule whose tool cannot run is not-assessed. The adapter states the vulnerabili
 ## Vulnerability response
 The **vulnerability register** is read from a source the builder cannot write; a step outside the run, or the human, enters and closes its entries. An entry is a report received from outside, a vulnerability or malicious package in what users run, or whatever else the human declares one. The step outside the run scans what users run, as SEC-7 scans main, and enters what it finds; such a finding is a source only as its entry. It is an entry whether or not it was entered: one missing is a register that cannot be read. Entries of one cause, up to when they are answered, are one, joined by that step or the human and dated by the first. It is dated when the project could first know: the report received, or the advisory published.
 
-An entry is **exploited** when the source the adapter names lists it as actively exploited, or a report or the human says so. It is **answered** when a change whose [source](work.md) is the entry has merged and what users run holds it, deployed or released, or the human has closed it with a reason: not affected, a false positive, cannot be exploited, or accepted for at most 180 days, after which it is open again, dated when the acceptance ends. A SEC-2 line in `exceptions` answers the entry of that advisory for as long as it lasts.
+An entry is **exploited** when the source the adapter names lists it as actively exploited, or a report or the human says so. It is **answered** when a change whose [source](work.md) is the entry has merged and what users run holds it, deployed or released, or the human has closed it with a reason: not affected, a false positive, cannot be exploited, or accepted for at most 180 days, after which it is open again, dated when the acceptance ends. A SEC-2 line in `exceptions` answers the entry of that advisory, for the package and versions it names, for as long as it lasts; it never answers an exploited entry, which only the register closes.
 
 Its **deadline** is 14 days from its date, or, once exploited, 3 days from when it became so if that is earlier.
 
@@ -64,10 +64,10 @@ SEC-15 also runs at nightly. A secret's age counts from when its issuer made the
 The register, the 3 and 14 days, the change as the answer, the threat lines, the question on test data and the 90 days are this constitution's own.
 
 ## Exceptions
-Recorded in `exceptions`, as the [conventions](rules.md) say. The subject identifies one occurrence, never a path alone: the fingerprint of a secret; advisory, package and version; analysis rule and fingerprint of the code.
+Recorded in `exceptions`, as [exceptions](exceptions.md) says. The subject identifies one occurrence, never a path alone: the fingerprint of a secret; advisory, package and version; analysis rule and fingerprint of the code.
 
 - SEC-1: a false positive, or a secret already revoked, since history may not be rewritable. No expiry.
-- SEC-2 and SEC-3: a false positive, or a finding that cannot be exploited, with no expiry; a real finding that is accepted, for at most 180 days. A line for SEC-2 also covers SEC-7.
+- SEC-2 and SEC-3: the reason starts with `false-positive` or `unexploitable`, with no expiry, or with `accepted`, for at most 180 days. A line for SEC-2 also covers SEC-7.
 - SEC-6: one requirement, or one whole chapter, that does not apply. No expiry.
 - SEC-12: one threat of one inlet, accepted for at most 180 days. The subject is the inlet and the threat.
 - SEC-14: a file that must be binary, such as a test fixture. The subject is the path and the digest of its content. No expiry.
