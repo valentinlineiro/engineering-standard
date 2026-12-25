@@ -1,6 +1,6 @@
 # Accessibility rules: design
 
-Status: proposed.
+Status: approved. Once merged, `constitution/accessibility.md` is authoritative for the wording of each rule.
 
 ## Intent
 
@@ -14,7 +14,7 @@ Nothing in the constitution asks that a person with a disability can use what a 
 
 ## Words
 
-A **user interface** is what a person reads or operates the product through. It is not a surface: API rules do not apply to it. A **view** is one state of it that a person is presented with. Every critical journey is operated by a person unless `docs/product.md` states under `Quality Requirements` `Not operated by a person, because <reason>`.
+A **user interface** is what a person reads or operates the product through. An interface can also be a surface, as a command line is: each part's rules apply to it in that role. A **view** is one state of it that a person is presented with. Every critical journey is operated by a person unless `docs/product.md` states under `Quality Requirements` `Not operated by a person, because <reason>`.
 
 ## Rules
 
