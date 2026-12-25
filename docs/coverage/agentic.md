@@ -8,7 +8,7 @@ States are those of [coverage](../coverage.md). The builder is an agent; the hum
 |---|---|---|
 | ASI01 goal hijack | partial | AGT-2 bounds what a redirected run can do; a run can still be redirected |
 | ASI02 tool misuse | partial | AGT-1; an allowed tool can still be misused |
-| ASI03 identity and privilege abuse | partial | EVD-1, AGT-6, AGT-7; how the builder and the human are separated is not checked |
+| ASI03 identity and privilege abuse | covered | EVD-1, AGT-6, AGT-7, ACC-1, ACC-4, ACC-5 |
 | ASI04 agentic supply chain | partial | AGT-4 pins versions; origin and vulnerabilities of these components are not checked |
 | ASI05 unexpected code execution | partial | AGT-1, AGT-2; the workspace is not isolated from its machine |
 | ASI06 memory and context poisoning | partial | AGT-2, AGT-3; poisoned content in main is not detected |

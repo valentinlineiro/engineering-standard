@@ -39,7 +39,7 @@ States are those of [coverage](../coverage.md).
 | Pervasive security | partial | see [security](security.md) |
 | Code maintainability | covered | code rules |
 | Documentation quality | covered | documentation |
-| Version control | partial | assumed, main branch rules not checked |
+| Version control | covered | ACC-3 protects main and release tags |
 | Trunk-based development, working in small batches | partial | WF-2 bounds the scope; FLOW-1 and FLOW-2 the size and age; nothing asks for a daily merge |
 | Work in process limits | covered | FLOW-3 |
 | Visibility of work, visual management | out | derived from records, tracker and forge |
