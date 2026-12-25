@@ -35,3 +35,14 @@ Reverting differences automatically; choosing a tool or a provider; who among pe
 
 ## Sources
 OpenGitOps 1.0.0; NIST SP 800-53 CM-2, CM-3, CM-6 (read from a mirror, csf.tools); DORA version control; Twelve-Factor III; Google SRE, release engineering and configuration design. An existing Ansible setup of the owner: idempotent apply, verification independent of the apply, pinned versions.
+
+## After review
+Where this differs from the design above, `constitution/infrastructure.md` holds.
+
+- INF-2 no longer stops the repair: answering an incident, unobservable production, or a failed apply.
+- INF-2 compares with the description of the last completed deployment of a final version, so an unreviewed apply is a difference.
+- Self-change can be declared within bounds; data the product keeps is not a write; secrets are declared by name.
+- The description declares removals; removing a store's resource falls under DATA-10.
+- The adapter must compare every kind the deployment can create.
+- A shared repository covers all its products; `docs/product.md` names it.
+- INF-3 starts from what the adapter lists as existing before, in a disposable environment.
