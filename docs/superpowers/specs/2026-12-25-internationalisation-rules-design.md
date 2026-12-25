@@ -41,3 +41,12 @@ Right-to-left writing; confusable characters (UTS #39); which languages a produc
 
 ## Sources
 BCP 47; Unicode CLDR plural rules; UAX #15; RFC 3339 and RFC 9557; ISO 5060:2024 error types, harmonised with MQM (read through summaries, not the text). The pseudolocale's 40 %, `tr-TR` and `Pacific/Chatham` are this constitution's own.
+
+## After review
+Where this differs from the design above, the part holds.
+
+- Product text is any wording the product ships, journey or not, whatever stores it; identifiers and output read by programs are not.
+- Catalogs live in `src/main/catalogs/`.
+- I18N-2 asks for canonical equivalence, only for values the product returns. I18N-4 accepts any type or format that fixes the offset, and what an external contract declares.
+- Surface descriptions mark looked up strings and civil times; unmarked is not-assessed.
+- I18N-7 also stops wording passed as a variable and plurals chosen in code. I18N-11 judges every key whose source or translation changed, once per digest.
