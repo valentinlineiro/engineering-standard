@@ -1,6 +1,6 @@
 # Performance rules: design
 
-Status: proposed. Once merged, `constitution/performance.md` is authoritative for the wording of each rule.
+Status: approved. Once merged, `constitution/performance.md` is authoritative for the wording of each rule.
 
 ## Intent
 
@@ -24,7 +24,7 @@ A new part, `constitution/performance.md`. All class A, limit 0.
 |---|---|---|
 | PERF-1 | pr | a journey under `Critical Journeys` with no latency target (percentile and limit) and no declared load under `Quality Requirements` in `docs/product.md` |
 | PERF-2 | rc | a journey that misses its latency target when the release candidate runs under its declared load |
-| PERF-3 | rc | at twice the declared rate, a request that neither meets the target nor is rejected with an error |
+| PERF-3 | rc | at twice the declared rate, accepted requests that miss the target, or a request neither served nor rejected with an error |
 | PERF-4 | pr | an operation with no test, with one item and with many, that its outbound calls do not grow by one per item, whether the items come in the input or from a store |
 
 PERF-2 and PERF-3 run the artifact in an environment deployed as in production (E2E-1), with stand-ins for what `externals` lists. PERF-3 does not apply to a journey that is not served: RES-4 already rejects an input over its maximum.

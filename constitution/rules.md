@@ -35,6 +35,7 @@ Every part is equally binding.
 - [interfaces.md](interfaces.md): descriptions, compatibility and retirement of what the product accepts and publishes.
 - [resilience.md](resilience.md): failing dependencies, retries, limits and consistency.
 - [data.md](data.md): stored forms, recovery and personal data.
+- [performance.md](performance.md): latency targets, load and overload.
 
 ## Layout
 Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed, so nothing about it is declared per repo. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
