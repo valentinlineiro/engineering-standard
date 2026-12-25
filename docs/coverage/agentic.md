@@ -14,7 +14,7 @@ States are those of [coverage](../coverage.md). The builder is an agent; the hum
 | ASI06 memory and context poisoning | partial | AGT-2, AGT-3; poisoned content in main is not detected |
 | ASI07 insecure communication between agents | gap | |
 | ASI08 cascading failures | partial | 3 retries then escalate, COST-6 |
-| ASI09 exploitation of human trust | partial | retry escalations carry rule and evidence; other escalations need not say what they ask |
+| ASI09 exploitation of human trust | partial | retry escalations carry rule and evidence, LOOP-3; what an approval shows is bounded only by AGT-2 |
 | ASI10 rogue agents | partial | CTL-1, AGT-5; misbehaviour is not detected |
 
 ## NIST AI 600-1
@@ -38,12 +38,12 @@ From [Building effective agents](https://www.anthropic.com/engineering/building-
 | practice | state | rules or what is missing |
 |---|---|---|
 | stopping conditions | covered | 3 retries, COST-6 |
-| checkpoints for the human | covered | escalations, CTL-1 |
+| checkpoints for the human | covered | escalations, CTL-1, LOOP-3 |
 | isolated test environment with guardrails | partial | DATA-9, DOC-6, SEC-4, AGT-1; the builder's workspace is not isolated |
 | one increment at a time, clean state at the end | partial | WF-2 bounds the scope |
-| progress and state kept between sessions | gap | |
-| features marked done only after end to end proof | partial | critical journeys only |
+| progress and state kept between sessions | covered | change record, LOOP-1 |
+| features marked done only after end to end proof | partial | LOOP-2 needs evidence; end to end only for critical journeys |
 | a verifier distinct from the author | covered | EVD-1, AGT-7 |
 | tools documented and tested | gap | |
 
-The [agent loop design](../superpowers/specs/2026-12-24-agent-loop-design.md) proposes LOOP-1 to LOOP-4 and JDG-4. None is in the constitution, so here it counts as absent.
+The loop of the [agent loop design](../superpowers/specs/2026-12-24-agent-loop-design.md) is in the [work rules](../../constitution/work.md), without its lessons.

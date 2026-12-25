@@ -1,6 +1,6 @@
 # Agent work rules
 
-Design, pending approval. Builds on the [agent loop design](2026-12-24-agent-loop-design.md), whose loop, learning and escalation criterion stand.
+Design approved on 2026-12-25, with option A for resuming. Builds on the [agent loop design](2026-12-24-agent-loop-design.md), whose loop, learning and escalation criterion stand.
 
 ## Intent
 
@@ -43,6 +43,7 @@ All enter `pending-rules` and accept no exception.
 | LOOP-2 | A | pr | each done criterion names evidence that exists, and that passed if it is a test or a rule |
 | LOOP-3 | A | pr | a change the gate escalates names the decision it needs |
 | LOOP-4 | A | pr | a change whose source is a defect names a test or fixture that fails without the change |
+| LOOP-5 | A | pr | a record on main is never edited or deleted (added while writing, as a check of its own) |
 | JDG-4 | C | pr | the judge reads the source itself: the change does what it asks; the record adds no intent, hides no part of the request, and declares no wider scope than it needs |
 
 `WF-2` reads `scope` and `DEP-1` reads `dependencies`. The builder writes both, so only `JDG-4` keeps them honest.
