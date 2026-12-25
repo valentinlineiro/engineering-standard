@@ -23,12 +23,12 @@ For products that call a model.
 
 | risks | state | rules or what is missing |
 |---|---|---|
-| confabulation; harmful bias; dangerous, violent or hateful content; obscene, degrading or abusive content; information integrity; CBRN information or capabilities | partial | MOD-5 tests what the owner declares as cases; nothing else judges output |
-| data privacy | partial | DATA-6 to DATA-9, OBS-5; MOD-1 declares what a model receives |
-| information security | partial | security rules; AGT-2 and MOD-2 to MOD-4 bound instruction injection |
+| confabulation; harmful bias; dangerous, violent or hateful content; obscene, degrading or abusive content; information integrity; CBRN information or capabilities | partial | MDL-5 tests what the owner declares as cases; nothing else judges output |
+| data privacy | partial | DATA-6 to DATA-9, OBS-5; MDL-1 declares what a model receives |
+| information security | partial | security rules; AGT-2 and MDL-2 to MDL-4 bound instruction injection |
 | intellectual property | partial | LIC-2 for dependencies; code a model reproduces is not detected |
-| value chain and integration | covered | AGT-4, MOD-1 |
-| human and AI configuration | partial | MOD-6 tells the person a model produced it |
+| value chain and integration | covered | AGT-4, MDL-1 |
+| human and AI configuration | partial | MDL-6 tells the person a model produced it |
 | environmental impacts | out | no published limit to take |
 
 ## Harness and flow

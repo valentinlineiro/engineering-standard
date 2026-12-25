@@ -39,7 +39,7 @@ Gaps and partials of the four matrices, grouped. Order is the proposed one.
 | Access and governance | left after ACC-1 to ACC-6: whether a declared access is still used; recovery of a single owner’s account; roles other than owner; public discussion |
 | Release and end of life | left after REL-4 to REL-13: keeping versions whose support ended; telling installed copies; a minimum support period |
 | Usability and capacity | left after USE-1 to USE-3 and CAP-1 to CAP-3: learnability, recognizability, operability, engagement, assistance and self-descriptiveness; user errors other than bad values and destructive slips; how much a product consumes; planning beyond 30 days |
-| Products that use a model | left after MOD-1 to MOD-6: truth, tone and bias; watching live outputs; training; what is sent to a model beyond the data rules |
+| Products that use a model | left after MDL-1 to MDL-6: truth, tone and bias; watching live outputs; training; what is sent to a model beyond the data rules |
 | Internationalisation | languages, cultures, time zones, encodings |
 | Exceptions | from no catalog: the convention in the rules has no rule id |
 
