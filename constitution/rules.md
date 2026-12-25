@@ -48,11 +48,12 @@ The standard repository is judged by its latest final release, never the change 
 - [evidence.md](evidence.md): the signed record each run leaves.
 - [cost.md](cost.md): money and time budgets of production and of building a change.
 - [agents.md](agents.md): what a run of the builder or the judge can read, reach and do.
+- [models.md](models.md): products that call a model.
 - [work.md](work.md): what each change records and proves.
 - [flow.md](flow.md): flow of work and goals.
 
 ## Control paths
-CTL-1 covers `constitution/`, fixtures, limits, baselines, CI and hook configuration, the configuration of every check, formatter, type checker, test runner and mutation tool, the dependency manifest (all keys) and its lock, the registry configuration, the ownership file, the per-layer dependency allowlist, the test kit, `externals`, `journeys`, `SECURITY.md`, `LICENSE`, `licenses`, `access`, `e2e.lock`, the generator list, the DOC-6 long-running declarations, `docs/product.md`, `docs/roadmap.md`, the document templates, `pending-rules`, `exceptions`, `sensitive`, `slo/`, `standard-version`, `verifiers`, `agents`, what an agent environment loads as trusted, the adapter and the checker themselves. The adapter lists the concrete paths for its language. The file `control-paths` at the root holds them, one per line, a trailing `/` covering a folder; the check reads it from the base branch.
+CTL-1 covers `constitution/`, fixtures, limits, baselines, CI and hook configuration, the configuration of every check, formatter, type checker, test runner and mutation tool, the dependency manifest (all keys) and its lock, the registry configuration, the ownership file, the per-layer dependency allowlist, the test kit, `externals`, `journeys`, `SECURITY.md`, `LICENSE`, `licenses`, `access`, `model-cases/`, `e2e.lock`, the generator list, the DOC-6 long-running declarations, `docs/product.md`, `docs/roadmap.md`, the document templates, `pending-rules`, `exceptions`, `sensitive`, `slo/`, `standard-version`, `verifiers`, `agents`, what an agent environment loads as trusted, the adapter and the checker themselves. The adapter lists the concrete paths for its language. The file `control-paths` at the root holds them, one per line, a trailing `/` covering a folder; the check reads it from the base branch.
 
 ## Judge
 | id | class | phase | measure | limit |
