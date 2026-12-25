@@ -1,6 +1,6 @@
 # Resilience and consistency rules: design
 
-Status: draft, awaiting the owner. Once merged, `constitution/resilience.md` is authoritative for the wording of each rule.
+Status: approved. Once merged, `constitution/resilience.md` is authoritative for the wording of each rule.
 
 ## Intent
 
@@ -23,7 +23,7 @@ A new part, `constitution/resilience.md`. All class A, limit 0.
 | id | phase | measure |
 |---|---|---|
 | RES-1 | hook | an outbound call with no finite time limit |
-| RES-2 | pr | a retry outside `infrastructure/out/` or in two places for one call; more than 3 attempts; waits whose upper bound does not grow geometrically, or that are not drawn at random; a retry of an error that will not pass by itself |
+| RES-2 | pr | a retry written outside `infrastructure/out/`, or two around one call; more than 3 attempts; waits whose upper bound does not grow geometrically, or that are not drawn at random; a retry of an error that will not pass by itself |
 | RES-3 | pr | a dependency in another process with no test that it fails, and none that it does not answer in time, each returning an error with a `code` or a degraded result that the interface description names |
 | RES-4 | pr | an input, a result, a queue or a concurrency with no declared maximum, or no test that going over it is rejected |
 | CON-1 | pr | an operation that changes state with no test that receiving it twice leaves the same state and returns an equivalent result as once |
@@ -32,12 +32,11 @@ A new part, `constitution/resilience.md`. All class A, limit 0.
 
 No rule accepts an exception. All enter `pending-rules` dated 2027-06-22.
 
-## Calls made while writing
+## Settled with the owner
 
-- **Redelivery is a retry.** A message broker or job runner configured to redeliver counts towards RES-2. After the third attempt the work is kept, never dropped.
-- **Later runs.** A scheduled run that picks up kept work starts a new execution with its own three attempts. Without this, CON-2 recovery could not finish after a long outage.
-- **Keys.** Where two identical requests can be meant as two, the consumer sends a key. The same key with different content returns an error, and the description states how long a key is remembered.
-- **Built-in retries** of a client library count as the product's.
+- Queues and schedulers are not named in the rules. Each is bound by a **runtime adapter**, a third axis: how a redelivery counts, where work goes after the last attempt, when a later run takes it up.
+- The same key with different content returns an error, and the description states how long a key is remembered.
+- Retries built into a client library count as the product's.
 
 ## What an adapter fixes
 
@@ -55,7 +54,7 @@ CON-3 has no normative source: lost updates are a known anomaly, and we require 
 
 ## Elsewhere
 
-- `rules.md`: Parts.
+- `rules.md`: Parts and Conventions (the third adapter axis); decision 0010; the glossary.
 - `pending-rules`: the seven ids.
 - #6 keeps: data, performance, versioning of the standard, evidence, cost, accessibility; exceptions partial.
 
