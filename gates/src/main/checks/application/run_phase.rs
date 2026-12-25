@@ -1,5 +1,5 @@
 use super::changes::Changes;
-use super::check_files::check_files;
+use super::check_files::{check_files, group};
 use super::clock::Clock;
 use super::formatter::Formatter;
 use super::repository::Repository;
@@ -48,19 +48,12 @@ impl RunPhase {
         let snapshot = self.sources.repository.snapshot();
         let change = self.change(asked);
         let change = change.as_ref().map_err(Clone::clone);
+        let documentation = snapshot.map(|found| found.check());
+        let immutable = change.clone().map(Change::check);
         let mut ran = vec![
-            Ran {
-                rules: DOCUMENTATION,
-                outcome: snapshot.map(|found| found.check()),
-            },
-            Ran {
-                rules: CHANGE,
-                outcome: change.clone().map(Change::check),
-            },
-            Ran {
-                rules: CONTROL,
-                outcome: change.map(Change::escalations),
-            },
+            group((DOCUMENTATION, documentation)),
+            group((CHANGE, immutable)),
+            group((CONTROL, change.map(Change::escalations))),
             self.contents(),
         ];
         ran.extend(check_files((
@@ -72,10 +65,7 @@ impl RunPhase {
 
     fn contents(&self) -> Ran {
         let files = self.sources.repository.tracked();
-        Ran {
-            rules: CONTENTS,
-            outcome: files.map(|files| binaries(&files)),
-        }
+        group((CONTENTS, files.map(|files| binaries(&files))))
     }
 
     fn change(&self, asked: &Asked) -> Result<Change, ReadError> {

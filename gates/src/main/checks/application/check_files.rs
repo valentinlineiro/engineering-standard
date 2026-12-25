@@ -18,9 +18,9 @@ pub(super) fn check_files(sources: (&dyn Repository, &dyn Formatter)) -> [Ran; 3
         Err(error) => Err(error.clone()),
     };
     [
-        ran((LAYOUT, judged(layout))),
-        ran((PLACEMENT, judged(placement))),
-        ran((FORMAT, formatted((formatter, &units)))),
+        group((LAYOUT, judged(layout))),
+        group((PLACEMENT, judged(placement))),
+        group((FORMAT, formatted((formatter, &units)))),
     ]
 }
 
@@ -31,7 +31,7 @@ fn formatted(asked: (&dyn Formatter, &Result<Vec<Unit>, ReadError>)) -> Result<R
     Ok(format((units, &unformatted)))
 }
 
-fn ran(found: (&'static [&'static str], Result<Report, ReadError>)) -> Ran {
+pub(super) fn group(found: (&'static [&'static str], Result<Report, ReadError>)) -> Ran {
     let (rules, outcome) = found;
     Ran { rules, outcome }
 }
