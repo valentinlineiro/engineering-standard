@@ -24,6 +24,15 @@ The policy OPS-4 and OPS-5 take from lets only fixes and security changes throug
 
 The indicator and alert definitions live under `slo/`, a control path, because they decide what an objective means. Domain and application reach telemetry only through application contracts, as ARC-1 requires; `infrastructure/in/` records the entry span through the telemetry API, and the SDK is wired in `composition/shared/`. The telemetry registry is a directory `telemetry/` at the root; it is not a control path, because adding telemetry changes no intent. `sensitive` at the root lists the sensitive attribute names or patterns, one per line, and is a control path. These rules accept no exception.
 
+## Incidents
+An **incident** is something that happened in production and is entered in the **incident register**: a deployment reverted, a burn rate 14.4 alert that fired, data lost or exposed, or whatever the human declares. The register is read from a source the builder cannot write; the builder may add an entry, never remove, change or close one. Events of one cause are one entry. An entry is **answered** when a change whose [source](work.md) is that entry has merged, or the human has closed it with a reason, such as a false alarm.
+
+| id | class | phase | measure | limit |
+|---|---|---|---|---|
+| OPS-6 | A | ship | a deployment while an incident that happened 7 days ago or more is not answered, or the register cannot be read, stops the run and escalates to the human; the builder cannot approve it | 0 |
+
+OPS-6 also runs at nightly, so that an incident is not found only when something is deployed. Returning to an earlier version is not a deployment under it, so a revert is never blocked. Before the first production deployment it passes.
+
 ## Standards
 | standard | rules |
 |---|---|
@@ -31,3 +40,6 @@ The indicator and alert definitions live under `slo/`, a control path, because t
 | [OWASP ASVS](https://github.com/OWASP/ASVS) 5.0.0: 16.3.1 and 16.3.2 for OBS-3, 16.2.5 for OBS-5 | OBS-3, OBS-5 |
 | [Google SRE Workbook](https://sre.google/workbook/alerting-on-slos/): alerting on SLOs | OPS-1 to OPS-3 |
 | [Google SRE Workbook](https://sre.google/workbook/error-budget-policy/): error budget policy | OPS-4, OPS-5 |
+| Google SRE Book: [postmortem culture](https://sre.google/sre-book/postmortem-culture/), [managing incidents](https://sre.google/sre-book/managing-incidents/); [NIST SP 800-61 Rev. 3](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf), RS.AN-03 and RC.RP-06 | OPS-6 |
+
+For OPS-6 the sources give what is an incident and that it leaves causes and lessons behind. The register, the change as its answer and the 7 days are this constitution's own.

@@ -12,7 +12,7 @@ States are those of [coverage](../coverage.md).
 | Portfolio, human resource management | out | decisions of an organisation, not of a product |
 | Quality management, quality assurance | partial | the gate; its specification is open |
 | Measurement | partial | TST-7, OPS-1, COST-6 to COST-8, FLOW-1, FLOW-2, FLOW-5 and FLOW-6 measure; no measurement process |
-| Knowledge management | partial | documentation, decision records and FLOW-4; lessons only after defects and exhausted retries |
+| Knowledge management | partial | documentation, decision records and FLOW-4; lessons only after defects, incidents and exhausted retries |
 | Project planning, assessment and control | partial | roadmap; progress is read from the tracker, no rule |
 | Decision management | covered | decision records, DOC-5 |
 | Risk management | partial | risk sections exist; nothing revisits them |
@@ -24,8 +24,8 @@ States are those of [coverage](../coverage.md).
 | Integration, verification | covered | tests, phases |
 | Transition | covered | `release`, `ship` |
 | Validation | partial | E2E-2, PERF-2 and OPS validate critical journeys; FLOW-6 keeps goals read; nothing acts on a missed target |
-| Operation | partial | operation; incidents missing |
-| Maintenance | partial | defects missing |
+| Operation | partial | operation and OPS-6; severity and communication during an incident missing |
+| Maintenance | partial | LOOP-4, FLOW-4 and OPS-6; a defect nobody reports is never worked |
 | Disposal | partial | API-4, API-7, DATA-7, DATA-10 retire interfaces and data; not a product |
 
 ## DORA capabilities
