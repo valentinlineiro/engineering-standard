@@ -41,7 +41,7 @@ From [Building effective agents](https://www.anthropic.com/engineering/building-
 | checkpoints for the human | covered | escalations, CTL-1, LOOP-3 |
 | isolated test environment with guardrails | partial | DATA-9, DOC-6, SEC-4, AGT-1; the builder's workspace is not isolated |
 | one increment at a time, clean state at the end | partial | WF-2 bounds the scope |
-| progress and state kept between sessions | covered | change record, LOOP-1 |
+| progress and state kept between sessions | partial | change record; nothing checks that it is saved as the run goes |
 | features marked done only after end to end proof | partial | LOOP-2 needs evidence; end to end only for critical journeys |
 | a verifier distinct from the author | covered | EVD-1, AGT-7 |
 | tools documented and tested | gap | |

@@ -61,6 +61,10 @@ A step outside the run that pushes for it does not help by itself: what an injec
 
 In a repository that is not public, A does not apply.
 
+## After review
+
+The [work rules](../../../constitution/work.md) are the current text. Review tightened them: the source is written or approved by the human, or is a failing rule; the judge also reads the evidence and the `defect` mark; `LOOP-5` accepts one exception.
+
 ## Not rules
 
 - Sharing work among agents: scope is bounded and changes are integrated against main; no standard for claiming tasks exists.

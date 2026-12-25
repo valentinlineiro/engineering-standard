@@ -18,4 +18,4 @@ For resuming: keep every push approved, or except from outward actions a publish
 
 ## Decision Outcome
 
-The change record, judged by the judge against the source. Publishing by such a step is not an outward action when the run has no other sensitive reach; what an injected run can then do is leave a change that is still judged. It does not serve a repository that is not public.
+The change record, judged by the judge against the source. Publishing by such a step is not an outward action when the run has no other sensitive reach; what an injected run can then do is leave a change that is still judged. It does not serve a repository that is not public. The request is one the human wrote or approved, so that the builder does not set its own intent. Checks that run the branch without a secret keep their network access.
