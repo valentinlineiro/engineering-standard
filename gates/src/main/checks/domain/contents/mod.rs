@@ -40,6 +40,7 @@ const MEDIA: &[&[(usize, &[u8])]] = &[
 pub struct Tracked {
     pub path: String,
     pub blob: String,
+    pub link: bool,
     pub bytes: Vec<u8>,
 }
 

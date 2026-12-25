@@ -1,0 +1,102 @@
+//! The source units of each product, as the Rust adapter recognises them.
+
+mod facts;
+mod format;
+mod language;
+mod layout;
+mod manifest;
+mod placement;
+
+pub use facts::{Facts, Shape, Tests};
+pub use format::format;
+pub use layout::layout;
+pub use placement::placement;
+
+use crate::checks::domain::contents::Tracked;
+use crate::checks::domain::shared::{ReadError, is_fixture};
+
+pub struct Unit {
+    /// The path in the repository.
+    pub path: String,
+    /// The folder of its product, empty or ending in a slash.
+    pub root: String,
+    pub source: Source,
+    /// What the language adapter reads in the source.
+    pub facts: Facts,
+}
+
+impl Unit {
+    /// The path inside its product.
+    pub fn name(&self) -> &str {
+        &self.path[self.root.len()..]
+    }
+}
+
+pub struct Source {
+    pub text: String,
+    /// The edition of the language, when the manifests tell it.
+    pub edition: Option<String>,
+}
+
+/// A file under `src/` that would take code out of sight of the layout.
+pub struct Stray {
+    pub path: String,
+    pub fault: &'static str,
+}
+
+pub struct Products {
+    pub units: Vec<Unit>,
+    pub strays: Vec<Stray>,
+}
+
+pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
+    let judged = || files.iter().filter(|file| !is_fixture(&file.path));
+    if let Some(file) = judged().find(|file| language::is_unadapted(file)) {
+        return unreadable(format!("{}: no adapter for its language", file.path));
+    }
+    let manifests: Vec<&Tracked> = judged().filter(|file| manifest::is_root(file)).collect();
+    let sources = judged().filter(|file| !file.link && file.path.ends_with(".rs"));
+    let units = sources.map(|file| unit((file, &manifests)));
+    Ok(Products {
+        units: units.collect::<Result<_, _>>()?,
+        strays: judged().filter_map(stray).collect(),
+    })
+}
+
+fn stray(file: &Tracked) -> Option<Stray> {
+    if !language::is_under_source(&file.path) {
+        return None;
+    }
+    let link = file.link.then_some("a symbolic link under src/");
+    let manifest = manifest::is_manifest(&file.path).then_some("a manifest under src/");
+    link.or(manifest).map(|fault| Stray {
+        path: file.path.clone(),
+        fault,
+    })
+}
+
+fn unit(asked: (&Tracked, &[&Tracked])) -> Result<Unit, ReadError> {
+    let (file, manifests) = asked;
+    let Some(root) = manifest::root((&file.path, manifests)) else {
+        return unreadable(format!("{}: no Cargo.toml above it", file.path));
+    };
+    let source = Source {
+        text: text(file)?.replace("\r\n", "\n"),
+        edition: manifest::edition((root, manifests)),
+    };
+    Ok(Unit {
+        path: file.path.clone(),
+        root: root.to_string(),
+        source,
+        facts: Facts::default(),
+    })
+}
+
+fn text(file: &Tracked) -> Result<String, ReadError> {
+    let text = String::from_utf8(file.bytes.clone());
+    text.or_else(|_| unreadable(format!("{}: not UTF-8", file.path)))
+}
+
+fn unreadable<T>(message: String) -> Result<T, ReadError> {
+    Err(ReadError { message })
+}

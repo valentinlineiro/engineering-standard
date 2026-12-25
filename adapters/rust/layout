@@ -1,0 +1,19 @@
+# Where a source unit may sit under src/ (constitution/layout.md), one pattern a
+# line: * is any segment, ** all that is left, <name> a segment not reserved.
+src/main/main.rs
+src/main/composition/shared/**
+src/main/composition/<name>/**
+src/main/shared/**
+src/main/catalogs/**
+src/main/<name>/mod.rs
+src/main/<name>/domain/shared/**
+src/main/<name>/domain/<name>/**
+src/main/<name>/application/**
+src/main/<name>/infrastructure/in/*/**
+src/main/<name>/infrastructure/out/*/**
+src/test/unit/**
+src/test/it/**
+src/test/e2e/**
+src/test/fuzz/**
+src/test/doubles/**
+src/test/kit/**

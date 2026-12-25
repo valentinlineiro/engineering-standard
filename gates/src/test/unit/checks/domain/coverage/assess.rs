@@ -1,4 +1,6 @@
-use super::{book, entry, evidence, found, moved, only, ran, rule, unreadable, violation};
+use crate::kit::coverage::{
+    book, entry, evidence, found, moved, only, ran, rule, unreadable, violation,
+};
 use gate::checks::domain::coverage::Book;
 use gate::checks::domain::coverage::assess::{Evidence, Ran, Status};
 

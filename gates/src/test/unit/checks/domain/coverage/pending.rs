@@ -1,4 +1,4 @@
-use super::{book, entry, evidence, found, moved, only, ran};
+use crate::kit::coverage::{book, entry, evidence, found, moved, only, ran};
 use gate::checks::domain::coverage::assess::{Evidence, Status};
 use gate::checks::domain::coverage::{Book, Entry};
 

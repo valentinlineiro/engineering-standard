@@ -1,0 +1,8 @@
+# The attributes that make a function a test, by the last segment of their path.
+test
+rstest
+test_case
+test_matrix
+quickcheck
+bench
+wasm_bindgen_test

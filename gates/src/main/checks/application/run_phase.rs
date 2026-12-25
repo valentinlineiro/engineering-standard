@@ -1,5 +1,7 @@
 use super::changes::Changes;
+use super::check_files::{check_files, group};
 use super::clock::Clock;
+use super::language::Language;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
 use crate::checks::domain::change::Change;
@@ -18,6 +20,7 @@ pub struct Sources {
     pub changes: Box<dyn Changes>,
     pub rulebook: Box<dyn Rulebook>,
     pub clock: Box<dyn Clock>,
+    pub language: Box<dyn Language>,
 }
 
 pub struct RunPhase {
@@ -45,29 +48,24 @@ impl RunPhase {
         let snapshot = self.sources.repository.snapshot();
         let change = self.change(asked);
         let change = change.as_ref().map_err(Clone::clone);
-        vec![
-            Ran {
-                rules: DOCUMENTATION,
-                outcome: snapshot.map(|found| found.check()),
-            },
-            Ran {
-                rules: CHANGE,
-                outcome: change.clone().map(Change::check),
-            },
-            Ran {
-                rules: CONTROL,
-                outcome: change.map(Change::escalations),
-            },
+        let documentation = snapshot.map(|found| found.check());
+        let immutable = change.clone().map(Change::check);
+        let mut ran = vec![
+            group((DOCUMENTATION, documentation)),
+            group((CHANGE, immutable)),
+            group((CONTROL, change.map(Change::escalations))),
             self.contents(),
-        ]
+        ];
+        ran.extend(check_files((
+            self.sources.repository.as_ref(),
+            self.sources.language.as_ref(),
+        )));
+        ran
     }
 
     fn contents(&self) -> Ran {
         let files = self.sources.repository.tracked();
-        Ran {
-            rules: CONTENTS,
-            outcome: files.map(|files| binaries(&files)),
-        }
+        group((CONTENTS, files.map(|files| binaries(&files))))
     }
 
     fn change(&self, asked: &Asked) -> Result<Change, ReadError> {

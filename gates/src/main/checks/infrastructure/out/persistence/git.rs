@@ -1,7 +1,8 @@
+use super::super::process::fed;
+pub(super) use super::super::process::unreadable;
 use crate::checks::domain::shared::ReadError;
-use std::io::Write;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 pub(super) struct Git<'a>(pub &'a Path);
 
@@ -50,22 +51,6 @@ impl Git<'_> {
     }
 }
 
-/// Runs the command with the text on its input, written while the output is read.
-fn fed(asked: (Command, String)) -> Result<Vec<u8>, ReadError> {
-    let (mut command, text) = asked;
-    command.stdin(Stdio::piped()).stdout(Stdio::piped());
-    let mut child = command.spawn().map_err(unreadable)?;
-    let mut input = child.stdin.take().ok_or_else(|| unreadable("no input"))?;
-    let writer = std::thread::spawn(move || input.write_all(text.as_bytes()));
-    let output = child.wait_with_output().map_err(unreadable)?;
-    let written = writer.join().map_err(|_| unreadable("input not written"))?;
-    written.map_err(unreadable)?;
-    if !output.status.success() {
-        return Err(unreadable("git cat-file failed"));
-    }
-    Ok(output.stdout)
-}
-
 /// Takes one `<id> blob <size>` header and its content off the output.
 fn next_blob(rest: &[u8]) -> Result<(&[u8], &[u8]), ReadError> {
     let cut = || unreadable("an object cannot be read");
@@ -81,12 +66,6 @@ fn next_blob(rest: &[u8]) -> Result<(&[u8], &[u8]), ReadError> {
     let content = rest.get(end + 1..end + 1 + size).ok_or_else(cut)?;
     let left = rest.get(end + 2 + size..).ok_or_else(cut)?;
     Ok((content, left))
-}
-
-pub(super) fn unreadable(cause: impl ToString) -> ReadError {
-    ReadError {
-        message: cause.to_string(),
-    }
 }
 
 pub(super) fn normalized(text: &str) -> String {

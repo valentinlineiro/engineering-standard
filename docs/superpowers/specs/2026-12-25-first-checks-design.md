@@ -40,3 +40,11 @@ tree-sitter and gitleaks from general knowledge, not verified in this session; D
 - A symbolic link's content is judged too: only submodules are skipped. `exceptions` that is not one plain file is not assessed.
 - A media mark also asks for the zeros a real header has, and more formats count. A binary placed behind a real header still passes: stopping it needs a parser per format.
 - A line of spaces or tabs is a malformed line.
+
+## After review of the second change
+- tree-sitter came in here rather than with the syntax rules: reading line by line let tests and code through.
+- One contract per language adapter gives the facts of a source and runs its formatter, with only the root's staged configuration.
+- A manifest or a link under `src/`, and code pulled by path from a file that is no unit, fail LAY-1.
+- Code of a language without an adapter is not assessed, under `src/` or elsewhere; `.github/` is the platform's.
+- A documentation example that `cargo test` runs is a test outside `src/test`.
+- A test made by a macro the adapter does not list, and that writes no test attribute, is not recognised.

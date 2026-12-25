@@ -1,0 +1,55 @@
+use super::language::Language;
+use super::repository::Repository;
+use crate::checks::domain::contents::Tracked;
+use crate::checks::domain::coverage::assess::Ran;
+use crate::checks::domain::product::{Products, Unit, format, layout, placement, units};
+use crate::checks::domain::shared::{ReadError, Report};
+
+const LAYOUT: &[&str] = &["LAY-1"];
+const PLACEMENT: &[&str] = &["TST-2"];
+const FORMAT: &[&str] = &["FMT-1"];
+
+/// The rules judged on the source units of each product.
+pub(super) fn check_files(sources: (&dyn Repository, &dyn Language)) -> [Ran; 3] {
+    let (repository, language) = sources;
+    let files = repository.tracked();
+    let read = files.and_then(|files| read((&files, language)));
+    let judged = |judge: fn(&Products) -> Report| match &read {
+        Ok(products) => Ok(judge(products)),
+        Err(error) => Err(error.clone()),
+    };
+    [
+        group((
+            LAYOUT,
+            judged(|found| layout((&found.units, &found.strays))),
+        )),
+        group((PLACEMENT, judged(|found| placement(&found.units)))),
+        group((FORMAT, formatted((language, &read)))),
+    ]
+}
+
+/// The products, each unit with what its source says.
+fn read(asked: (&[Tracked], &dyn Language)) -> Result<Products, ReadError> {
+    let (files, language) = asked;
+    let found = units(files)?;
+    let units = found.units.into_iter().map(|unit| {
+        let facts = language.facts(&unit.source.text)?;
+        Ok(Unit { facts, ..unit })
+    });
+    Ok(Products {
+        units: units.collect::<Result<_, ReadError>>()?,
+        strays: found.strays,
+    })
+}
+
+fn formatted(asked: (&dyn Language, &Result<Products, ReadError>)) -> Result<Report, ReadError> {
+    let (language, read) = asked;
+    let units = &read.as_ref().map_err(Clone::clone)?.units;
+    let unformatted = language.unformatted(units)?;
+    Ok(format((units, &unformatted)))
+}
+
+pub(super) fn group(found: (&'static [&'static str], Result<Report, ReadError>)) -> Ran {
+    let (rules, outcome) = found;
+    Ran { rules, outcome }
+}
