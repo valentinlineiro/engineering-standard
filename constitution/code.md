@@ -18,7 +18,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | CLS-1 | A | hook | a class with more than 5 public methods, more than 100 lines or more than 4 instance fields | 0 |
 | DOM-1 | A | hook | the aggregate root without a non-public constructor and a public factory (creation and rehydration); an entity created outside its aggregate; an exported function that creates one | 0 |
 | DOM-2 | A | hook | a domain event that no use case takes as its input; value objects wrapping one primitive with no validation or behaviour | 0 |
-| UC-1 | A | hook | a unit of `application/` that holds other than one use case, or a use case with more than one public entry point; a use case that depends on another use case; new names Manager, Helper, Utility, generic Service, Coordinator, Facade, Workflow, Saga | 0 |
+| UC-1 | A | hook | a unit of `application/` that holds other than one use case, or a use case with more than one public entry point; a use case that depends on another use case; new names Manager, generic Service, Coordinator, Facade, Workflow, Saga | 0 |
 | OCP-1 | A | hook | in domain and application, a runtime type test, or a branch chain on a type discriminant (a property of a value whose type is a closed set of variants, or an own enumeration); an exhaustive branch over an external input is allowed only in a mapper in `infrastructure/` | 0 |
 | INT-1 | A | hook | an interface with more than 5 methods | 0 |
 | INH-1 | A | hook | a production class that extends a concrete class (composition over inheritance); exempt the language's base error type and the one domain error base | 0 |
@@ -43,6 +43,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | FUN-1 | A | hook | a function containing error handling in which the handling is not its only statement | 0 |
 | NAME-2 | A | hook | the names `temp`, `tmp`, `obj`, `thing`, `stuff`, `foo`, `bar`; the suffixes `Info`, `Data`, `Impl`; numbered series (`a1`, `a2`) | 0 |
 | NAME-3 | A | hook | encodings: an `I` prefix on interfaces, `m_`, Hungarian notation | 0 |
+| NAME-4 | A | hook | a folder, file or type that is named, or whose name ends in, one of the words `util`, `utils`, `utility`, `utilities`, `helper`, `helpers`, `common` or `misc`, in production or test code | 0 |
 | MAG-1 | A | hook | in production code, a numeric literal other than -1, 0 or 1 outside a named constant | 0 |
 | FMT-1 | A | hook | the formatter check fails, or a unit exceeds 200 lines | 0 |
 | WF-1 | A | pr | production change in domain or application without a test change in the same diff | 0 |
