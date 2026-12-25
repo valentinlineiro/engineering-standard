@@ -71,4 +71,4 @@ Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook
 `nightly`: full mutation, IT-2, drift, external links, dependency vulnerabilities on main.
 
 ## Open
-gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language, surface kind and runtime mechanism; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (the layout fits services only; none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1, JDG-2 and JDG-3 calibration sets.
+gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language, surface kind, runtime mechanism and store kind; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (the layout fits services only; none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1, JDG-2 and JDG-3 calibration sets.

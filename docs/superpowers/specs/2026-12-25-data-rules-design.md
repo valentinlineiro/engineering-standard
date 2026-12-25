@@ -77,6 +77,10 @@ DATA-1, DATA-3 and DATA-9 have no normative source.
 
 Integrity validation of data already stored (the SRE book's third layer), soft deletion, consent and the legal basis of processing, and where data may be located. Consent and location depend on the law that applies, not on the code.
 
+## Review
+
+An adversarial review changed the rules above: the version in production is the one that must keep reading; the released artifact writes the old data; a restore is checked for returning erased people; erasure means absent from the store, not hidden; the tests are generated from every personal datum; a copy is not a store; DATA-9 moved to `pr`; OBS-5 takes the personal data from `data/`. The wording in `constitution/data.md` wins.
+
 ## Risks
 
 - Nine more rules with no check, on the same date.
