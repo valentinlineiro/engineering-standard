@@ -57,7 +57,7 @@ pub fn unassessed(register: &Register) -> Option<ReadError> {
 fn written(register: &Register) -> impl Iterator<Item = Text<'_>> {
     let lines = register.lines.iter().enumerate();
     let numbered = lines.map(|(index, line)| (index + 1, line.trim_end_matches('\r')));
-    numbered.filter(|text| !text.1.trim().is_empty())
+    numbered.filter(|text| !text.1.is_empty())
 }
 
 fn fields(text: Text<'_>) -> Option<Line<'_>> {
@@ -77,14 +77,20 @@ fn fields(text: Text<'_>) -> Option<Line<'_>> {
 
 fn fault(asked: (&Line, &Register, &Window)) -> Option<String> {
     let (line, register, window) = asked;
+    if line.reason.trim().is_empty() {
+        return Some("no reason".to_string());
+    }
     let Some(policy) = policy(line.rule) else {
         let known = register.checked.contains(&line.rule);
         return known.then(|| format!("{} accepts no exception", line.rule));
     };
+    dated((line, &policy, window))
+}
+
+fn dated(asked: (&Line, &Policy, &Window)) -> Option<String> {
+    let (line, policy, window) = asked;
     let dated = line.date != NO_DATE;
-    if line.reason.trim().is_empty() {
-        Some("no reason".to_string())
-    } else if dated && !is_date(line.date) {
+    if dated && !is_date(line.date) {
         Some("the date is not YYYY-MM-DD or -".to_string())
     } else if dated && line.date > window.latest.as_str() {
         Some("more than 180 days ahead".to_string())

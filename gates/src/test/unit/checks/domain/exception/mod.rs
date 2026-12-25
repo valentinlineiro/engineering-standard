@@ -1,3 +1,5 @@
+mod apply;
+
 use crate::doubles::clock::FixedClock;
 use gate::checks::application::clock::Clock;
 use gate::checks::domain::exception::{Register, expired, malformed, unassessed};
@@ -105,5 +107,19 @@ fn shouldReportNothingWhenLineIsBlank() {
 fn shouldNotAssessWhenRuleOfLineHasNoCheck() {
     let expected = Some("line 1: CAP-1 has no check yet".to_string());
     let result = unassessed(&line(["CAP-1", "a", "-", "needed"])).map(|error| error.message);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportLineWhenItHoldsOnlySpaces() {
+    let expected = vec!["line 1: not four fields".to_string()];
+    let result = faults(register("  ".to_string()));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportLineWhenItHoldsOnlyTabs() {
+    let expected = vec!["line 1: no reason".to_string()];
+    let result = faults(register("\t\t\t".to_string()));
     assert_eq!(result, expected);
 }

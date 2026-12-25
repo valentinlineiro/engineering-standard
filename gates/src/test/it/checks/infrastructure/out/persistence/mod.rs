@@ -1,3 +1,5 @@
+mod contents;
+
 mod history;
 mod standard;
 
@@ -91,23 +93,23 @@ fn shouldFailDoc9WhenFixtureIsDoc9Fail() {
 const TEMPLATES: [(&str, &str); 5] = [
     (
         "README.md",
-        include_str!("../../../../../../../templates/README.md"),
+        include_str!("../../../../../../../../templates/README.md"),
     ),
     (
         "docs/development.md",
-        include_str!("../../../../../../../templates/development.md"),
+        include_str!("../../../../../../../../templates/development.md"),
     ),
     (
         "docs/product.md",
-        include_str!("../../../../../../../templates/product.md"),
+        include_str!("../../../../../../../../templates/product.md"),
     ),
     (
         "docs/roadmap.md",
-        include_str!("../../../../../../../templates/roadmap.md"),
+        include_str!("../../../../../../../../templates/roadmap.md"),
     ),
     (
         "docs/decisions/0001-x.md",
-        include_str!("../../../../../../../templates/decision.md"),
+        include_str!("../../../../../../../../templates/decision.md"),
     ),
 ];
 

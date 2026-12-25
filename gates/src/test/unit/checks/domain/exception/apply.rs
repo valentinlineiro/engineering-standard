@@ -1,4 +1,4 @@
-use super::exception::BINARY;
+use super::BINARY;
 use crate::doubles::clock::FixedClock;
 use gate::checks::application::clock::Clock;
 use gate::checks::domain::coverage::assess::Ran;
