@@ -39,6 +39,7 @@ Every part is equally binding.
 - [accessibility.md](accessibility.md): use by people with disabilities.
 - [versioning.md](versioning.md): releases of the standard and how a product takes them.
 - [evidence.md](evidence.md): the signed record each run leaves.
+- [cost.md](cost.md): money and time budgets of production and of building a change.
 
 ## Layout
 Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed, so nothing about it is declared per repo. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
