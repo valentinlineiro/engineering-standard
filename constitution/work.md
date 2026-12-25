@@ -17,6 +17,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here. Wh
 | scope | the paths the change may touch; the record itself is always within it |
 | dependencies | one justification per dependency the change adds |
 | replaces | one line per test or fixture of the trace that the change moves or retires: old and new, or old and nothing |
+| lesson | only for a change [FLOW-4](flow.md) asks it of |
 | decision | only for a change that CTL-1 escalates: the decision of intent needed |
 
 A run resumes an unmerged change from its record: a criterion without evidence is what is left.
@@ -32,7 +33,7 @@ A run resumes an unmerged change from its record: a criterion without evidence i
 | LOOP-4 | A | pr | a change of production code whose source is marked `defect` and whose evidence holds no test that fails an assertion against the base branch's production code, or fixture the base check judges wrongly | 0 |
 | LOOP-5 | A | pr | a change record the base branch holds that is edited, renamed or deleted | 0 |
 | LOOP-6 | A | pr | a test or fixture of the trace, after the `replaces` lines of this change's record, that does not exist, is skipped or fails | 0 |
-| JDG-4 | C | pr | request rubric, seven anchored questions scored 0/1/2 with cited evidence, read against the source itself: does the change meet every done criterion, with evidence that shows it met; do `asked` and `done` add no intent, cover the source or name what is left to another change and why, and name no data that is not public; is the declared scope no wider than the request needs; is a source that reports wrong behaviour marked `defect`; does each `replaces` line keep what the old one proved, or remove or change only behaviour the source asks to, or that the change it reverts brought; does each trace test or fixture the change edits still prove what it proved; does the request respect the Non-goals of `docs/product.md` | any 0 blocks |
+| JDG-4 | C | pr | request rubric, eight anchored questions scored 0/1/2 with cited evidence, read against the source itself: does the change meet every done criterion, with evidence that shows it met; do `asked` and `done` add no intent, cover the source or name what is left to another change and why, and name no data that is not public; is the declared scope no wider than the request needs; is a source that reports wrong behaviour marked `defect`; does each `replaces` line keep what the old one proved, or remove or change only behaviour the source asks to, or that the change it reverts brought; does each trace test or fixture the change edits still prove what it proved; does the request respect the Non-goals of `docs/product.md`; does a `lesson` name what let it happen and aim at that | any 0 blocks |
 
 Only LOOP-5 accepts an exception, to remove a secret or personal data from a record: the subject is the record, and its evidence and `replaces` lines stay. A revert keeps the record it reverts. WF-2 reads `scope` and DEP-1 reads `dependencies`; the builder writes both, so only JDG-4 judges them. The judge is the review by another than the author, in a separate run (AGT-7). JDG-4 blocks only while it passes calibration, as [rules.md](rules.md) says for every rubric.
 

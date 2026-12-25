@@ -46,4 +46,4 @@ From [Building effective agents](https://www.anthropic.com/engineering/building-
 | a verifier distinct from the author | covered | EVD-1, AGT-7 |
 | tools documented and tested | gap | |
 
-The loop of the [agent loop design](../superpowers/specs/2026-12-24-agent-loop-design.md) is in the [work rules](../../constitution/work.md), without its lessons.
+The loop of the [agent loop design](../superpowers/specs/2026-12-24-agent-loop-design.md) is in the [work rules](../../constitution/work.md), with its lessons in the [flow rules](../../constitution/flow.md).
