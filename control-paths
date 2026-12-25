@@ -22,6 +22,7 @@ exceptions
 sensitive
 slo/
 standard-version
+verifiers
 journeys
 docs/product.md
 docs/roadmap.md
