@@ -1,6 +1,6 @@
 # Data rules: design
 
-Status: draft. Once merged, `constitution/data.md` is authoritative for the wording of each rule.
+Status: approved. Once merged, `constitution/data.md` is authoritative for the wording of each rule.
 
 ## Intent
 
