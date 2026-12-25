@@ -15,6 +15,22 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 
 A rule whose tool cannot run is not-assessed. The adapter states the vulnerability source and how fresh it must be. The checks skip the files under the root `fixtures/` and `gates/fixtures/`, which hold deliberate violations.
 
+## Vulnerability response
+The **vulnerability register** is read from a source the builder cannot write; a step outside the run, or the human, enters and closes its entries. An entry is a report received from outside, a vulnerability that SEC-2 or SEC-7 finds in what users run, or whatever else the human declares one. It is an entry whether or not it was entered: one missing is a register that cannot be read. It is dated when the project could first know: the report received, or the advisory published.
+
+An entry is **exploited** when the source the adapter names lists it as actively exploited, or a report or the human says so. It is **answered** when a change whose [source](work.md) is the entry has merged and what users run holds it, deployed or released, or the human has closed it with a reason: not affected, a false positive, or accepted for at most 180 days.
+
+Its **deadline** is 3 days from its date if exploited, and 14 days if not.
+
+| id | class | phase | measure | limit |
+|---|---|---|---|---|
+| SEC-8 | A | pr | no `SECURITY.md` at the root naming a contact, a private way to report and a time to first answer | 0 |
+| SEC-9 | A | ship | a deployment or release while an entry past its deadline is not answered, or the register cannot be read, stops the run and escalates to the human; the builder cannot approve it. Not applied to one that delivers the fix of such an entry | 0 |
+| SEC-10 | A | pr | an entry that is exploited, not answered and not acknowledged by the human in the register stops the run and escalates | 0 |
+| SEC-11 | A | nightly | a delivered fix of a vulnerability of the product itself with no published advisory naming the affected versions, the fixed version and what a user does | 0 |
+
+SEC-9 and SEC-10 also run at nightly. SEC-9 passes before the first delivery to users; `Deploys: nothing` leaves releases under it. SEC-10 is how the human hears in time of what they may have to report to an authority: whether and what to report is theirs.
+
 ## Standards
 | standard | rules |
 |---|---|
@@ -24,6 +40,13 @@ A rule whose tool cannot run is not-assessed. The adapter states the vulnerabili
 | OSPS Baseline: AC-04, BR-01.01, BR-01.03 | SEC-4 |
 | [SLSA](https://slsa.dev/spec/v1.2/) 1.2, Build L2 | SEC-5 |
 | [OWASP ASVS](https://github.com/OWASP/ASVS) 5.0.0 | SEC-6 |
+| OSPS Baseline: VM-02.01, VM-03.01 and VM-01.01's time to answer | SEC-8 |
+| [NIST SP 800-218](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf) 1.1: RV.1.3, RV.2 | SEC-9 |
+| [CISA BOD 26-04](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk): a deadline follows exploitation | SEC-9 |
+| European Commission, [reporting under Regulation (EU) 2024/2847](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting) | SEC-10 |
+| OSPS Baseline: VM-04.01 | SEC-11 |
+
+The register, the 3 and 14 days, and the change as the answer are this constitution's own.
 
 ## Exceptions
 Recorded in `exceptions`, as the [conventions](rules.md) say. The subject identifies one occurrence, never a path alone: the fingerprint of a secret; advisory, package and version; analysis rule and fingerprint of the code.
@@ -31,7 +54,7 @@ Recorded in `exceptions`, as the [conventions](rules.md) say. The subject identi
 - SEC-1: a false positive, or a secret already revoked, since history may not be rewritable. No expiry.
 - SEC-2 and SEC-3: a false positive, or a finding that cannot be exploited, with no expiry; a real finding that is accepted, for at most 180 days. A line for SEC-2 also covers SEC-7.
 - SEC-6: one requirement, or one whole chapter, that does not apply. No expiry.
-- SEC-4 and SEC-5 accept none.
+- SEC-4, SEC-5 and SEC-8 to SEC-11 accept none.
 
 ## ASVS coverage
 The file `asvs` at the root holds one line per covered requirement: requirement id and evidence. The evidence is a test under `src/test/`, named by file and title, that runs and passes in `pr` or `rc`; for a requirement that asks for documentation, it is a heading of a document. It is not a control path, because adding coverage changes no intent. SEC-6 confirms that the evidence exists and passes, not that it proves the requirement.

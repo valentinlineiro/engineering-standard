@@ -31,8 +31,8 @@ States are those of [coverage](../coverage.md).
 | QA-07 | approval by another than the author | gap | CTL-1 covers control paths only |
 | SA-01, SA-02 | design and interface descriptions | covered | DOC-2, API-1 |
 | SA-03 | assessment and threat model per release | partial | SEC-6 verifies requirements; no threat model |
-| VM-01 to VM-03 | disclosure policy, contact, private report | gap | |
-| VM-04 | publish vulnerabilities and non-affected | gap | SEC exceptions hold the reasons, unpublished |
+| VM-01 to VM-03 | disclosure policy, contact, private report | partial | SEC-8: contact, private way and time to answer; no coordinated disclosure terms |
+| VM-04 | publish vulnerabilities and non-affected | partial | SEC-11 publishes fixed ones; no VEX for what does not affect |
 | VM-05, VM-06 | thresholds, blocking scans | partial | SEC-2, SEC-3, SEC-7; no licence thresholds |
 
 ## NIST SSDF 1.1
@@ -53,6 +53,6 @@ States are those of [coverage](../coverage.md).
 | PW.6 | hardened build | adapter | |
 | PW.7, PW.8 | analyse and test | partial | SEC-3, SEC-6; no dynamic or fuzz testing |
 | PW.9 | secure default settings | covered | SEC-6, through ASVS |
-| RV.1 | identify vulnerabilities continuously | partial | SEC-7; no reports from outside |
-| RV.2 | assess and remediate | partial | exceptions of 180 days; no time to fix |
-| RV.3 | root cause | gap | |
+| RV.1 | identify vulnerabilities continuously | covered | SEC-7; reports from outside enter the register |
+| RV.2 | assess and remediate | covered | SEC-9 deadlines; acceptance for at most 180 days |
+| RV.3 | root cause | partial | FLOW-4 asks a lesson; nothing asks to look for similar vulnerabilities |

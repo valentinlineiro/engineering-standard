@@ -5,7 +5,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here. Wh
 ## Words
 
 - A **change record** is one file that a change adds under `changes/`. It holds the fields below and is not a `.md` file.
-- A **source** is where the request can be read: an issue, a message, a defect report, written or approved as written by the human and not edited by a run since; a rule that fails; or an [incident](operation.md) register entry. It is marked `defect` when it reports behaviour that passed verification and is wrong, and always when it is an incident.
+- A **source** is where the request can be read: an issue, a message, a defect report, written or approved as written by the human and not edited by a run since; a rule that fails; or an entry of the [incident](operation.md) or [vulnerability](security.md) register. It is marked `defect` when it reports behaviour that passed verification and is wrong, and always when it is an entry.
 - A **done criterion** is one observable statement that must hold for the request to be met.
 - **Evidence** is a test, by file and title, or a rule id, that passed in this run; or a path the change touches, which the judge reads. The record itself is not evidence, nor is a LOOP or JDG rule. A criterion that only an end to end test proves names that test's path.
 
