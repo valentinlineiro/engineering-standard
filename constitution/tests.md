@@ -40,6 +40,6 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | E2E-1 | A | rc | an e2e that depends on `src/main`; retries above 0; a surface without a declared driver (web: a driver of a real browser; CLI: terminal driver on the real binary, API: a client against the deployed RC); environment not deployed as in production; other repos not pinned in `e2e.lock` to RC or final versions | 0 |
 | E2E-2 | A | rc | declared critical journeys without at least one e2e | 0 |
 | REL-1 | A | rc | e2e run against anything but an immutable `-rc.N` artifact with a recorded digest; RC that does not build and start | 0 |
-| REL-2 | A | release | final version whose digest is not an RC digest with a green e2e record | 0 |
+| REL-2 | A | release | final version whose digest is not an RC digest with a green record of its e2e and of every other `rc` rule | 0 |
 | REL-3 | A | ship | production receiving a prerelease version or a digest without REL-2; deployment by any path other than the verifying tool | 0 |
 | DRIFT-1 | A | nightly | scheduled unit, integration and e2e run on main fails | exit 0 |

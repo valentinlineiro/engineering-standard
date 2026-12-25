@@ -37,7 +37,6 @@ Only PERF-4 accepts one: the other process offers no way to ask for several item
 
 ## What an adapter fixes
 
-- A surface adapter names the indicators a target takes for its kind. The web one takes Core Web Vitals: LCP, INP and CLS at the 75th percentile.
 - A language adapter names the load tool and how outbound calls are counted.
 - A runtime adapter states what "served" means for a queue or a scheduler, and how its rate is produced.
 
@@ -50,7 +49,6 @@ Read 2026-12-25.
 | [Google SRE book, Testing for Reliability](https://sre.google/sre-book/testing-reliability/) | performance tests against gradual slowing | PERF-1, PERF-2 |
 | [Google SRE book, Production Services](https://sre.google/sre-book/service-best-practices/) | capacity established by load testing | PERF-2 |
 | [Google SRE book, ch. 21](https://sre.google/sre-book/handling-overload/) | serving the provisioned rate under overload | PERF-3 |
-| [Core Web Vitals](https://web.dev/articles/vitals) | for the web surface adapter, not the constitution | none |
 
 PERF-4 is this constitution's own.
 
@@ -63,11 +61,25 @@ PERF-4 is this constitution's own.
 
 ## Not covered
 
-Shedding load by the importance of each request, limits on memory or processor use, and comparison between branches.
+Web frontend performance (pages are not a surface), shedding load by the importance of each request, limits on memory or processor use, and comparison between branches.
 
 ## Review
 
 An adversarial review changed the wording: a journey needs both figures; rejected or failed requests no longer pass a load run; an acknowledgement is not the result; the load run is defined and must exist; PERF-4 is an integration test that also counts store access. `constitution/performance.md` wins.
+
+## Settled with the owner
+
+After the review:
+
+- A journey may state why it has no latency target.
+- Served means reaching the operator's process from senders whose pace it does not control; PERF-3 applies only where the sender can be rejected.
+- A product that deploys nothing states the machine its targets are met on.
+- Each external has a declared response time, which its stand-in takes.
+- One run per release candidate digest decides.
+- Served journeys are loaded all at once.
+- Web frontend performance is left out.
+- The PERF-4 exception covers items that must succeed or fail on their own.
+- REL-2, in `tests.md`, asks for every `rc` rule green, not only e2e.
 
 ## Risks
 
