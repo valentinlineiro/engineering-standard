@@ -71,5 +71,5 @@ An adversarial review changed the rules above: ERR-3 now allows the retry and th
 - Seven more rules with no check, on the same date.
 - Adding a required key to a released creation operation is incompatible under API-3, so an adopter needs a new major.
 - RES-1 asks for a time limit and sets no maximum, so a very long one passes.
-- An adopter with a released surface may need more than the 180 days of a migration to add a key or a maximum, because API-4 also takes 180 days.
+- A released surface that needs a new major to meet RES-4 or CON-1 keeps its old one until API-4 and API-7 allow removal, so a consumer that never moves keeps it alive. The owner chose this over exceptions.
 - A test of two concurrent changes must force the order; one that relies on timing passes by luck.
