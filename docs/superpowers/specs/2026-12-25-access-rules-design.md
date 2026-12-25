@@ -41,3 +41,14 @@ Reviewing whether a declared access is still used; recovering the account of a s
 
 ## Sources
 OSPS Baseline 2026.08.28, AC and GV; SLSA 1.2 Source Track; NIST agent identity tenets, proposed, read from a summary.
+
+## After review
+Where this differs from the design above, `constitution/access.md` holds.
+
+- Sensitive access is what a platform grants, so users of the product are not listed.
+- A step outside the run observes, and may hold a credential that can change; what a platform does not report, an owner attests for 90 days.
+- ACC rules do not stop the repair of an incident or vulnerability, nor a change to `access` or an adapter.
+- `access` is read from the change under review; a line not observed after 7 days fails.
+- A bot is not an owner; tokens and keys that outlast a run are listed; the deployment may administer what it applies.
+- ACC-5 reads what an agent or job can use, which is observable.
+- `access` lists the resources, and every rule also runs nightly.

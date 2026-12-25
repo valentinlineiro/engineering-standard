@@ -6,7 +6,7 @@ States are those of [coverage](../coverage.md).
 
 | controls | subject | state | rules or what is missing |
 |---|---|---|---|
-| AC-01, AC-02 | second factor, least privilege for people | covered | ACC-1, ACC-2, ACC-4 |
+| AC-01, AC-02 | second factor, least privilege for people | covered | ACC-1, ACC-2, ACC-4; extra access is detected, not prevented |
 | AC-03 | protected main branch | covered | ACC-3 |
 | AC-04, BR-01 | job permissions, untrusted input to jobs | partial | SEC-4; declared permissions need not be minimal, and input of trusted collaborators is not covered |
 | BR-02 | unique release identifier | partial | REL-1, REL-2 tie digests; two releases may share a version identifier |
