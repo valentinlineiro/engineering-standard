@@ -33,7 +33,7 @@ The standard repository is judged by its latest final release, never the change 
 - [security.md](security.md): secrets, dependencies, analysis, automation, provenance and ASVS.
 - [licensing.md](licensing.md): licences and contributions.
 - [operation.md](operation.md): telemetry, logs, service level objectives and error budgets.
-- [infrastructure.md](infrastructure.md): production as described.
+- [infrastructure.md](infrastructure.md): production.
 - [interfaces.md](interfaces.md): descriptions, compatibility and retirement of what the product accepts and publishes.
 - [resilience.md](resilience.md): failing dependencies, retries, limits and consistency.
 - [data.md](data.md): stored forms, recovery and personal data.
@@ -72,7 +72,7 @@ Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook
 | JDG-3 | C | pr | documentation rubric, four anchored questions scored 0/1/2 with cited evidence: is each fact stated in one place; does the text explain what the code cannot, including what its standard asks to be described; are the decision records with status `accepted` consistent with product.md; is every statement in README.md and docs/development.md consistent with the code and configuration | any 0 blocks |
 
 ## Phases
-`hook` (pre-push, ≤ 10 s, which [COST-7](cost.md) checks at `pr`): unit tests and static checks. A convenience: it can be skipped, so no gate.
+`hook` (pre-push, ≤ 10 s, which [COST-7](cost.md) checks at `pr`): unit tests and static checks. It can be skipped, so no gate.
 `pr`: the hook set, integration tests, mutation on changed files, judge. In the factory this verifies a PR before merge.
 `main`: nothing is re-run, valid only if the PR was tested against the merge result (branch up to date or merge queue) and direct pushes to main are impossible.
 `rc`: an `-rc.N` artifact is cut from main on demand; smoke and all e2e run on it.
