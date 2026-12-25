@@ -1,6 +1,6 @@
 # Intake and traceability rules
 
-Design, pending approval. Extends the [work rules](../../../constitution/work.md).
+Design approved on 2026-12-25. Extends the [work rules](../../../constitution/work.md).
 
 ## Intent
 

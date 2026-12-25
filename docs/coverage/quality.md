@@ -6,7 +6,7 @@ States are those of [coverage](../coverage.md).
 
 | characteristic | subcharacteristics | state | rules or what is missing |
 |---|---|---|---|
-| Functional suitability | completeness, correctness, appropriateness | partial | E2E-2, TST, WF-1; requests outside critical journeys are not traced |
+| Functional suitability | completeness, correctness, appropriateness | partial | E2E-2, TST, WF-1; LOOP-2 and LOOP-6 trace each request; completeness of the whole is not judged |
 | Performance efficiency | time behaviour, capacity | covered | PERF-1 to PERF-4 |
 | Performance efficiency | resource utilization | partial | COST bounds money, not resources |
 | Compatibility | interoperability | covered | API |
@@ -27,13 +27,13 @@ States are those of [coverage](../coverage.md).
 
 | knowledge area | state | rules or what is missing |
 |---|---|---|
-| Requirements | partial | product.md and journeys; no traceability |
+| Requirements | partial | product.md, journeys, change records and LOOP-6; no description of the whole product |
 | Architecture, Design, Construction | covered | code rules |
 | Testing | covered | tests |
 | Operations | partial | operation; infrastructure and incidents missing |
 | Maintenance | partial | versioning; defects missing |
 | Configuration management | partial | control paths, lock; runtime configuration missing |
-| Management | gap | intake, order, progress |
+| Management | partial | intake by LOOP-1 and JDG-4; order and progress are not checked |
 | Process | partial | phases and WF rules |
 | Models and methods | covered | layout, domain rules |
 | Quality | partial | the gate and the judge; their specification is open |
