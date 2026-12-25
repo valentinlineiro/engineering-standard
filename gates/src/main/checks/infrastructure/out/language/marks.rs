@@ -1,6 +1,6 @@
 //! What relaxes a check, skips a test or hides a number, by the adapter.
 
-use super::attributes::{Said, said};
+use super::attributes::said;
 use super::fragments::Fragment;
 use super::queries::{Captured, captured};
 use super::syntax::{Source, text};
@@ -39,14 +39,10 @@ pub(super) fn marks(fragments: &[Fragment]) -> Result<Marks, ReadError> {
             "silenced" => found.suppressions.push(mark()),
             "skipped" => found.skips.push(mark()),
             "attribute" => {
-                let Said {
-                    relaxes,
-                    skips,
-                    case,
-                } = said(text(capture.source()));
-                found.suppressions.extend(relaxes.then(mark));
-                found.skips.extend(skips.then(mark));
-                found.cases.extend(case);
+                let said = said(text(capture.source()));
+                found.suppressions.extend(said.relaxes.then(mark));
+                found.skips.extend(said.skips.then(mark));
+                found.cases.extend(said.case);
             }
             _ if is_unnamed(capture.source()) => found.literals.push(mark()),
             _ => (),

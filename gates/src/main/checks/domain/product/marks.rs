@@ -21,14 +21,14 @@ fn judged(unit: &Unit) -> Vec<Violation> {
 }
 
 /// Each rule with what it says and the marks of the unit that it judges.
-fn applying(unit: &Unit) -> [(&'static str, &'static str, &[Mark]); 3] {
+fn applying(unit: &Unit) -> Vec<(&'static str, &'static str, &[Mark])> {
     let facts = &unit.facts;
     let tests = &facts.tests;
     let tested = unit.name().starts_with(TESTS) || !tests.titles.is_empty() || tests.documented;
     let skips = if tested { &facts.skips[..] } else { &[] };
     let production = unit.name().starts_with(PRODUCTION);
     let literals = if production { &facts.literals[..] } else { &[] };
-    [
+    vec![
         ("SUP-1", "suppresses a check", &facts.suppressions),
         ("TST-8", "skips a test", skips),
         ("MAG-1", "has no name", literals),
