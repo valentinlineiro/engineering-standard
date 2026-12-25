@@ -33,5 +33,13 @@ Quality that only a person or judge can tell (truth, tone, bias); watching live 
 ## Sources
 OWASP Top 10 for LLM Applications 2026: LLM01, LLM03, LLM10; Meta, Agents Rule of Two; Regulation (EU) 2024/1689, article 50, read from an unofficial copy. The 20 runs and the per-case rate are this constitution's own.
 
-## While writing
-Cases live under `model-cases/<use>/`, not inside `models/`: a control path covers a folder, not a pattern.
+## After review
+Where this differs from the design above, `constitution/models.md` holds.
+
+- The rules are MDL-1 to MDL-7: `MOD-` was taken.
+- The whole `models/` folder is a control path the builder may propose changes to: declarations and cases, so that new reach is approved by the owner.
+- Any learned model counts, deterministic or not; each external contract and weights file says whether it is one.
+- Inputs, data and tools are marked. A use that acts for no person cannot hold the three together.
+- MDL-4 covers data read for a call; MDL-2 covers links and requests made by showing the output.
+- MDL-7 asks for a rate, a case and a hostile case at `pr`. MDL-5 has one exception, for vulnerability and incident changes.
+- MDL-6 leaves out labels, rankings and accepted suggestions.
