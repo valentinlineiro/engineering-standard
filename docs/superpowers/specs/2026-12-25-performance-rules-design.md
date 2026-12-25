@@ -50,7 +50,7 @@ Read 2026-12-25.
 | [Google SRE book, Testing for Reliability](https://sre.google/sre-book/testing-reliability/) | performance tests against gradual slowing | PERF-1, PERF-2 |
 | [Google SRE book, Production Services](https://sre.google/sre-book/service-best-practices/) | capacity established by load testing | PERF-2 |
 | [Google SRE book, ch. 21](https://sre.google/sre-book/handling-overload/) | serving the provisioned rate under overload | PERF-3 |
-| [Core Web Vitals](https://web.dev/articles/vitals) | indicators of the web surface adapter | none |
+| [Core Web Vitals](https://web.dev/articles/vitals) | for the web surface adapter, not the constitution | none |
 
 PERF-4 is this constitution's own.
 
@@ -64,6 +64,10 @@ PERF-4 is this constitution's own.
 ## Not covered
 
 Shedding load by the importance of each request, limits on memory or processor use, and comparison between branches.
+
+## Review
+
+An adversarial review changed the wording: a journey needs both figures; rejected or failed requests no longer pass a load run; an acknowledgement is not the result; the load run is defined and must exist; PERF-4 is an integration test that also counts store access. `constitution/performance.md` wins.
 
 ## Risks
 
