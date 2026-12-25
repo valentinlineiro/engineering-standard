@@ -11,12 +11,12 @@ States are those of [coverage](../coverage.md).
 | Performance efficiency | resource utilization | partial | COST bounds money, not resources |
 | Compatibility | interoperability | covered | API |
 | Compatibility | co-existence | out | a property of the platform that runs the product |
-| Interaction capability | inclusivity | covered | A11Y |
+| Interaction capability | inclusivity | partial | A11Y covers disabilities; not languages or cultures |
 | Interaction capability | error protection | partial | API-6 rejects bad values |
 | Interaction capability | recognizability, learnability, operability, engagement, assistance, self-descriptiveness | gap | no usability rule beyond accessibility |
 | Reliability | availability, fault tolerance, recoverability | covered | OPS, RES, CON, DATA-4, DATA-5 |
 | Reliability | faultlessness | partial | TST-7; defects have no rule |
-| Security | confidentiality, integrity, authenticity, accountability, non-repudiation, resistance | covered | SEC-6 through ASVS, at the declared level |
+| Security | confidentiality, integrity, authenticity, accountability, non-repudiation, resistance | partial | SEC-6, OBS-3; the minimum level asks little of accountability and non-repudiation |
 | Maintainability | modularity, reusability, analysability, modifiability, testability | covered | code and test rules, JDG-1, JDG-2 |
 | Flexibility | adaptability, replaceability | covered | layout, ARC-1, adapters |
 | Flexibility | scalability | partial | PERF-3 covers overload, not growth |
@@ -36,7 +36,7 @@ States are those of [coverage](../coverage.md).
 | Management | gap | intake, order, progress |
 | Process | partial | phases and WF rules |
 | Models and methods | covered | layout, domain rules |
-| Quality | covered | the gate and the judge |
+| Quality | partial | the gate and the judge; their specification is open |
 | Security | partial | see [security](security.md) |
 | Professional practice | gap | licences and responsibility |
 | Economics | covered | cost |
