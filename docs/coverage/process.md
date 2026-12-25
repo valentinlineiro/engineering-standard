@@ -8,7 +8,7 @@ States are those of [coverage](../coverage.md).
 |---|---|---|
 | Acquisition, supply | out | contracts between organisations |
 | Life cycle model management | covered | constitution and versioning |
-| Infrastructure management | partial | SEC-4, INF-1 to INF-5; capacity and providers are not managed |
+| Infrastructure management | partial | SEC-4, INF-1 to INF-5; CAP-1 to CAP-3 watch ceilings; providers are not managed |
 | Portfolio, human resource management | out | decisions of an organisation, not of a product |
 | Quality management, quality assurance | partial | the gate; its specification is open |
 | Measurement | partial | TST-7, OPS-1, COST-6 to COST-8, FLOW-1, FLOW-2, FLOW-5 and FLOW-6 measure; no measurement process |

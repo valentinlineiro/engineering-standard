@@ -42,6 +42,8 @@ The standard repository is judged by its latest final release, never the change 
 - [data.md](data.md): stored forms, recovery and personal data.
 - [performance.md](performance.md): latency targets, load and overload.
 - [accessibility.md](accessibility.md): use by people with disabilities.
+- [usability.md](usability.md): protection against destructive mistakes.
+- [capacity.md](capacity.md): ceilings of production and what expires.
 - [versioning.md](versioning.md): releases of the standard and how a product takes them.
 - [evidence.md](evidence.md): the signed record each run leaves.
 - [cost.md](cost.md): money and time budgets of production and of building a change.
