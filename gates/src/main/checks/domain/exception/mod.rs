@@ -1,0 +1,123 @@
+mod apply;
+mod policy;
+
+pub use apply::applied;
+pub use policy::{Policy, policy};
+
+use crate::checks::domain::coverage::assess::Window;
+use crate::checks::domain::shared::{Finding, ReadError, Report, is_date};
+
+const FILE: &str = "exceptions";
+const NO_DATE: &str = "-";
+
+/// The lines of `exceptions` and the rules that have a check.
+pub struct Register {
+    pub lines: Vec<String>,
+    pub checked: Vec<&'static str>,
+}
+
+pub struct Line<'a> {
+    pub number: usize,
+    pub rule: &'a str,
+    pub subject: &'a str,
+    pub date: &'a str,
+    pub reason: &'a str,
+}
+
+type Text<'a> = (usize, &'a str);
+
+/// EXC-1: the lines that are not written as a line must be.
+pub fn malformed(register: &Register, window: &Window) -> Report {
+    let found = written(register).filter_map(|text| {
+        let fault = match fields(text) {
+            None => Some("not four fields".to_string()),
+            Some(line) => fault((&line, register, window)),
+        };
+        fault.map(|what| (text.0, what))
+    });
+    report(("EXC-1", found.collect()))
+}
+
+/// EXC-2: the lines whose date has passed.
+pub fn expired(register: &Register, window: &Window) -> Report {
+    let lines = written(register).filter_map(fields);
+    let past = lines.filter(|line| has_passed((line, window)));
+    let found = past.map(|line| (line.number, format!("{} has passed", line.date)));
+    report(("EXC-2", found.collect()))
+}
+
+/// Whether a rule without a check accepts a line cannot be told.
+pub fn unassessed(register: &Register) -> Option<ReadError> {
+    let mut lines = written(register).filter_map(fields);
+    let unknown = lines.find(|line| !register.checked.contains(&line.rule))?;
+    let message = format!("line {}: {} has no check yet", unknown.number, unknown.rule);
+    Some(ReadError { message })
+}
+
+fn written(register: &Register) -> impl Iterator<Item = Text<'_>> {
+    let lines = register.lines.iter().enumerate();
+    let numbered = lines.map(|(index, line)| (index + 1, line.trim_end_matches('\r')));
+    numbered.filter(|text| !text.1.is_empty())
+}
+
+fn fields(text: Text<'_>) -> Option<Line<'_>> {
+    let (number, line) = text;
+    let parts: Vec<&str> = line.split('\t').collect();
+    let [rule, subject, date, reason] = parts[..] else {
+        return None;
+    };
+    Some(Line {
+        number,
+        rule,
+        subject,
+        date,
+        reason,
+    })
+}
+
+fn fault(asked: (&Line, &Register, &Window)) -> Option<String> {
+    let (line, register, window) = asked;
+    if line.reason.trim().is_empty() {
+        return Some("no reason".to_string());
+    }
+    let Some(policy) = policy(line.rule) else {
+        let known = register.checked.contains(&line.rule);
+        return known.then(|| format!("{} accepts no exception", line.rule));
+    };
+    dated((line, &policy, window))
+}
+
+fn dated(asked: (&Line, &Policy, &Window)) -> Option<String> {
+    let (line, policy, window) = asked;
+    let dated = line.date != NO_DATE;
+    if dated && !is_date(line.date) {
+        Some("the date is not YYYY-MM-DD or -".to_string())
+    } else if dated && line.date > window.latest.as_str() {
+        Some("more than 180 days ahead".to_string())
+    } else if dated && matches!(policy, Policy::NoDate) {
+        Some(format!("{} takes no date", line.rule))
+    } else {
+        let written = policy.is_subject(line.subject);
+        (!written).then(|| "the subject is not written as its rule states".to_string())
+    }
+}
+
+fn has_passed(asked: (&Line, &Window)) -> bool {
+    let (line, window) = asked;
+    is_date(line.date) && line.date < window.today.as_str()
+}
+
+fn report(found: (&'static str, Vec<(usize, String)>)) -> Report {
+    let (rule, lines) = found;
+    let violations = lines.into_iter().map(|(number, what)| {
+        let message = format!("line {number}: {what}");
+        Finding {
+            path: FILE,
+            message,
+        }
+        .under(rule)
+    });
+    Report {
+        violations: violations.collect(),
+    }
+}

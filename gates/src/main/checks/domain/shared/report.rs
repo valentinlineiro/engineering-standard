@@ -3,6 +3,7 @@ pub struct Violation {
     pub rule: &'static str,
     pub path: String,
     pub message: String,
+    pub subject: String,
 }
 
 #[derive(Debug, PartialEq)]
@@ -21,6 +22,7 @@ impl Finding<'_> {
             rule,
             path: self.path.to_string(),
             message: self.message,
+            subject: String::new(),
         }
     }
 }

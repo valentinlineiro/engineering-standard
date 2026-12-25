@@ -1,3 +1,4 @@
+mod contents;
 mod git;
 mod history;
 pub mod markdown;
@@ -8,6 +9,7 @@ pub use history::GitHistory;
 pub use standard::GitStandard;
 
 use crate::checks::application::repository::Repository;
+use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::snapshot::{Document, Parts, ReadError, Snapshot, is_fixture};
 use git::{Git, normalized, unreadable};
 use markdown::{Source, parse};
@@ -25,7 +27,7 @@ impl GitRepository {
         Self { root }
     }
 
-    fn tracked(&self) -> Result<Vec<String>, ReadError> {
+    fn paths(&self) -> Result<Vec<String>, ReadError> {
         let listed = Git(&self.root).output(&["ls-files", "-z"])?;
         let paths = listed.split_terminator('\0');
         let present = paths.filter(|path| self.root.join(path).exists());
@@ -61,7 +63,7 @@ impl GitRepository {
 
 impl Repository for GitRepository {
     fn snapshot(&self) -> Result<Snapshot, ReadError> {
-        let paths = self.tracked()?;
+        let paths = self.paths()?;
         let documents = paths.iter().filter(|path| is_document(path));
         let parts = Parts {
             documents: documents
@@ -71,6 +73,14 @@ impl Repository for GitRepository {
             paths,
         };
         Ok(Snapshot::new(parts))
+    }
+
+    fn tracked(&self) -> Result<Vec<Tracked>, ReadError> {
+        contents::tracked(&self.root)
+    }
+
+    fn exceptions(&self) -> Result<Vec<String>, ReadError> {
+        contents::exceptions(&self.root)
     }
 }
 

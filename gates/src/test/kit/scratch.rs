@@ -32,6 +32,15 @@ pub fn history(fixture: &str) -> PathBuf {
     root
 }
 
+/// A repository with nothing in it, of this process alone.
+pub fn empty(name: &str) -> PathBuf {
+    let root = std::env::temp_dir().join(format!("gate-{name}-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).expect("scratch folder");
+    git((&root, &["init", "-q"]));
+    root
+}
+
 /// The history of a fixture plus a gitlink that `.gitmodules` asks git to ignore.
 pub fn submodule(fixture: &str) -> PathBuf {
     let root = history(fixture);
@@ -68,7 +77,7 @@ fn mirror(copy: Copy) {
     }
 }
 
-fn git(run: Run) {
+pub fn git(run: Run) {
     let (root, arguments) = run;
     let mut command = Command::new("git");
     command.arg("-C").arg(root).args(IDENTITY).args(arguments);
