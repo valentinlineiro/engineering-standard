@@ -1,1 +1,2 @@
+mod exceptions;
 mod persistence;

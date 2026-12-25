@@ -26,6 +26,9 @@ Each change removes its ids from `pending-rules`, so the owner approves what sta
 - SEC-1 runs `gitleaks`, at a pinned version checked by digest in the workflow. Where it is missing the rule is not-assessed and the run stops, so it must also be installed where the gate runs locally.
 - `rustfmt` comes with the pinned toolchain.
 
+### The first change
+It also holds SEC-14, the first checked rule that accepts an exception, so the path is used end to end. The gate cannot read change records yet, so EXC-2 and EXC-3 also stop the repair of an incident or a vulnerability, where the rule gives it a delay.
+
 ## Non-goals
 The other code and test rules, CC-1 among them; architecture and domain rules, which need dependency resolution; migrations and baselines, so no product can adopt these rules with violations yet; a second language; SARIF output.
 
