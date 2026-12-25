@@ -78,3 +78,4 @@ The constitution names no platform, provider, format or tool. Adapters read the 
 An adversarial review found 5 critical, 7 important and 4 minor points. Fixed in the rules, which win over this text: a human approval counts in the run record, COST-7 measured at `pr`, the change limit adding up over attempts and enforced by the environment that runs the builder, declarations read from the main branch, quotas counted per attempt and not below the declared load, defined reading of time and bills, and alerts under `slo/`.
 
 Owner decisions after the review: going back to a version that already passed `ship` has its own path, so COST-3 and OPS-5 do not stop it; a person's change is judged as the builder's, COST-6 included.
+A slow gate is its own performance gap: it enters a migration with an expiry date, during which it may only get faster.
