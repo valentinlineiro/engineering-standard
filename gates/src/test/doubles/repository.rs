@@ -1,10 +1,17 @@
 use gate::checks::application::repository::Repository;
+use gate::checks::domain::contents::Tracked;
 use gate::checks::domain::snapshot::{Parts, ReadError, Snapshot};
 
 pub struct UnreadableRepository;
 
 impl Repository for UnreadableRepository {
     fn snapshot(&self) -> Result<Snapshot, ReadError> {
+        Err(ReadError {
+            message: "boom".to_string(),
+        })
+    }
+
+    fn tracked(&self) -> Result<Vec<Tracked>, ReadError> {
         Err(ReadError {
             message: "boom".to_string(),
         })
@@ -20,5 +27,9 @@ impl Repository for EmptyRepository {
             paths: Vec::new(),
             journeys: Vec::new(),
         }))
+    }
+
+    fn tracked(&self) -> Result<Vec<Tracked>, ReadError> {
+        Ok(Vec::new())
     }
 }

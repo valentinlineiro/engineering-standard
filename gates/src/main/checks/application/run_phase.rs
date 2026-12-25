@@ -3,12 +3,14 @@ use super::clock::Clock;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
 use crate::checks::domain::change::Change;
+use crate::checks::domain::contents::binaries;
 use crate::checks::domain::coverage::assess::{Evidence, Line, Ran, assess};
 use crate::checks::domain::shared::ReadError;
 
 const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9"];
 const CHANGE: &[&str] = &["DOC-5", "DOC-8"];
 const CONTROL: &[&str] = &["CTL-1"];
+const CONTENTS: &[&str] = &["SEC-14"];
 
 pub struct Sources {
     pub repository: Box<dyn Repository>,
@@ -37,6 +39,7 @@ impl RunPhase {
 
     fn ran(&self, asked: &Asked) -> Vec<Ran> {
         let snapshot = self.sources.repository.snapshot();
+        let files = self.sources.repository.tracked();
         let change = self.change(asked);
         let change = change.as_ref().map_err(Clone::clone);
         vec![
@@ -51,6 +54,10 @@ impl RunPhase {
             Ran {
                 rules: CONTROL,
                 outcome: change.map(Change::escalations),
+            },
+            Ran {
+                rules: CONTENTS,
+                outcome: files.map(|files| binaries(&files)),
             },
         ]
     }

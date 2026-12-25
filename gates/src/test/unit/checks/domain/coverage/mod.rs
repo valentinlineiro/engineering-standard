@@ -69,6 +69,7 @@ pub fn violation(rule: &'static str) -> Violation {
         rule,
         path: "a.md".to_string(),
         message: "bad".to_string(),
+        subject: String::new(),
     }
 }
 

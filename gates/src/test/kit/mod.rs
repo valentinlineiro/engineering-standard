@@ -78,6 +78,7 @@ pub fn violation(line: Line) -> Violation {
         rule: line.0,
         path: line.1.to_string(),
         message: line.2.to_string(),
+        subject: String::new(),
     }
 }
 
