@@ -1,4 +1,5 @@
 pub mod changes;
 pub mod clock;
+pub mod formatter;
 pub mod repository;
 pub mod rulebook;

@@ -1,0 +1,5 @@
+# The attributes that make a function a test, by the last segment of their path.
+test
+rstest
+test_case
+quickcheck

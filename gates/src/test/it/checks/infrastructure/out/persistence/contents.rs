@@ -165,3 +165,18 @@ fn shouldNotReadExceptionsWhenItIsAFolder() {
     let result = lines_of(root);
     assert_eq!(result, expected);
 }
+
+fn broken_links(root: PathBuf) -> usize {
+    let snapshot = GitRepository::new(root).snapshot().expect("snapshot");
+    let found = snapshot.check().violations.into_iter();
+    found.filter(|violation| violation.rule == "DOC-3").count()
+}
+
+#[test]
+fn shouldCheckTheStagedDocumentWhenTheWorkingCopyDiffers() {
+    let expected = 1;
+    let root = written(("documents", "notes.md", b"[a](gone.md)\n"));
+    fs::write(root.join("notes.md"), "fine\n").expect("file");
+    let result = broken_links(root);
+    assert_eq!(result, expected);
+}

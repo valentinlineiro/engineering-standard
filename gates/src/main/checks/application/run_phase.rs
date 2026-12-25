@@ -1,5 +1,7 @@
 use super::changes::Changes;
+use super::check_files::check_files;
 use super::clock::Clock;
+use super::formatter::Formatter;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
 use crate::checks::domain::change::Change;
@@ -18,6 +20,7 @@ pub struct Sources {
     pub changes: Box<dyn Changes>,
     pub rulebook: Box<dyn Rulebook>,
     pub clock: Box<dyn Clock>,
+    pub formatter: Box<dyn Formatter>,
 }
 
 pub struct RunPhase {
@@ -45,7 +48,7 @@ impl RunPhase {
         let snapshot = self.sources.repository.snapshot();
         let change = self.change(asked);
         let change = change.as_ref().map_err(Clone::clone);
-        vec![
+        let mut ran = vec![
             Ran {
                 rules: DOCUMENTATION,
                 outcome: snapshot.map(|found| found.check()),
@@ -59,7 +62,12 @@ impl RunPhase {
                 outcome: change.map(Change::escalations),
             },
             self.contents(),
-        ]
+        ];
+        ran.extend(check_files((
+            self.sources.repository.as_ref(),
+            self.sources.formatter.as_ref(),
+        )));
+        ran
     }
 
     fn contents(&self) -> Ran {
