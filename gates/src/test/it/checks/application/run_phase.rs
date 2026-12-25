@@ -153,3 +153,17 @@ fn shouldFailMag1WhenFixtureIsMag1Fail() {
     let result = judged("MAG-1.fail");
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldPassTst3WhenFixtureIsTst3Pass() {
+    let expected = vec![Status::Pass];
+    let result = judged("TST-3.pass");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFailTst3WhenFixtureIsTst3Fail() {
+    let expected = vec![Status::Fail];
+    let result = judged("TST-3.fail");
+    assert_eq!(result, expected);
+}

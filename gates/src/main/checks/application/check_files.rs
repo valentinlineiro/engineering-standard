@@ -3,12 +3,13 @@ use super::repository::Repository;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::product::{
-    Products, Unit, format, layout, marks, naming, placement, units,
+    Products, Unit, format, layout, marks, naming, placement, titles, units,
 };
 use crate::checks::domain::shared::{ReadError, Report};
 
 const LAYOUT: &[&str] = &["LAY-1"];
 const PLACEMENT: &[&str] = &["TST-2"];
+const TITLES: &[&str] = &["TST-3"];
 const FORMAT: &[&str] = &["FMT-1"];
 const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
 const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1"];
@@ -28,6 +29,7 @@ pub(super) fn check_files(sources: (&dyn Repository, &dyn Language)) -> Vec<Ran>
             judged(|found| layout((&found.units, &found.strays))),
         )),
         group((PLACEMENT, judged(|found| placement(&found.units)))),
+        group((TITLES, judged(|found| titles(&found.units)))),
         group((FORMAT, formatted((language, &read)))),
         group((NAMES, judged(naming))),
         group((MARKS, judged(|found| marks(&found.units)))),

@@ -8,6 +8,7 @@ mod manifest;
 mod marks;
 mod naming;
 mod placement;
+mod titles;
 
 pub use facts::{Facts, Mark, Name, Role, Shape, Tests};
 pub use format::format;
@@ -15,6 +16,7 @@ pub use layout::layout;
 pub use marks::marks;
 pub use naming::naming;
 pub use placement::placement;
+pub use titles::titles;
 
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::shared::{ReadError, is_fixture};
