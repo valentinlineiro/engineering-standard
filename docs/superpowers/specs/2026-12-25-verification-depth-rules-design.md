@@ -33,3 +33,12 @@ Web application scanners and other dynamic tools against a deployed product (an 
 
 ## Sources
 OSPS Baseline 2026.08.28: SA-03.02, QA-05.01 and .02, BR-07.02; NISTIR 8397 (abstract only); Threat Modeling Manifesto; OWASP Secrets Management; ClusterFuzzLite in CI, whose example times are longer. No source read gives a secret's lifetime, a test data rule or the times here: they are this constitution's own.
+
+## After review
+Where this differs from the design above, this holds.
+- "Entry" is now **inlet**: an entry is already something in a register. Timers are not inlets.
+- The inlets a change reaches share 60 s, at least 1 s each, so that COST-8 can be met.
+- A fuzz test that stops early or does not call its inlet fails; the error mapper's generic answer is not a declared error; failing inputs are kept as text in the test.
+- An answer is a test or rule that passed in this run; a line without one fails.
+- A secret's age counts from when its issuer made it. OWASP advises against a calendar schedule; the 90 days departs from it.
+- A SEC-14 exception names path and content digest.

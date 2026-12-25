@@ -16,4 +16,4 @@ Nothing asked what an outsider can do to the system, no entry met input nobody h
 
 ## Decision Outcome
 
-A line per threat of each entry, a fuzz test per entry, no unreviewable binary and no stored secret older than 90 days. The times of fuzzing are short, so that the gate stays fast; where a value in a test came from can only be judged.
+A line per threat of each inlet, a fuzz test per inlet, no unreviewable binary and no stored secret older than 90 days. The times of fuzzing are short, so that the gate stays fast; where a value in a test came from can only be judged.

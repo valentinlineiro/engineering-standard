@@ -27,7 +27,7 @@ States are those of [coverage](../coverage.md).
 | QA-02 | dependency list and bill of materials | partial | lock; no bill of materials |
 | QA-03, QA-06 | checks and tests before merge | covered | phase `pr`, TST |
 | QA-04 | several repositories | partial | E2E-1 pins them; no security parity |
-| QA-05 | no binaries in the repository | covered | SEC-14 |
+| QA-05 | no binaries in the repository | partial | SEC-14; generated text artifacts are not detected |
 | QA-07 | approval by another than the author | gap | CTL-1 covers control paths only |
 | SA-01, SA-02 | design and interface descriptions | covered | DOC-2, API-1 |
 | SA-03 | assessment and threat model per release | partial | SEC-6 and threats by entry (SEC-12, SEC-13); not revisited per release |
