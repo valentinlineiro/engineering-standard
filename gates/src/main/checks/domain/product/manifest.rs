@@ -1,5 +1,6 @@
 //! The `Cargo.toml` that makes a folder a product.
 
+use super::Package;
 use super::language::is_under_source;
 use crate::checks::domain::contents::Tracked;
 
@@ -18,7 +19,7 @@ pub(super) fn is_root(file: &Tracked) -> bool {
 }
 
 /// The deepest product folder that holds the path.
-pub(super) fn root<'a>(asked: (&str, &[&'a Tracked])) -> Option<&'a str> {
+pub(super) fn root<'held>(asked: (&str, &[&'held Tracked])) -> Option<&'held str> {
     let (path, manifests) = asked;
     let folders = manifests.iter().map(|file| folder(file));
     let holding = folders.filter(|folder| path.starts_with(folder));
@@ -33,6 +34,18 @@ pub(super) fn edition(asked: (&str, &[&Tracked])) -> Option<String> {
         return Some(UNNAMED.to_string());
     };
     quoted(line).or_else(|| inherited((root, manifests)))
+}
+
+pub(super) fn package(manifest: &Tracked) -> Option<Package> {
+    let text = String::from_utf8_lossy(&manifest.bytes);
+    let section = text.split_once("[package]")?.1;
+    let own = section.split("\n[").next().unwrap_or_default();
+    let mut lines = own.lines().map(str::trim);
+    let line = lines.find(|line| line.starts_with("name"))?;
+    Some(Package {
+        path: manifest.path.clone(),
+        name: quoted(line)?,
+    })
 }
 
 fn folder(manifest: &Tracked) -> &str {

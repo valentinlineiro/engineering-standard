@@ -64,8 +64,8 @@ impl Repo {
     }
 }
 
-type Named<'a> = (&'a str, &'a str);
-pub type Line<'a> = (&'static str, &'a str, &'a str);
+type Named<'held> = (&'held str, &'held str);
+pub type Line<'held> = (&'static str, &'held str, &'held str);
 
 fn document(page: Named) -> gate::checks::domain::snapshot::Document {
     let source = Source {

@@ -1,5 +1,6 @@
 mod format;
 mod layout;
+mod naming;
 mod placement;
 
 use gate::checks::application::language::Language;

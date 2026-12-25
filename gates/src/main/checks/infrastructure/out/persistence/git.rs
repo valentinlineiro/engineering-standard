@@ -4,7 +4,7 @@ use crate::checks::domain::shared::ReadError;
 use std::path::Path;
 use std::process::Command;
 
-pub(super) struct Git<'a>(pub &'a Path);
+pub(super) struct Git<'held>(pub &'held Path);
 
 impl Git<'_> {
     pub fn output(&self, arguments: &[&str]) -> Result<String, ReadError> {

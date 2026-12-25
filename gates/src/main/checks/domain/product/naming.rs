@@ -1,0 +1,132 @@
+use super::{Name, Package, Products, Role, Unit};
+use crate::checks::domain::shared::{Finding, Report, Violation};
+use std::collections::BTreeSet;
+
+const BANNED: [&str; 7] = ["temp", "tmp", "obj", "thing", "stuff", "foo", "bar"];
+const SUFFIXES: [&str; 3] = ["info", "data", "impl"];
+const ANYWHERE: [&str; 4] = ["util", "utils", "misc", "miscellaneous"];
+const AT_END: [&str; 4] = ["helper", "helpers", "common", "commons"];
+const INDEXES: [&str; 3] = ["i", "j", "k"];
+
+/// NAME-1, NAME-2 and NAME-4.
+pub fn naming(products: &Products) -> Report {
+    let units = products.units.iter().flat_map(judged);
+    let packages = products.packages.iter().filter_map(package);
+    Report {
+        violations: units.chain(packages).collect(),
+    }
+}
+
+fn judged(unit: &Unit) -> Vec<Violation> {
+    let names = unit.facts.names.iter().flat_map(|name| {
+        let faults = faults((name, &unit.facts.names)).into_iter();
+        faults.map(|(rule, fault)| {
+            let message = format!("line {}: `{}` {fault}", name.line, name.text);
+            violation(((rule, &unit.path), message))
+        })
+    });
+    let folders = unit.path.split('/').filter(|part| is_drawer(stem(part)));
+    let folders = folders.map(|part| drawer((&unit.path, stem(part))));
+    names.chain(folders).collect()
+}
+
+fn faults(asked: (&Name, &[Name])) -> Vec<(&'static str, &'static str)> {
+    let (name, all) = asked;
+    let text = bare(&name.text);
+    let indexes = name.role == Role::Index && INDEXES.contains(&text);
+    let letter = text.chars().count() == 1 && text != "_" && !indexes;
+    let empty = is_empty_word(text) || is_in_series((text, all));
+    let junk = name.role == Role::Grouping && is_drawer(text);
+    let found = [
+        letter.then_some(("NAME-1", "is a single letter")),
+        empty.then_some(("NAME-2", "names nothing")),
+        junk.then_some(("NAME-4", "is a junk drawer")),
+    ];
+    found.into_iter().flatten().collect()
+}
+
+fn package(package: &Package) -> Option<Violation> {
+    let junk = is_drawer(&package.name);
+    junk.then(|| drawer((&package.path, &package.name)))
+}
+
+fn drawer(found: (&str, &str)) -> Violation {
+    let message = format!("`{}` is a junk drawer", found.1);
+    violation((("NAME-4", found.0), message))
+}
+
+fn violation(found: ((&'static str, &str), String)) -> Violation {
+    let ((rule, path), message) = found;
+    Finding { path, message }.under(rule)
+}
+
+fn bare(name: &str) -> &str {
+    name.strip_prefix("r#").unwrap_or(name)
+}
+
+/// A name without its extensions: from the first dot that does not lead it.
+fn stem(file: &str) -> &str {
+    let lead = usize::from(file.starts_with('.'));
+    let end = file[lead..].find('.').map_or(file.len(), |at| at + lead);
+    &file[..end]
+}
+
+fn is_empty_word(name: &str) -> bool {
+    let words = words(name);
+    let banned = BANNED.contains(&name.to_lowercase().as_str());
+    let suffix = words
+        .last()
+        .is_some_and(|last| SUFFIXES.contains(&last.as_str()));
+    banned || (words.len() > 1 && suffix)
+}
+
+/// Whether another name of the unit is one number before or after it.
+fn is_in_series(asked: (&str, &[Name])) -> bool {
+    let (name, all) = asked;
+    let Some((stem, number)) = numbered(name) else {
+        return false;
+    };
+    let others: BTreeSet<(&str, u64)> = all
+        .iter()
+        .filter_map(|other| numbered(&other.text))
+        .collect();
+    let before = number.checked_sub(1);
+    let before = before.is_some_and(|before| others.contains(&(stem, before)));
+    before
+        || number
+            .checked_add(1)
+            .is_some_and(|after| others.contains(&(stem, after)))
+}
+
+fn numbered(name: &str) -> Option<(&str, u64)> {
+    let stem = name.trim_end_matches(|letter: char| letter.is_ascii_digit());
+    let number = name[stem.len()..].parse().ok()?;
+    (!stem.is_empty()).then_some((stem, number))
+}
+
+fn is_drawer(name: &str) -> bool {
+    let words = words(name);
+    let last = words
+        .last()
+        .is_some_and(|last| AT_END.contains(&last.as_str()));
+    last || words.iter().any(|word| ANYWHERE.contains(&word.as_str()))
+}
+
+/// The words of a name, lowercase: split at marks, digits and changes of case.
+fn words(name: &str) -> Vec<String> {
+    let letters: Vec<char> = name.chars().collect();
+    let cut = |at: usize| {
+        let before = at.checked_sub(1).map(|before| letters[before]);
+        let starts = before.is_some_and(char::is_lowercase);
+        let ends = before.is_some_and(char::is_uppercase)
+            && letters.get(at + 1).is_some_and(|next| next.is_lowercase());
+        letters[at].is_uppercase() && (starts || ends)
+    };
+    let spaced: String = (0..letters.len())
+        .flat_map(|at| [cut(at).then_some(' '), Some(letters[at])])
+        .flatten()
+        .collect();
+    let parts = spaced.split(|letter: char| !letter.is_alphabetic());
+    let parts = parts.filter(|part| !part.is_empty());
+    parts.map(str::to_lowercase).collect()
+}

@@ -2,15 +2,16 @@ use super::language::Language;
 use super::repository::Repository;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
-use crate::checks::domain::product::{Products, Unit, format, layout, placement, units};
+use crate::checks::domain::product::{Products, Unit, format, layout, naming, placement, units};
 use crate::checks::domain::shared::{ReadError, Report};
 
 const LAYOUT: &[&str] = &["LAY-1"];
 const PLACEMENT: &[&str] = &["TST-2"];
 const FORMAT: &[&str] = &["FMT-1"];
+const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
 
 /// The rules judged on the source units of each product.
-pub(super) fn check_files(sources: (&dyn Repository, &dyn Language)) -> [Ran; 3] {
+pub(super) fn check_files(sources: (&dyn Repository, &dyn Language)) -> [Ran; 4] {
     let (repository, language) = sources;
     let files = repository.tracked();
     let read = files.and_then(|files| read((&files, language)));
@@ -25,6 +26,7 @@ pub(super) fn check_files(sources: (&dyn Repository, &dyn Language)) -> [Ran; 3]
         )),
         group((PLACEMENT, judged(|found| placement(&found.units)))),
         group((FORMAT, formatted((language, &read)))),
+        group((NAMES, judged(naming))),
     ]
 }
 
@@ -39,6 +41,7 @@ fn read(asked: (&[Tracked], &dyn Language)) -> Result<Products, ReadError> {
     Ok(Products {
         units: units.collect::<Result<_, ReadError>>()?,
         strays: found.strays,
+        packages: found.packages,
     })
 }
 

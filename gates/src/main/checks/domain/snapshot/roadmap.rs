@@ -21,9 +21,9 @@ pub fn check(parts: &Parts) -> Vec<Violation> {
     entries.flat_map(problems).collect()
 }
 
-struct Entry<'a> {
-    item: &'a str,
-    goals: &'a [&'a str],
+struct Entry<'held> {
+    item: &'held str,
+    goals: &'held [&'held str],
 }
 
 fn problems(entry: Entry) -> Vec<Violation> {

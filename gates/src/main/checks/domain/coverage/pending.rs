@@ -12,7 +12,7 @@ pub(super) fn faults(evidence: &Evidence) -> Vec<Line> {
         .collect()
 }
 
-pub(super) fn listed<'a>(asked: (&'a [Entry], &str)) -> Option<&'a Entry> {
+pub(super) fn listed<'held>(asked: (&'held [Entry], &str)) -> Option<&'held Entry> {
     let (entries, id) = asked;
     entries.iter().find(|entry| entry.id == id)
 }

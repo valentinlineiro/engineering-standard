@@ -1,6 +1,8 @@
 //! The adapter of Rust: its grammar and its formatter.
 
 mod doctests;
+mod names;
+mod queries;
 mod recognition;
 mod syntax;
 

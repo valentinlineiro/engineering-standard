@@ -5,11 +5,13 @@ mod format;
 mod language;
 mod layout;
 mod manifest;
+mod naming;
 mod placement;
 
-pub use facts::{Facts, Shape, Tests};
+pub use facts::{Facts, Name, Role, Shape, Tests};
 pub use format::format;
 pub use layout::layout;
+pub use naming::naming;
 pub use placement::placement;
 
 use crate::checks::domain::contents::Tracked;
@@ -47,6 +49,14 @@ pub struct Stray {
 pub struct Products {
     pub units: Vec<Unit>,
     pub strays: Vec<Stray>,
+    /// The package each manifest names.
+    pub packages: Vec<Package>,
+}
+
+pub struct Package {
+    /// The path of its manifest.
+    pub path: String,
+    pub name: String,
 }
 
 pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
@@ -60,6 +70,10 @@ pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
     Ok(Products {
         units: units.collect::<Result<_, _>>()?,
         strays: judged().filter_map(stray).collect(),
+        packages: manifests
+            .iter()
+            .filter_map(|file| manifest::package(file))
+            .collect(),
     })
 }
 
@@ -97,6 +111,6 @@ fn text(file: &Tracked) -> Result<String, ReadError> {
     text.or_else(|_| unreadable(format!("{}: not UTF-8", file.path)))
 }
 
-fn unreadable<T>(message: String) -> Result<T, ReadError> {
+fn unreadable<Value>(message: String) -> Result<Value, ReadError> {
     Err(ReadError { message })
 }

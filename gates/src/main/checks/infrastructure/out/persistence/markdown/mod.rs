@@ -11,8 +11,8 @@ pub struct Source {
     pub text: String,
 }
 
-struct Step<'a> {
-    event: Event<'a>,
+struct Step<'held> {
+    event: Event<'held>,
     span: Range<usize>,
 }
 
@@ -33,13 +33,13 @@ pub fn parse(source: Source) -> Document {
     }
 }
 
-struct Page<'a> {
-    text: &'a str,
+struct Page<'held> {
+    text: &'held str,
     spans: Spans,
 }
 
-impl<'a> From<(&'a String, Spans)> for Page<'a> {
-    fn from((text, spans): (&'a String, Spans)) -> Self {
+impl<'held> From<(&'held String, Spans)> for Page<'held> {
+    fn from((text, spans): (&'held String, Spans)) -> Self {
         Self { text, spans }
     }
 }

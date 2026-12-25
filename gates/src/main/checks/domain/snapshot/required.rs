@@ -34,9 +34,9 @@ const RECORD: [&str; 3] = [
     "Decision Outcome",
 ];
 
-struct Expected<'a> {
-    document: &'a Document,
-    headings: &'a [&'a str],
+struct Expected<'held> {
+    document: &'held Document,
+    headings: &'held [&'held str],
 }
 
 pub fn check(parts: &Parts) -> Vec<Violation> {

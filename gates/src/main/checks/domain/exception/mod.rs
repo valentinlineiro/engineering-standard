@@ -16,15 +16,15 @@ pub struct Register {
     pub checked: Vec<&'static str>,
 }
 
-pub struct Line<'a> {
+pub struct Line<'held> {
     pub number: usize,
-    pub rule: &'a str,
-    pub subject: &'a str,
-    pub date: &'a str,
-    pub reason: &'a str,
+    pub rule: &'held str,
+    pub subject: &'held str,
+    pub date: &'held str,
+    pub reason: &'held str,
 }
 
-type Text<'a> = (usize, &'a str);
+type Text<'held> = (usize, &'held str);
 
 /// EXC-1: the lines that are not written as a line must be.
 pub fn malformed(register: &Register, window: &Window) -> Report {
