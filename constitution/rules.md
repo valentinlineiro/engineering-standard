@@ -16,7 +16,7 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 - If a published standard covers a need, it is referenced with its version; only what is cut or added is written, with the reason.
 - The constitution depends on no forge, tracker, CI product or tool. It states the capability required; `gates/forge/` and the adapters bind it.
 - Control files are read-only to the builder: the paths listed in Layout / Control paths. A diff touching one stops the run (CTL-1). In the factory they are also mounted read-only, because CTL-1 runs at `pr` and the hook is bypassable. `docs/product.md`, `docs/roadmap.md` and `journeys` are the exception to read-only: the builder proposes a change to them, in a change without production code (DOC-8), and CTL-1 escalates it.
-- Limits come from principle (Clean Code, the constitution), never from the state of existing code. A rule applies to the whole tree. A repo adopting a rule that its code violates enters a migration: the violations are listed with an expiry date, set when the rule is adopted (180 days), the list may only shrink, except as [versioning](versioning.md) allows when a release is taken, and a violation past its date blocks. Nothing stays frozen forever. Where meeting a rule needs a new major of a released [surface](interfaces.md), the violation in the old major expires instead when API-4 allows its removal and API-7 finds it unused, provided that by the migration date a newer major meets the rule and a final release marks the old one deprecated.
+- Limits come from principle (Clean Code, the constitution), never from the state of existing code. A rule applies to the whole tree. A repo adopting a rule that its code violates enters a migration: the violations are listed with an expiry date, set when the rule is adopted (180 days), the list may only shrink, except as [versioning](versioning.md) allows when a release is taken, and a violation past its date blocks. Where meeting a rule needs a new major of a released [surface](interfaces.md), the violation in the old major expires instead when API-4 allows its removal and API-7 finds it unused, provided that by the migration date a newer major meets the rule and a final release marks the old one deprecated.
 - A repository whose gate does not yet check every rule lists the others in `pending-rules`, one id and date each, at most 180 days ahead. A listed rule is reported `pending` and does not block until its date has passed. The list may only shrink and no date may move later, except for a rule introduced by the same change. A rule neither checked nor listed is not-assessed.
 - A finding that cannot be fixed is never suppressed in code. It is recorded in the file `exceptions` at the root, a control path, one per line: rule, subject, expiry date or `-`, reason. Only a rule that says what may be excepted accepts one. An expired or unused line fails.
 - A change a person makes is judged as the builder's: every rule applies to it.
@@ -27,11 +27,11 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 ## Parts
 The standard repository is judged by its latest final release, never the change under review; its first release is cut by hand.
 
-Every part is equally binding.
 - [code.md](code.md): architecture and domain, errors, code.
 - [tests.md](tests.md): tests at every level, doubles, end to end, release and ship.
 - [documentation.md](documentation.md): the documents and their rules.
 - [security.md](security.md): secrets, dependencies, analysis, automation, provenance and ASVS.
+- [licensing.md](licensing.md): licences and contributions.
 - [operation.md](operation.md): telemetry, logs, service level objectives and error budgets.
 - [interfaces.md](interfaces.md): descriptions, compatibility and retirement of what the product accepts and publishes.
 - [resilience.md](resilience.md): failing dependencies, retries, limits and consistency.
@@ -46,7 +46,7 @@ Every part is equally binding.
 - [flow.md](flow.md): flow of work and goals.
 
 ## Layout
-Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed: no repo declares it. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
+Production code lives under `src/main/`, tests under `src/test/`. The layout is fixed: no repo declares it. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
 ```
 src/main/main                                    process entry; the only element that depends on composition
 src/main/composition/<module>/                   composition root per module; composition/shared/ for cross-cutting wiring (server, pool, logger)
@@ -61,7 +61,7 @@ src/test/{unit,it,e2e,fuzz,doubles,kit}/         unit, it and fuzz mirror src/ma
 ```
 Not checked by the layout: anything outside `src/`, type-declaration-only files, and generated code, which must be reproducible (the generator command is a control path, CI regenerates and diffs, and only `infrastructure/` may depend on it).
 
-Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook configuration, the configuration of every check, formatter, type checker, test runner and mutation tool, the dependency manifest (all keys) and its lock, the registry configuration, the ownership file, the per-layer dependency allowlist, the test kit, `externals`, `journeys`, `SECURITY.md`, `e2e.lock`, the generator list, the DOC-6 long-running declarations, `docs/product.md`, `docs/roadmap.md`, the document templates, `pending-rules`, `exceptions`, `sensitive`, `slo/`, `standard-version`, `verifiers`, `agents`, what an agent environment loads as trusted, the adapter and the checker themselves. The adapter lists the concrete paths for its language. The file `control-paths` at the root holds them, one per line, a trailing `/` covering a folder; the check reads it from the base branch.
+Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook configuration, the configuration of every check, formatter, type checker, test runner and mutation tool, the dependency manifest (all keys) and its lock, the registry configuration, the ownership file, the per-layer dependency allowlist, the test kit, `externals`, `journeys`, `SECURITY.md`, `LICENSE`, `licenses`, `e2e.lock`, the generator list, the DOC-6 long-running declarations, `docs/product.md`, `docs/roadmap.md`, the document templates, `pending-rules`, `exceptions`, `sensitive`, `slo/`, `standard-version`, `verifiers`, `agents`, what an agent environment loads as trusted, the adapter and the checker themselves. The adapter lists the concrete paths for its language. The file `control-paths` at the root holds them, one per line, a trailing `/` covering a folder; the check reads it from the base branch.
 
 ## Judge
 | id | class | phase | measure | limit |

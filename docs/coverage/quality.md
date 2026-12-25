@@ -38,6 +38,6 @@ States are those of [coverage](../coverage.md).
 | Models and methods | covered | layout, domain rules |
 | Quality | partial | the gate and the judge; their specification is open |
 | Security | partial | see [security](security.md) |
-| Professional practice | gap | licences and responsibility |
+| Professional practice | partial | LIC-1 to LIC-5; nothing on professional responsibility |
 | Economics | covered | cost |
 | Computing, mathematical, engineering foundations | out | knowledge of who builds, not a property of the product |
