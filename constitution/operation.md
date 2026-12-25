@@ -9,7 +9,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | OBS-2 | A | pr | emitted telemetry that the telemetry registry does not declare, or that breaks the OpenTelemetry semantic conventions | 0 |
 | OBS-3 | A | rc | ASVS 16.3.1 or 16.3.2 without a test in `asvs`, whatever the declared level | 0 |
 | OBS-4 | A | hook | a log that is not a structured record with a declared event name; a log text, span name or status description built from data; an exception message recorded in telemetry; a logging or console call, as the adapter identifies them, outside `infrastructure/out/telemetry/`, other than a command writing its result to standard output in `infrastructure/in/` | 0 |
-| OBS-5 | A | pr | an attribute listed in `sensitive` emitted unmasked; no `sensitive` file | 0 |
+| OBS-5 | A | pr | an attribute listed in `sensitive`, or marked personal under `data/`, emitted unmasked; no `sensitive` file | 0 |
 
 ## Operation
 | id | class | phase | measure | limit |
