@@ -76,7 +76,7 @@ Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook
 ## Phases
 `hook` (pre-push, ≤ 10 s, which [COST-7](cost.md) checks at `pr`): unit tests and static checks. It can be skipped, so no gate.
 `pr`: the hook set, integration tests, mutation on changed files, judge. In the factory this verifies a PR before merge.
-`main`: nothing is re-run, valid only if the PR was tested against the merge result (branch up to date or merge queue) and direct pushes to main are impossible.
+`main`: nothing is re-run, which [ACC-3](access.md) makes valid.
 `rc`: an `-rc.N` artifact is cut from main on demand; smoke and all e2e run on it.
 `release`: the same artifact (same digest) is promoted to a final version; nothing is rebuilt.
 `ship`: deploy to production; only final versions. Going back to a version that already passed `ship` is not a run of this phase: it has its own path, which no rule of `ship` stops.
