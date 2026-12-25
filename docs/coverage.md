@@ -27,7 +27,7 @@ Gaps and partials of the four matrices, grouped. Order is the proposed one.
 
 | topic | what is missing |
 |---|---|
-| Agent work | the loop from event to outcome; stated done criteria; review by another than the author; resumption between sessions; several agents on one repository; record of what the builder did; what an escalation asks; documented and tested tools |
+| Agent work | left after the work rules: documented tools; sharing work among several agents |
 | Agent security | left after the agent rules: communication between agents; isolation of the workspace; origin of models, skills and tool servers; detecting misbehaviour |
 | Intake and requirements | what enters, in what order; each request traced to a test, beyond critical journeys |
 | Flow and validation | size and age of a change; work in progress; visibility of work; measuring whether a goal was reached; customer feedback; risk review; lessons |

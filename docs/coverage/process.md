@@ -43,7 +43,7 @@ States are those of [coverage](../coverage.md).
 | Trunk-based development, working in small batches | partial | WF-2 bounds the scope; no limit on the size or age of a change |
 | Work in process limits | gap | |
 | Visibility of work, visual management | gap | |
-| Streamlining change approval | partial | only intent escalates; review by another is missing |
+| Streamlining change approval | covered | only intent escalates; JDG-4 reviews by another than the author |
 | Customer feedback, user-centric focus, business monitoring | gap | the Validation gap above |
 | Test data management | partial | DATA-9 |
 | Flexible infrastructure, platform engineering | adapter | |

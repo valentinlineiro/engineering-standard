@@ -46,5 +46,5 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | MAG-1 | A | hook | in production code, a numeric literal other than -1, 0 or 1 outside a named constant | 0 |
 | FMT-1 | A | hook | the formatter check fails, or a unit exceeds 200 lines | 0 |
 | WF-1 | A | pr | production change in domain or application without a test change in the same diff | 0 |
-| WF-2 | A | pr | files changed outside the scope declared by the definer | 0 |
-| DEP-1 | A | pr | dependency added without a justification in the spec | 0 |
+| WF-2 | A | pr | files changed outside the scope declared in the [change record](work.md) | 0 |
+| DEP-1 | A | pr | dependency added without a justification in the change record | 0 |
