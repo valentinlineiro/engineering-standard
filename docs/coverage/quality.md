@@ -1,0 +1,43 @@
+# Product quality coverage
+
+States are those of [coverage](../coverage.md).
+
+## ISO/IEC 25010
+
+| characteristic | subcharacteristics | state | rules or what is missing |
+|---|---|---|---|
+| Functional suitability | completeness, correctness, appropriateness | partial | E2E-2, TST, WF-1; requests outside critical journeys are not traced |
+| Performance efficiency | time behaviour, capacity | covered | PERF-1 to PERF-4 |
+| Performance efficiency | resource utilization | partial | COST bounds money, not resources |
+| Compatibility | interoperability | covered | API |
+| Compatibility | co-existence | out | a property of the platform that runs the product |
+| Interaction capability | inclusivity | covered | A11Y |
+| Interaction capability | error protection | partial | API-6 rejects bad values |
+| Interaction capability | recognizability, learnability, operability, engagement, assistance, self-descriptiveness | gap | no usability rule beyond accessibility |
+| Reliability | availability, fault tolerance, recoverability | covered | OPS, RES, CON, DATA-4, DATA-5 |
+| Reliability | faultlessness | partial | TST-7; defects have no rule |
+| Security | confidentiality, integrity, authenticity, accountability, non-repudiation, resistance | covered | SEC-6 through ASVS, at the declared level |
+| Maintainability | modularity, reusability, analysability, modifiability, testability | covered | code and test rules, JDG-1, JDG-2 |
+| Flexibility | adaptability, replaceability | covered | layout, ARC-1, adapters |
+| Flexibility | scalability | partial | PERF-3 covers overload, not growth |
+| Flexibility | installability | covered | DOC-6, REL-1 |
+| Safety | operational constraint, risk identification, fail safe, hazard warning, safe integration | out | physical harm needs sector standards; a product with that risk should be refused until they are added |
+
+## SWEBOK V4
+
+| knowledge area | state | rules or what is missing |
+|---|---|---|
+| Requirements | partial | product.md and journeys; no traceability |
+| Architecture, Design, Construction | covered | code rules |
+| Testing | covered | tests |
+| Operations | partial | operation; infrastructure and incidents missing |
+| Maintenance | partial | versioning; defects missing |
+| Configuration management | partial | control paths, lock; runtime configuration missing |
+| Management | gap | intake, order, progress |
+| Process | partial | phases and WF rules |
+| Models and methods | covered | layout, domain rules |
+| Quality | covered | the gate and the judge |
+| Security | partial | see [security](security.md) |
+| Professional practice | gap | licences and responsibility |
+| Economics | covered | cost |
+| Computing, mathematical, engineering foundations | out | knowledge of who builds, not a property of the product |
