@@ -1,6 +1,6 @@
 # Remote builder identity
 
-Design, 2026-12-25. Not yet approved.
+Design approved on 2026-12-25.
 
 ## Intent
 
@@ -59,7 +59,7 @@ The grant is the barrier: whatever the builder obtains from the App, including i
 
 ## Owner's part
 
-Create the App, install it, create the environment `builder` and put in it the App id, its private key and a model credential.
+Create the App, install it, create the environment `builder` and put in it the variable `BUILDER_CLIENT_ID`, the secret `BUILDER_APP_KEY` and a model credential, `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`.
 
 ## Left to the builder
 

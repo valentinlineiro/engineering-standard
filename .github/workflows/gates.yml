@@ -21,6 +21,7 @@ jobs:
       - run: cargo fmt --manifest-path gates/Cargo.toml --check
       - run: cargo clippy --manifest-path gates/Cargo.toml --locked -- -D warnings
       - run: cargo test --manifest-path gates/Cargo.toml --locked
+      - run: bash .github/builder-probe.test.sh
       - if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
