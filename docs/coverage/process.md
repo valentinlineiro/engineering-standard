@@ -26,7 +26,7 @@ States are those of [coverage](../coverage.md).
 | Validation | partial | E2E-2, PERF-2 and OPS validate critical journeys; FLOW-6 keeps goals read; nothing acts on a missed target |
 | Operation | partial | operation and OPS-6; severity and communication during an incident missing |
 | Maintenance | partial | LOOP-4, FLOW-4 and OPS-6; a defect nobody reports is never worked |
-| Disposal | partial | API-4, API-7, DATA-7, DATA-10 retire interfaces and data; not a product |
+| Disposal | covered | API-4, API-7, DATA-7, DATA-10, REL-10, REL-12 |
 
 ## DORA capabilities
 

@@ -35,6 +35,7 @@ The standard repository is judged by its latest final release, never the change 
 - [operation.md](operation.md): telemetry, logs, service level objectives and error budgets.
 - [infrastructure.md](infrastructure.md): production.
 - [access.md](access.md): who holds which access.
+- [release.md](release.md): versions, support and end of life.
 - [interfaces.md](interfaces.md): descriptions, compatibility and retirement of what the product accepts and publishes.
 - [resilience.md](resilience.md): failing dependencies, retries, limits and consistency.
 - [data.md](data.md): stored forms, recovery and personal data.
@@ -75,8 +76,8 @@ Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook
 ## Phases
 `hook` (pre-push, ≤ 10 s, which [COST-7](cost.md) checks at `pr`): unit tests and static checks. It can be skipped, so no gate.
 `pr`: the hook set, integration tests, mutation on changed files, judge. In the factory this verifies a PR before merge.
-`main`: nothing is re-run, valid only if the PR was tested against the merge result (branch up to date or merge queue) and direct pushes to main are impossible.
-`rc`: an `-rc.N` artifact is cut from main on demand; smoke and all e2e run on it.
+`main`: nothing is re-run, which [ACC-3](access.md) makes valid.
+`rc`: an `-rc.N` artifact is cut from main or an [LTS branch](release.md) on demand; smoke and all e2e run on it.
 `release`: the same artifact (same digest) is promoted to a final version; nothing is rebuilt.
 `ship`: deploy to production; only final versions. Going back to a version that already passed `ship` is not a run of this phase: it has its own path, which no rule of `ship` stops.
 `nightly`: full mutation, full fuzz, IT-2, drift, external links, dependency vulnerabilities on main.

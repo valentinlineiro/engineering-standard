@@ -28,7 +28,7 @@ Old data may be converted by versioned code the product runs, or read in its old
 | DATA-4 | A | pr | a store that is not derived and declares no tolerable loss and recovery time; one whose tolerable loss is less than all and that keeps no copy, or a copy that the credentials of the product or of its automation can alter or delete; a derived store with no test that writes through the product's operations, destroys it, rebuilds it and finds the same content | 0 |
 | DATA-5 | A | nightly | the last copy does not restore without a human into a store the running version reads, loses more than the tolerable loss, or takes longer than the recovery time; an erased person is back once the restore has applied the erasures again; a copy older than its retention | 0 |
 
-The record of erasures is kept outside the stores it is applied to. Before the first production deployment there is no copy, and DATA-5 passes; it does not apply to a repository that states `Deploys: nothing`.
+The record of erasures is kept outside the stores it is applied to. Before the first production deployment there is no copy, and DATA-5 passes; it does not apply to a repository that states `Deploys: nothing`, or to a product past its [retirement date](release.md).
 
 ## Personal data
 | id | class | phase | measure | limit |
