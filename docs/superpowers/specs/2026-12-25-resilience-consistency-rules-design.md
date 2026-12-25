@@ -60,10 +60,16 @@ CON-3 has no normative source: lost updates are a known anomaly, and we require 
 
 ## Not covered
 
-Retry budgets across requests, load shedding by criticality and load tests. A repository test cannot show the first two, and the third belongs to performance.
+Retry budgets across requests, load shedding by criticality and load tests. The first can be tested but adds state shared between requests for little more than the 3 attempts give; the other two belong to performance.
+
+## Review
+
+An adversarial review changed the rules above: ERR-3 now allows the retry and the degraded result; retried outbound writes need a key; the tests run the production adapter; timers are operations; overlapping duplicates, redone recovery and lost work are covered. The wording in `constitution/resilience.md` wins.
 
 ## Risks
 
 - Seven more rules with no check, on the same date.
 - Adding a required key to a released creation operation is incompatible under API-3, so an adopter needs a new major.
+- RES-1 asks for a time limit and sets no maximum, so a very long one passes.
+- An adopter with a released surface may need more than the 180 days of a migration to add a key or a maximum, because API-4 also takes 180 days.
 - A test of two concurrent changes must force the order; one that relies on timing passes by luck.

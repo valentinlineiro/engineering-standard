@@ -30,7 +30,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 |---|---|---|---|---|
 | ERR-1 | A | hook | domain error without a literal stable `code`; raising a generic untyped error, or a domain error without the stable `code`, in domain or application | 0 |
 | ERR-2 | A | pr | contract suite throws every domain error and an unknown error through every `infrastructure/in/` role: response carries `code` and `message`, an explicit status where the transport has one, a generic fallback, no stack, no class name | 0 failures |
-| ERR-3 | A | hook | catch-and-format of errors outside the error mapper in `infrastructure/in/`; error handling in `infrastructure/out/` that does anything but raise a domain or application error; an empty handler or a swallowed error anywhere | 0 |
+| ERR-3 | A | hook | catch-and-format of errors outside the error mapper in `infrastructure/in/`; error handling in `infrastructure/out/` that does anything but raise a domain or application error, or retry as [RES-2](resilience.md) allows; an empty handler or a swallowed error anywhere (turning a declared error into a degraded result the interface description names does not swallow it) | 0 |
 
 ## Code
 | id | class | phase | measure | limit |
