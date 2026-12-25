@@ -9,7 +9,7 @@
 
 - Owner: decides intent and approves what CTL-1 escalates.
 - Builder: the agent or person who writes changes and must be stopped when they break a rule.
-- Judge: scores the rubrics JDG-1, JDG-2 and JDG-3.
+- Judge: scores the rubrics JDG-1, JDG-2, JDG-3 and A11Y-3.
 
 ## Scope
 
@@ -36,7 +36,7 @@ Deploys: nothing.
 ## Domain Terminology
 
 - Constitution: the rules, in `constitution/`.
-- Adapter: how one language, one kind of surface, one runtime mechanism or one kind of store recognises and checks each rule.
+- Adapter: how one language, one kind of surface, one runtime mechanism, one kind of store or one kind of user interface recognises and checks each rule.
 - Gate: what runs the checks of a phase and decides.
 - Control path: a file whose change is escalated to the owner.
 

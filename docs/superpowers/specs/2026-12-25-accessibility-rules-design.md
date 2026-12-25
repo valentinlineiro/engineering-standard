@@ -55,3 +55,7 @@ No claim of conformance to any standard, views no e2e reaches, documents the pro
 - No workflow runs `rc` (#16), so none runs yet.
 - A tool decides only part of WCAG, and until the judge is calibrated the rest stops the run.
 - A journey can be wrongly declared as not operated by a person; CTL-1 shows the change to the owner.
+
+## Review
+
+An adversarial review changed the wording: the rules apply per journey and user interface; the opt-out names one journey; views are taken where the adapter states, outside test code; a completion may use only the driver operations it allows; every criterion is decided by the check, A11Y-2 or the judge; the first judge run decides; what cannot be found or scored is not-assessed. `constitution/accessibility.md` wins.
