@@ -35,7 +35,7 @@ Gaps and partials of the four matrices, grouped. Order is the proposed one.
 | Vulnerability response | left after SEC-8 to SEC-11: a disclosure policy beyond contact and time to answer; VEX for what does not affect |
 | Verification depth | left after SEC-12 to SEC-15, TST-9 and TST-10: scanning the deployed product; generated text artifacts; test data beyond personal data (DATA-9) is only judged |
 | Licensing | left after LIC-1 to LIC-5: third-party code copied into the tree; base images and system packages; licence marks per file; patents and trademarks |
-| Infrastructure and configuration | production described in the repository; manual changes detected; how dependencies are chosen |
+| Infrastructure and configuration | left after INF-1 to INF-5: security requirements of infrastructure; a layout for infrastructure repositories; how providers and dependencies are chosen beyond a justification |
 | Access and governance | who decides; who holds which access; second factor; protection of the main branch as a rule; security parity across repositories; independent release |
 | Release and end of life | unique version identifier; release notes; bill of materials; verifying and archiving a release; support period; retirement of a product |
 | Usability and capacity | learnability, operability and error protection; resource use and growth |

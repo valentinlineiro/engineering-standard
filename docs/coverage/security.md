@@ -40,7 +40,7 @@ States are those of [coverage](../coverage.md).
 
 | practice | subject | state | rules or what is missing |
 |---|---|---|---|
-| PO.1 | security requirements | partial | SEC-6 for the application; none for infrastructure or third-party components |
+| PO.1 | security requirements | partial | SEC-6 for the application; infrastructure is described and watched (INF) but has no security requirements; none for third-party components |
 | PO.2 | roles and responsibilities | gap | |
 | PO.3 | toolchains | partial | CTL-1, SEC-4, EVD-1; the gate and adapter specification is open |
 | PO.4 | criteria for security checks | covered | SEC limits |

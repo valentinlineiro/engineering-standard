@@ -8,7 +8,7 @@ States are those of [coverage](../coverage.md).
 |---|---|---|
 | Acquisition, supply | out | contracts between organisations |
 | Life cycle model management | covered | constitution and versioning |
-| Infrastructure management | partial | SEC-4; production is not described in the repository |
+| Infrastructure management | partial | SEC-4, INF-1 to INF-5; capacity and providers are not managed |
 | Portfolio, human resource management | out | decisions of an organisation, not of a product |
 | Quality management, quality assurance | partial | the gate; its specification is open |
 | Measurement | partial | TST-7, OPS-1, COST-6 to COST-8, FLOW-1, FLOW-2, FLOW-5 and FLOW-6 measure; no measurement process |
@@ -16,7 +16,7 @@ States are those of [coverage](../coverage.md).
 | Project planning, assessment and control | partial | roadmap; progress is read from the tracker, no rule |
 | Decision management | covered | decision records, DOC-5 |
 | Risk management | partial | risk sections exist; nothing revisits them |
-| Configuration management | partial | control paths |
+| Configuration management | partial | control paths, INF-1, INF-2; no identification of configuration baselines per release |
 | Information management | covered | documentation |
 | Business analysis, stakeholder needs, requirements | partial | product.md; requests proven by a test or fixture are traced (LOOP-6) |
 | Architecture, design, implementation | covered | code rules |

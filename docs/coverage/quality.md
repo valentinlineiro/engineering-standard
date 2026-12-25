@@ -30,9 +30,9 @@ States are those of [coverage](../coverage.md).
 | Requirements | partial | product.md, journeys, change records and LOOP-6; no description of the whole product |
 | Architecture, Design, Construction | covered | code rules |
 | Testing | covered | tests |
-| Operations | partial | operation and OPS-6; infrastructure missing |
+| Operations | partial | operation, OPS-6, INF-1 to INF-5; routine operational tasks are not ruled |
 | Maintenance | partial | versioning, LOOP-4 and OPS-6 for defects and incidents |
-| Configuration management | partial | control paths, lock; runtime configuration missing |
+| Configuration management | partial | control paths, lock, INF-1, INF-2; no identification of configuration baselines per release |
 | Management | partial | intake by LOOP-1 and JDG-4; order and progress are not checked |
 | Process | partial | phases and WF rules |
 | Models and methods | covered | layout, domain rules |
