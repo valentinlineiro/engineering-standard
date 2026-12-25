@@ -22,7 +22,8 @@ States are those of [coverage](../coverage.md).
 | DO-06 | how dependencies are chosen and tracked | partial | DEP-1 justifies each, a lock pins them; no description of the process |
 | GV-02, GV-03 | public discussion, contribution guide | partial | DOC-1 and JDG-3 require Contributing as Standard Readme states it; no requirements for acceptable contributions |
 | GV-01, GV-04 | members, roles, access grants | gap | |
-| LE-01 to LE-03 | licence and contributor authorization | gap | DOC-1 only asks README to name one |
+| LE-01 | contributor authorization | covered | LIC-4 |
+| LE-02, LE-03 | licence of source and releases | partial | LIC-1, LIC-3; a product may be `UNLICENSED` |
 | QA-01 | public repository | out | a product may be private |
 | QA-02 | dependency list and bill of materials | partial | lock; no bill of materials |
 | QA-03, QA-06 | checks and tests before merge | covered | phase `pr`, TST |
@@ -33,7 +34,7 @@ States are those of [coverage](../coverage.md).
 | SA-03 | assessment and threat model per release | partial | SEC-6 and threats by entry (SEC-12, SEC-13); not revisited per release |
 | VM-01 to VM-03 | disclosure policy, contact, private report | partial | SEC-8: contact, private way and time to answer; no coordinated disclosure terms |
 | VM-04 | publish vulnerabilities and non-affected | partial | SEC-11 publishes fixed ones; no VEX for what does not affect |
-| VM-05, VM-06 | thresholds, blocking scans | partial | SEC-2, SEC-3, SEC-7; no licence thresholds |
+| VM-05, VM-06 | thresholds, blocking scans | covered | SEC-2, SEC-3, SEC-7; LIC-2 for licences |
 
 ## NIST SSDF 1.1
 
