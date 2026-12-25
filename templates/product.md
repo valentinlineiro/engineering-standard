@@ -6,7 +6,7 @@
 
 <!-- One item per goal, with its id. -->
 
-- G-1, {{fill: name}}. Purpose: {{fill: why}}. Advantage: {{fill: for whom}}. Metric: {{fill: measure and target}}.
+- G-1, {{fill: name}}. Purpose: {{fill: why}}. Advantage: {{fill: for whom}}. Metric: {{fill: measure and target}}. Read: {{fill: where and how often}}.
 
 ## Stakeholder
 

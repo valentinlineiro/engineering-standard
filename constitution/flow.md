@@ -4,31 +4,33 @@ Part of the [engineering constitution](rules.md); its conventions apply here. Wo
 
 ## Words
 
-- The **size** of a change is the lines it adds plus the lines it removes against its base, in every text file, tests and documents included. A file deleted, or moved without edits, counts as one line. The [change record](work.md), locks and reproducible generated code do not count.
-- The **age** of a change is the time since the first publication of any attempt at the same request, abandoned ones included, waiting for a human excluded.
-- A change is **open** from its publication until it is merged or abandoned. It waits for a human while nothing but a human decision can move it.
+- The **size** of a change is the lines it adds plus the lines it removes against its base, in every text file, tests and documents included. A file deleted counts as one line; a file moved counts the lines edited, or one if none. The [change record](work.md), locks, reproducible generated code, and the lists a migration keeps (baselines, `pending-rules`, `exceptions`) do not count.
+- A **request** is what a [source](work.md) asks; other references to it are the same request. An **attempt** is one change for it, abandoned or not.
+- A change is **published** when it first leaves its run's workspace. Its **author** is the authenticated identity that published it.
+- The **age** of a change is the time since the first publication or recorded run of any attempt at its request, waiting for a human excluded.
+- A change is **open** from its publication until it is merged or abandoned. It **waits for a human** once a run has escalated it and every other rule passes.
 - A **lesson** is what a change adds so that what went wrong does not happen again: a test, a fixture, a rule of the project or a document. A lesson about the standard rather than the project starts with `standard:`; nothing is sent anywhere.
 - A goal's **reading** is one value of its metric and the time it was taken.
 
-Age, author and the order of publication are read from a source the builder cannot write.
+Age, author, order of publication, whether a change waits, failed retries and readings are read from a source the builder cannot write. Retries are counted over every attempt.
 
 ## Rules
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
 | FLOW-1 | A | pr | the size of a change | 1000 lines |
-| FLOW-2 | A | pr | a change whose age has reached the limit, or cannot be read, stops the run and escalates to the human; the builder cannot approve it | 7 days |
-| FLOW-3 | A | pr | a change whose author has another change, published earlier, that is open and does not wait for a human | 0 |
+| FLOW-2 | A | pr, nightly | an open change whose age has reached the limit, or cannot be read, stops the run and escalates to the human; the builder cannot approve it | 7 days |
+| FLOW-3 | A | pr | a change whose author has another change, published earlier, that is open and does not wait for a human; not applied to a change whose source is marked `defect` | 0 |
 | FLOW-4 | A | pr | a change whose source is marked `defect`, or on which a rule failed 3 retries, whose record has no `lesson`: the lesson it adds, or `none, because` and a reason | 0 |
 | FLOW-5 | A | pr | a goal under `Business Goals` of `docs/product.md` that does not state its metric, its target, where a reading is taken and how often | 0 |
-| FLOW-6 | A | ship | deploying while a goal has no reading, or its latest is older than the goal states | 0 |
+| FLOW-6 | A | ship | a deployment while a goal has no reading, its latest is older than the goal states, or it cannot be read, stops the run and escalates to the human; the builder cannot approve it | 0 |
 
-None accepts an exception: a change too large or too old is split. A change by a person is judged the same.
+None accepts an exception. A change too large is split; one too old waits for the human to approve it or abandon the request. A change by a person is judged the same.
 
-Whether a goal is reached is the human's to judge; no rule blocks on it. FLOW-6 does not apply where `docs/product.md` states `Deploys: nothing`.
+Whether a goal is reached is the human's to judge; no rule blocks on it. Before the first production deployment FLOW-6 passes, and it does not apply where `docs/product.md` states `Deploys: nothing`.
 
 ## Not assessed
 
-- The publications of a request, their authors or their dates cannot be read.
+- The attempts at a request, their authors, dates or failed retries cannot be read.
 
 ## Standards
 Read 2026-12-25.

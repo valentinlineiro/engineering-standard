@@ -55,3 +55,7 @@ How the forge gives the dates and authors, how each adapter recognises generated
 ## Also changes
 
 `rules.md` (Parts, within its word limit), `work.md`, `pending-rules`, `docs/product.md` (our own goals), the coverage documents and a decision record.
+
+## After review
+
+The [flow rules](../../../constitution/flow.md) are the current text. Changed from the design: migration lists do not count in the size; a change too old, or a deployment without a reading, waits for the human instead of having no way out; FLOW-6 passes before the first deployment; a change for a defect is not held back by other open changes; FLOW-2 also runs at `nightly`.

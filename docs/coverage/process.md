@@ -12,7 +12,7 @@ States are those of [coverage](../coverage.md).
 | Portfolio, human resource management | out | decisions of an organisation, not of a product |
 | Quality management, quality assurance | partial | the gate; its specification is open |
 | Measurement | partial | TST-7, OPS-1, COST-6 to COST-8, FLOW-1, FLOW-2, FLOW-5 and FLOW-6 measure; no measurement process |
-| Knowledge management | covered | documentation, decision records and FLOW-4 |
+| Knowledge management | partial | documentation, decision records and FLOW-4; lessons only after defects and exhausted retries |
 | Project planning, assessment and control | partial | roadmap; progress is read from the tracker, no rule |
 | Decision management | covered | decision records, DOC-5 |
 | Risk management | partial | risk sections exist; nothing revisits them |
@@ -40,8 +40,8 @@ States are those of [coverage](../coverage.md).
 | Code maintainability | covered | code rules |
 | Documentation quality | covered | documentation |
 | Version control | partial | assumed, main branch rules not checked |
-| Trunk-based development, working in small batches | covered | WF-2 bounds the scope; FLOW-1 and FLOW-2 the size and age |
-| Work in process limits | gap | |
+| Trunk-based development, working in small batches | partial | WF-2 bounds the scope; FLOW-1 and FLOW-2 the size and age; nothing asks for a daily merge |
+| Work in process limits | covered | FLOW-3 |
 | Visibility of work, visual management | out | derived from records, tracker and forge |
 | Streamlining change approval | covered | only intent escalates; JDG-4 reviews by another than the author |
 | Customer feedback, user-centric focus, business monitoring | partial | feedback reaches the loop as a source (LOOP-1); FLOW-6 keeps goals read |
