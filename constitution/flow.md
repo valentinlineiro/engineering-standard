@@ -18,13 +18,13 @@ Age, author, order of publication, whether a change waits, failed retries and re
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
 | FLOW-1 | A | pr | the size of a change | 1000 lines |
-| FLOW-2 | A | pr, nightly | an open change whose age has reached the limit, or cannot be read, stops the run and escalates to the human; the builder cannot approve it | 7 days |
+| FLOW-2 | A | pr | an open change whose age has reached the limit, or cannot be read, stops the run and escalates to the human; the builder cannot approve it | 7 days |
 | FLOW-3 | A | pr | a change whose author has another change, published earlier, that is open and does not wait for a human; not applied to a change whose source is marked `defect` | 0 |
 | FLOW-4 | A | pr | a change whose source is marked `defect`, or on which a rule failed 3 retries, whose record has no `lesson`: the lesson it adds, or `none, because` and a reason | 0 |
 | FLOW-5 | A | pr | a goal under `Business Goals` of `docs/product.md` that does not state its metric, its target, where a reading is taken and how often | 0 |
 | FLOW-6 | A | ship | a deployment while a goal has no reading, its latest is older than the goal states, or it cannot be read, stops the run and escalates to the human; the builder cannot approve it | 0 |
 
-None accepts an exception. A change too large is split; one too old waits for the human to approve it or abandon the request. A change by a person is judged the same.
+FLOW-2 also runs at `nightly`, so that a change that nothing runs again does not escape it. None accepts an exception. A change too large is split; one too old waits for the human to approve it or abandon the request. A change by a person is judged the same.
 
 Whether a goal is reached is the human's to judge; no rule blocks on it. Before the first production deployment FLOW-6 passes, and it does not apply where `docs/product.md` states `Deploys: nothing`.
 
