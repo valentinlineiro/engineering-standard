@@ -31,6 +31,18 @@ Its **deadline** is 14 days from its date, or, once exploited, 3 days from when 
 
 SEC-9 also runs at release and nightly, SEC-10 at nightly. SEC-9 passes before the first delivery to users; `Deploys: nothing` leaves releases under it. The step that enters an exploited entry tells the human at once, and SEC-10 then stops the run: what they may have to report to an authority, and whether to, is theirs.
 
+## Threats, binaries and secrets
+An **inlet** is an element of `infrastructure/in/` through which data comes in from outside: not a mapper, and not a timer. The file `threats` at the root holds one line per threat: the inlet, what can go wrong and its answer, a test by file and title or a rule id, other than a LOOP or JDG rule or SEC-13, that passed in this run; or `none, because` and a reason, for an inlet with none. It is not a control path, because adding a threat changes no intent; leaving one unanswered is an exception.
+
+| id | class | phase | measure | limit |
+|---|---|---|---|---|
+| SEC-12 | A | pr | an inlet with no line in `threats`; a line with no answer, or naming an inlet or an answer that does not exist or did not pass | 0 |
+| SEC-13 | C | pr | threat rubric, three anchored questions scored 0/1/2 with cited evidence: do the lines cover what can go wrong with the inlets and data the change touches, with none removed or edited that still can; does each answer prove it; is every value the change adds to tests and fixtures made up, none taken from production or a real person | any 0 blocks |
+| SEC-14 | A | hook | a tracked file that is not text, other than an image, a font, sound or video, told by content and not by name | 0 |
+| SEC-15 | A | ship | a stored secret that automation or production can read, older than 90 days, or whose age cannot be read, stops the run and escalates to the human | 0 |
+
+SEC-15 also runs at nightly. A secret's age counts from when its issuer made the value, so storing it again changes nothing; where only the date of storing can be read, the age cannot be read. A secret issued for one run and expiring within a day is not a stored one. [TST-9 and TST-10](tests.md) fuzz the inlets.
+
 ## Standards
 | standard | rules |
 |---|---|
@@ -45,8 +57,11 @@ SEC-9 also runs at release and nightly, SEC-10 at nightly. SEC-9 passes before t
 | [CISA BOD 26-04](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk): a deadline follows exploitation | SEC-9 |
 | European Commission, [reporting under Regulation (EU) 2024/2847](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting) | SEC-10 |
 | OSPS Baseline: VM-04.01 | SEC-11 |
+| OSPS Baseline: SA-03.02; [Threat Modeling Manifesto](https://www.threatmodelingmanifesto.org/) | SEC-12, SEC-13 |
+| OSPS Baseline: QA-05.01 and QA-05.02 | SEC-14 |
+| OSPS Baseline: BR-07.02; [OWASP Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html), on rotating; it advises against a calendar schedule, which the 90 days departs from | SEC-15 |
 
-The register, the 3 and 14 days, and the change as the answer are this constitution's own.
+The register, the 3 and 14 days, the change as the answer, the threat lines, the question on test data and the 90 days are this constitution's own.
 
 ## Exceptions
 Recorded in `exceptions`, as the [conventions](rules.md) say. The subject identifies one occurrence, never a path alone: the fingerprint of a secret; advisory, package and version; analysis rule and fingerprint of the code.
@@ -54,7 +69,9 @@ Recorded in `exceptions`, as the [conventions](rules.md) say. The subject identi
 - SEC-1: a false positive, or a secret already revoked, since history may not be rewritable. No expiry.
 - SEC-2 and SEC-3: a false positive, or a finding that cannot be exploited, with no expiry; a real finding that is accepted, for at most 180 days. A line for SEC-2 also covers SEC-7.
 - SEC-6: one requirement, or one whole chapter, that does not apply. No expiry.
-- SEC-4, SEC-5 and SEC-8 to SEC-11 accept none.
+- SEC-12: one threat of one inlet, accepted for at most 180 days. The subject is the inlet and the threat.
+- SEC-14: a file that must be binary, such as a test fixture. The subject is the path and the digest of its content. No expiry.
+- SEC-4, SEC-5, SEC-8 to SEC-11 and SEC-15 accept none.
 
 ## ASVS coverage
 The file `asvs` at the root holds one line per covered requirement: requirement id and evidence. The evidence is a test under `src/test/`, named by file and title, that runs and passes in `pr` or `rc`; for a requirement that asks for documentation, it is a heading of a document. It is not a control path, because adding coverage changes no intent. SEC-6 confirms that the evidence exists and passes, not that it proves the requirement.

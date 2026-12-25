@@ -21,7 +21,7 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 - A finding that cannot be fixed is never suppressed in code. It is recorded in the file `exceptions` at the root, a control path, one per line: rule, subject, expiry date or `-`, reason. Only a rule that says what may be excepted accepts one. An expired or unused line fails.
 - A change a person makes is judged as the builder's: every rule applies to it.
 - A rule that fails is retried by the builder at most 3 times, then the run escalates to the human with the failing rule and evidence.
-- Each phase runs the test levels assigned to it: `hook` unit; `pr` unit and integration; `rc` end to end.
+- Each phase runs the test levels assigned to it: `hook` unit; `pr` unit, integration and fuzz; `rc` end to end.
 - Principles (no checks): minimal code, simplest implementation, patterns are tools, ties broken by fewer abstractions, fewer dependencies, clearer names, lowest test level that proves the behaviour. They are the tie-break text of JDG-1.
 
 ## Parts
@@ -46,7 +46,7 @@ Every part is equally binding.
 - [flow.md](flow.md): flow of work and goals.
 
 ## Layout
-Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed, so nothing about it is declared per repo. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
+Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed: no repo declares it. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
 ```
 src/main/main                                    process entry; the only element that depends on composition
 src/main/composition/<module>/                   composition root per module; composition/shared/ for cross-cutting wiring (server, pool, logger)
@@ -57,7 +57,7 @@ src/main/<module>/domain/shared/                 value objects and errors used b
 src/main/<module>/application/                   use cases (event subscribers are use cases); the contracts they depend on, in units holding only contracts
 src/main/<module>/infrastructure/in/<role>/      http, cli, message...: handlers, mappers, one error mapper
 src/main/<module>/infrastructure/out/<role>/     persistence, message, clock, config...: implement application contracts; fakes/ inside the role
-src/test/{unit,it,e2e,doubles,kit}/              unit and it mirror src/main by path; contract suites in it/contract/; doubles/ and kit/ hold no tests
+src/test/{unit,it,e2e,fuzz,doubles,kit}/         unit, it and fuzz mirror src/main by path; contract suites in it/contract/; doubles/ and kit/ hold no tests
 ```
 Not checked by the layout: anything outside `src/`, type-declaration-only files, and generated code, which must be reproducible (the generator command is a control path, CI regenerates and diffs, and only `infrastructure/` may depend on it).
 
@@ -72,12 +72,12 @@ Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook
 
 ## Phases
 `hook` (pre-push, ≤ 10 s, which [COST-7](cost.md) checks at `pr`): unit tests and static checks. A convenience: it can be skipped, so no gate.
-`pr`: the hook set, integration tests, mutation on changed files, judge. In the factory this is the verification before the PR is merged.
+`pr`: the hook set, integration tests, mutation on changed files, judge. In the factory this verifies a PR before merge.
 `main`: nothing is re-run, valid only if the PR was tested against the merge result (branch up to date or merge queue) and direct pushes to main are impossible.
 `rc`: an `-rc.N` artifact is cut from main on demand; smoke and all e2e run on it.
 `release`: the same artifact (same digest) is promoted to a final version; nothing is rebuilt.
 `ship`: deploy to production; only final versions. Going back to a version that already passed `ship` is not a run of this phase: it has its own path, which no rule of `ship` stops.
-`nightly`: full mutation, IT-2, drift, external links, dependency vulnerabilities on main.
+`nightly`: full mutation, full fuzz, IT-2, drift, external links, dependency vulnerabilities on main.
 
 ## Open
-gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language, surface kind, runtime mechanism, store kind, user interface kind and agent harness; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (the layout fits services only; none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1, JDG-2, JDG-3, JDG-4, A11Y-3 and VER-5 calibration sets.
+gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language, surface kind, runtime mechanism, store kind, user interface kind and agent harness; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (the layout fits services only; none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1, JDG-2, JDG-3, JDG-4, A11Y-3, VER-5 and SEC-13 calibration sets.
