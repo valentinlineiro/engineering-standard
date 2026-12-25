@@ -64,7 +64,7 @@ SEC-15 also runs at nightly. A secret's age counts from when its issuer made the
 The register, the 3 and 14 days, the change as the answer, the threat lines, the question on test data and the 90 days are this constitution's own.
 
 ## Exceptions
-Recorded in `exceptions`, as the [conventions](rules.md) say. The subject identifies one occurrence, never a path alone: the fingerprint of a secret; advisory, package and version; analysis rule and fingerprint of the code.
+Recorded in `exceptions`, as [exceptions](exceptions.md) says. The subject identifies one occurrence, never a path alone: the fingerprint of a secret; advisory, package and version; analysis rule and fingerprint of the code.
 
 - SEC-1: a false positive, or a secret already revoked, since history may not be rewritable. No expiry.
 - SEC-2 and SEC-3: a false positive, or a finding that cannot be exploited, with no expiry; a real finding that is accepted, for at most 180 days. A line for SEC-2 also covers SEC-7.
