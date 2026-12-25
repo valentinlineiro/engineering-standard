@@ -9,23 +9,23 @@ States are those of [coverage](../coverage.md).
 | AC-01, AC-02 | second factor, least privilege for people | covered | ACC-1, ACC-2, ACC-4; extra access is detected, not prevented |
 | AC-03 | protected main branch | covered | ACC-3 |
 | AC-04, BR-01 | job permissions, untrusted input to jobs | partial | SEC-4; declared permissions need not be minimal, and input of trusted collaborators is not covered |
-| BR-02 | unique release identifier | partial | REL-1, REL-2 tie digests; two releases may share a version identifier |
+| BR-02 | unique release identifier | covered | REL-4 |
 | BR-03 | encrypted official channels | adapter | |
-| BR-04 | release notes with security changes | gap | |
+| BR-04 | release notes with security changes | covered | REL-5 |
 | BR-05 | standard dependency tooling | adapter | |
 | BR-06 | signed releases | covered | SEC-5, EVD |
 | BR-07 | secrets out of the repository, rotation policy | covered | SEC-1; SEC-15 bounds the age of a stored secret |
 | DO-01, DO-07 | user and build guides | covered | DOC-1, DOC-6 |
 | DO-02 | how to report defects | partial | DOC-1 requires Contributing, with where to ask; no guide to report a defect |
-| DO-03 | how to verify a release | gap | |
-| DO-04, DO-05 | support period | gap | |
+| DO-03 | how to verify a release | covered | REL-7 |
+| DO-04, DO-05 | support period | covered | REL-9, REL-10 |
 | DO-06 | how dependencies are chosen and tracked | partial | DEP-1 justifies each, a lock pins them; no description of the process |
 | GV-02, GV-03 | public discussion, contribution guide | partial | DOC-1 and JDG-3 require Contributing as Standard Readme states it; no requirements for acceptable contributions |
 | GV-01, GV-04 | members, roles, access grants | covered | the file `access`, ACC-1, CTL-1; roles are owner and not owner |
 | LE-01 | contributor authorization | partial | LIC-4: contributors other than owners and the builder |
 | LE-02, LE-03 | licence of source and releases | partial | LIC-1, LIC-3, LIC-5; nothing requires a free licence |
 | QA-01 | public repository | out | a product may be private |
-| QA-02 | dependency list and bill of materials | partial | lock; no bill of materials |
+| QA-02 | dependency list and bill of materials | covered | lock; REL-6 |
 | QA-03, QA-06 | checks and tests before merge | covered | phase `pr`, TST |
 | QA-04 | several repositories | covered | E2E-1 pins them; ACC-6, and ACC rules over every repository |
 | QA-05 | no binaries in the repository | partial | SEC-14; generated text artifacts are not detected |
@@ -46,8 +46,8 @@ States are those of [coverage](../coverage.md).
 | PO.4 | criteria for security checks | covered | SEC limits |
 | PO.5 | secure development environments | partial | SEC-4, EVD-1 |
 | PS.1 | protect code from tampering | covered | CTL-1, ACC-1 to ACC-5 |
-| PS.2 | verify release integrity | partial | SEC-5 at `ship`; acquirers get no way to verify |
-| PS.3 | archive each release | partial | EVD-3 keeps records, not artifacts |
+| PS.2 | verify release integrity | covered | SEC-5, REL-7 |
+| PS.3 | archive each release | partial | REL-8 keeps supported versions; none after support ends; EVD-3 keeps records |
 | PW.1, PW.2 | secure design and its review | partial | ASVS and threats by entry; no design review beyond the judge |
 | PW.4 | reuse secured software | covered | DEP-1, SEC-2 |
 | PW.5 | secure coding | covered | SEC-3, code rules |

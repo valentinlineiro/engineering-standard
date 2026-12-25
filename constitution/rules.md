@@ -35,6 +35,7 @@ The standard repository is judged by its latest final release, never the change 
 - [operation.md](operation.md): telemetry, logs, service level objectives and error budgets.
 - [infrastructure.md](infrastructure.md): production.
 - [access.md](access.md): who holds which access.
+- [release.md](release.md): versions, support and end of life.
 - [interfaces.md](interfaces.md): descriptions, compatibility and retirement of what the product accepts and publishes.
 - [resilience.md](resilience.md): failing dependencies, retries, limits and consistency.
 - [data.md](data.md): stored forms, recovery and personal data.
