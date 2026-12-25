@@ -19,6 +19,7 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 - Limits come from principle (Clean Code, the constitution), never from the state of existing code. A rule applies to the whole tree. A repo adopting a rule that its code violates enters a migration: the violations are listed with an expiry date, set when the rule is adopted (180 days), the list may only shrink, except as [versioning](versioning.md) allows when a release is taken, and a violation past its date blocks. Nothing stays frozen forever. Where meeting a rule needs a new major of a released [surface](interfaces.md), the violation in the old major expires instead when API-4 allows its removal and API-7 finds it unused, provided that by the migration date a newer major meets the rule and a final release marks the old one deprecated.
 - A repository whose gate does not yet check every rule lists the others in `pending-rules`, one id and date each, at most 180 days ahead. A listed rule is reported `pending` and does not block until its date has passed. The list may only shrink and no date may move later, except for a rule introduced by the same change. A rule neither checked nor listed is not-assessed.
 - A finding that cannot be fixed is never suppressed in code. It is recorded in the file `exceptions` at the root, a control path, one per line: rule, subject, expiry date or `-`, reason. Only a rule that says what may be excepted accepts one. An expired or unused line fails.
+- A change a person makes is judged as the builder's: every rule applies to it.
 - A rule that fails is retried by the builder at most 3 times, then the run escalates to the human with the failing rule and evidence.
 - Each phase runs the test levels assigned to it: `hook` unit; `pr` unit and integration; `rc` end to end.
 - Principles (no checks): minimal code, simplest implementation, patterns are tools, ties broken by fewer abstractions, fewer dependencies, clearer names, lowest test level that proves the behaviour. They are the tie-break text of JDG-1.
@@ -39,6 +40,7 @@ Every part is equally binding.
 - [accessibility.md](accessibility.md): use by people with disabilities.
 - [versioning.md](versioning.md): releases of the standard and how a product takes them.
 - [evidence.md](evidence.md): the signed record each run leaves.
+- [cost.md](cost.md): money and time budgets of production and of building a change.
 
 ## Layout
 Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed, so nothing about it is declared per repo. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
@@ -66,12 +68,12 @@ Control paths (CTL-1): `constitution/`, fixtures, limits, baselines, CI and hook
 | JDG-3 | C | pr | documentation rubric, four anchored questions scored 0/1/2 with cited evidence: is each fact stated in one place; does the text explain what the code cannot, including what its standard asks to be described; are the decision records with status `accepted` consistent with product.md; is every statement in README.md and docs/development.md consistent with the code and configuration | any 0 blocks |
 
 ## Phases
-`hook` (pre-push, ≤ 10 s): unit tests and static checks. A convenience: skipping the hook is possible, so it is not a gate.
+`hook` (pre-push, ≤ 10 s, which [COST-7](cost.md) checks at `pr`): unit tests and static checks. A convenience: skipping the hook is possible, so it is not a gate.
 `pr`: the hook set, integration tests, mutation on changed files, judge. In the factory this is the verification before the PR is merged.
 `main`: nothing is re-run, valid only if the PR was tested against the merge result (branch up to date or merge queue) and direct pushes to main are impossible.
 `rc`: an `-rc.N` artifact is cut from main on demand; smoke and all e2e run on it.
 `release`: the same artifact (same digest) is promoted to a final version; nothing is rebuilt.
-`ship`: deploy to production; only final versions.
+`ship`: deploy to production; only final versions. Going back to a version that already passed `ship` is not a run of this phase: it has its own path, which no rule of `ship` stops.
 `nightly`: full mutation, IT-2, drift, external links, dependency vulnerabilities on main.
 
 ## Open
