@@ -1,5 +1,7 @@
+mod apply;
 mod policy;
 
+pub use apply::applied;
 pub use policy::{Policy, policy};
 
 use crate::checks::domain::coverage::assess::Window;

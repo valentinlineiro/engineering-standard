@@ -1,3 +1,4 @@
+mod applied;
 mod change;
 mod contents;
 mod coverage;

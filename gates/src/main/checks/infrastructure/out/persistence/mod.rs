@@ -17,6 +17,7 @@ use std::path::PathBuf;
 use std::process::Command;
 
 const JOURNEYS: &str = "journeys";
+const EXCEPTIONS: &str = "exceptions";
 
 pub struct GitRepository {
     root: PathBuf,
@@ -77,6 +78,14 @@ impl Repository for GitRepository {
 
     fn tracked(&self) -> Result<Vec<Tracked>, ReadError> {
         contents::tracked(&self.root)
+    }
+
+    fn exceptions(&self) -> Result<Vec<String>, ReadError> {
+        let paths = self.paths()?;
+        if !paths.iter().any(|path| path == EXCEPTIONS) {
+            return Ok(Vec::new());
+        }
+        Ok(self.read(EXCEPTIONS)?.lines().map(str::to_string).collect())
     }
 }
 

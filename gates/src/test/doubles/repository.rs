@@ -16,6 +16,12 @@ impl Repository for UnreadableRepository {
             message: "boom".to_string(),
         })
     }
+
+    fn exceptions(&self) -> Result<Vec<String>, ReadError> {
+        Err(ReadError {
+            message: "boom".to_string(),
+        })
+    }
 }
 
 pub struct EmptyRepository;
@@ -30,6 +36,10 @@ impl Repository for EmptyRepository {
     }
 
     fn tracked(&self) -> Result<Vec<Tracked>, ReadError> {
+        Ok(Vec::new())
+    }
+
+    fn exceptions(&self) -> Result<Vec<String>, ReadError> {
         Ok(Vec::new())
     }
 }

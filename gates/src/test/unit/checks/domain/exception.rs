@@ -2,7 +2,7 @@ use crate::doubles::clock::FixedClock;
 use gate::checks::application::clock::Clock;
 use gate::checks::domain::exception::{Register, expired, malformed, unassessed};
 
-const BINARY: &str = "a.bin 0123456789012345678901234567890123456789";
+pub const BINARY: &str = "a.bin 0123456789012345678901234567890123456789";
 
 fn register(line: String) -> Register {
     Register {
