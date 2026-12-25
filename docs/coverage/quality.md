@@ -11,7 +11,7 @@ States are those of [coverage](../coverage.md).
 | Performance efficiency | resource utilization | partial | CAP stops near a ceiling, not on how much is used; COST bounds money |
 | Compatibility | interoperability | covered | API |
 | Compatibility | co-existence | out | a property of the platform that runs the product |
-| Interaction capability | inclusivity | partial | A11Y covers disabilities; not languages or cultures |
+| Interaction capability | inclusivity | partial | A11Y covers disabilities, I18N languages and formats; not other cultural conventions |
 | Interaction capability | error protection | partial | API-6 rejects bad values; USE-1 to USE-3 destructive slips |
 | Interaction capability | recognizability, learnability, operability, engagement, assistance, self-descriptiveness | gap | no rule beyond accessibility and USE |
 | Reliability | availability, fault tolerance, recoverability | covered | OPS, RES, CON, DATA-4, DATA-5 |

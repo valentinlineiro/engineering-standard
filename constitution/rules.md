@@ -43,6 +43,7 @@ The standard repository is judged by its latest final release, never the change 
 - [performance.md](performance.md): latency targets, load and overload.
 - [accessibility.md](accessibility.md): use by people with disabilities.
 - [usability.md](usability.md): protection against destructive mistakes.
+- [internationalisation.md](internationalisation.md): text, time and languages.
 - [capacity.md](capacity.md): ceilings of production and what expires.
 - [versioning.md](versioning.md): releases of the standard and how a product takes them.
 - [evidence.md](evidence.md): the signed record each run leaves.
@@ -72,4 +73,4 @@ CTL-1 covers `constitution/`, fixtures, limits, baselines, CI and hook configura
 `nightly`: full mutation, full fuzz, IT-2, drift, external links, dependency vulnerabilities on main.
 
 ## Open
-gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language, surface kind, runtime mechanism, store kind, user interface kind, agent harness, infrastructure and access; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1, JDG-2, JDG-3, JDG-4, A11Y-3, VER-5 and SEC-13 calibration sets.
+gates (the runner that executes the checks per phase and decides; contract with the adapters); adapter specification (per language, surface kind, runtime mechanism, store kind, user interface kind, agent harness, infrastructure and access; lives in `adapters/`); profiles for libraries, frontends and other projects that are not services (none until a real need); e2e across repositories (scenario lives in the integration repo); JDG-1, JDG-2, JDG-3, JDG-4, A11Y-3, VER-5, SEC-13 and I18N-11 calibration sets.
