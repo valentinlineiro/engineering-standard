@@ -1,0 +1,3 @@
+struct Payment;
+
+fn main() {}

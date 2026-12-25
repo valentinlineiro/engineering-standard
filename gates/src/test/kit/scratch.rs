@@ -53,8 +53,8 @@ pub fn submodule(fixture: &str) -> PathBuf {
     root
 }
 
-type Copy<'a> = (&'a Path, &'a Path);
-type Run<'a> = (&'a Path, &'a [&'a str]);
+type Copy<'held> = (&'held Path, &'held Path);
+type Run<'held> = (&'held Path, &'held [&'held str]);
 
 fn commit(copy: Copy) {
     let (from, root) = copy;

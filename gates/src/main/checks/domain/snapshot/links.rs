@@ -1,9 +1,9 @@
 use super::{Document, Finding, Parts, Violation};
 use percent_encoding::percent_decode_str;
 
-struct Link<'a> {
-    from: &'a Document,
-    target: &'a str,
+struct Link<'held> {
+    from: &'held Document,
+    target: &'held str,
 }
 
 pub fn check(parts: &Parts) -> Vec<Violation> {
@@ -26,8 +26,8 @@ fn finding(link: Link) -> Violation {
     found.under("DOC-3")
 }
 
-struct Tree<'a> {
-    paths: &'a [String],
+struct Tree<'held> {
+    paths: &'held [String],
 }
 
 impl Tree<'_> {

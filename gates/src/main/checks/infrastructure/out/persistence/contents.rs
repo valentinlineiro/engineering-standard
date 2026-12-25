@@ -12,10 +12,10 @@ const LINK: &str = "120000";
 const SUBMODULE: &str = "160000";
 const REGULAR: [&str; 2] = ["100644", "100755"];
 
-struct Entry<'a> {
-    mode: &'a str,
-    blob: &'a str,
-    path: &'a str,
+struct Entry<'held> {
+    mode: &'held str,
+    blob: &'held str,
+    path: &'held str,
 }
 
 pub(super) fn tracked(root: &Path) -> Result<Vec<Tracked>, ReadError> {

@@ -1,28 +1,32 @@
 //! What a syntax tree of Rust says to the checks.
 
+use super::fragments::fragments;
+use super::marks::marks;
+use super::names::names;
 use super::recognition::tests;
 use crate::checks::domain::product::{Facts, Shape};
 use crate::checks::domain::shared::ReadError;
-use tree_sitter::{Node, Parser};
+use tree_sitter::Node;
 
 const FORMATTER: [&str; 2] = ["rustfmt", "rustfmt_skip"];
 
-pub(super) type Source<'a> = (Node<'a>, &'a str);
+pub(super) type Source<'held> = (Node<'held>, &'held str);
 
 pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
-    let failed = |message: &str| ReadError {
-        message: message.to_string(),
-    };
-    let mut parser = Parser::new();
-    let grammar = tree_sitter_rust::LANGUAGE.into();
-    let loaded = parser.set_language(&grammar);
-    loaded.map_err(|error| failed(&error.to_string()))?;
-    let tree = parser.parse(text, None);
-    let tree = tree.ok_or_else(|| failed("the source was not parsed"))?;
-    let nodes = descendants(tree.root_node());
-    let sources: Vec<Source> = nodes.iter().map(|node| (*node, text)).collect();
+    let fragments = fragments(text)?;
+    let root = fragments[0].tree.root_node();
+    let sources: Vec<Source> = descendants(root)
+        .into_iter()
+        .map(|node| (node, text))
+        .collect();
+    let marked = marks(&fragments)?;
     Ok(Facts {
-        shape: shape((tree.root_node(), &sources)),
+        names: names(&fragments)?,
+        cases: marked.cases,
+        suppressions: marked.suppressions,
+        skips: marked.skips,
+        literals: marked.literals,
+        shape: shape((root, &sources)),
         tests: tests(&sources),
         pulls: sources.iter().copied().filter_map(pulls).collect(),
     })
@@ -38,7 +42,7 @@ fn shape(asked: (Node<'_>, &[Source<'_>])) -> Shape {
 }
 
 /// The node and all under it, in source order.
-fn descendants(root: Node<'_>) -> Vec<Node<'_>> {
+pub(super) fn descendants(root: Node<'_>) -> Vec<Node<'_>> {
     let mut pending = vec![root];
     let mut found = Vec::new();
     while let Some(node) = pending.pop() {

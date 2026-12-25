@@ -1,6 +1,9 @@
 mod format;
 mod layout;
+mod marks;
+mod naming;
 mod placement;
+mod titles;
 
 use gate::checks::application::language::Language;
 use gate::checks::domain::contents::Tracked;

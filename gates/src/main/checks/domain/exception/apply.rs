@@ -5,7 +5,7 @@ use crate::checks::domain::shared::{ReadError, Report, Violation};
 
 const RULES: [&[&str]; 3] = [&["EXC-1"], &["EXC-2"], &["EXC-3"]];
 
-type Asked<'a> = (Result<Vec<String>, ReadError>, Vec<Ran>, &'a Window);
+type Asked<'held> = (Result<Vec<String>, ReadError>, Vec<Ran>, &'held Window);
 
 /// Drops the excepted findings and adds what the lines themselves break.
 pub fn applied(asked: Asked<'_>) -> Vec<Ran> {

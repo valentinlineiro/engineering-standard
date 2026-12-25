@@ -11,8 +11,8 @@ pub struct Report {
     pub violations: Vec<Violation>,
 }
 
-pub struct Finding<'a> {
-    pub path: &'a str,
+pub struct Finding<'held> {
+    pub path: &'held str,
     pub message: String,
 }
 

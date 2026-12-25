@@ -82,12 +82,14 @@ fn written_inside(source: Source<'_>) -> Vec<String> {
     let (node, code) = source;
     let parts = children(node);
     let words: Vec<&str> = parts.iter().map(|part| text((*part, code))).collect();
-    let marked = words.windows(2).enumerate().filter(|(_, pair)| {
-        let inner = pair[1]
+    let pairs = words.iter().zip(words.iter().skip(1)).enumerate();
+    let marked = pairs.filter(|(_, pair)| {
+        let inner = pair
+            .1
             .strip_prefix('[')
             .and_then(|rest| rest.strip_suffix(']'));
         let path = inner.and_then(|inner| inner.split('(').next());
-        pair[0] == "#" && path.is_some_and(|path| is_listed((ATTRIBUTES, last_segment(path))))
+        *pair.0 == "#" && path.is_some_and(|path| is_listed((ATTRIBUTES, last_segment(path))))
     });
     let titles = marked.map(|(at, _)| {
         let mut rest = words[at..].iter().skip_while(|word| **word != "fn");

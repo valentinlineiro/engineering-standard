@@ -48,3 +48,21 @@ tree-sitter and gitleaks from general knowledge, not verified in this session; D
 - Code of a language without an adapter is not assessed, under `src/` or elsewhere; `.github/` is the platform's.
 - A documentation example that `cargo test` runs is a test outside `src/test`.
 - A test made by a macro the adapter does not list, and that writes no test attribute, is not recognised.
+
+## After review of the third change
+It came in two halves: names, marks and titles first; CLS-1, INT-1, PAR-1 and UT-4 next.
+
+- A macro body is parsed again as code, so the same queries judge what it declares, suppresses and counts.
+- NAME-1 reaches lifetimes, type parameters and loop labels, as the owner decided.
+- A capital name is a binding in a parameter, a closure or a plain `let`.
+- A number is named by the constant, attribute or discriminant that holds it, not by code inside it.
+- `while i < n` makes `i` a loop index, as `for` does.
+- The titles of parameterised cases are titles.
+
+Not judged, or judged harshly, and left as it is:
+- `#[warn(..)]` passes: it relaxes a lint only under a `deny`, which one attribute does not tell.
+- No vendored or generated code is declared yet, so NAME-4 judges it all.
+- NAME-4 reads source units, declared modules and types and the package: not `[lib]` or `[[bin]]` names, nor files that are no unit.
+- `sha1` with `sha2` is a numbered series.
+- TST-8 reads `todo` in any comment of a test, prose included.
+- Scanner marks such as `nosemgrep` and `NOSONAR` are not listed.

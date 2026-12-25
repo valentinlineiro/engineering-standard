@@ -4,10 +4,10 @@ use crate::checks::domain::shared::{is_date, is_digits};
 const FENCE: &str = "\n---";
 const REPLACED: &str = "superseded by ADR-";
 
-struct Version<'a> {
+struct Version<'held> {
     status: String,
-    dates: Vec<&'a str>,
-    rest: Vec<&'a str>,
+    dates: Vec<&'held str>,
+    rest: Vec<&'held str>,
 }
 
 pub fn check(parts: &Parts) -> Vec<Violation> {
