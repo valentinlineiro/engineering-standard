@@ -23,12 +23,12 @@ For products that call a model.
 
 | risks | state | rules or what is missing |
 |---|---|---|
-| confabulation; harmful bias; dangerous, violent or hateful content; obscene, degrading or abusive content; information integrity; CBRN information or capabilities | gap | no evaluation of model output |
-| data privacy | partial | DATA-6 to DATA-9, OBS-5; not what is sent to a model |
-| information security | partial | security rules; AGT-2 bounds instruction injection for the agents, not for the product |
+| confabulation; harmful bias; dangerous, violent or hateful content; obscene, degrading or abusive content; information integrity; CBRN information or capabilities | partial | MDL-5 tests what the owner declares as cases; nothing else judges output |
+| data privacy | partial | DATA-6 to DATA-9, OBS-5; MDL-1 declares what a model receives |
+| information security | partial | security rules; MDL-2 to MDL-4 bound instruction injection |
 | intellectual property | partial | LIC-2 for dependencies; code a model reproduces is not detected |
-| value chain and integration | gap | AGT-4 pins the agents' models, not the product's |
-| human and AI configuration | gap | what a person is told a model did |
+| value chain and integration | partial | AGT-4, MDL-1 pin versions; origin of models is not checked |
+| human and AI configuration | partial | MDL-6 tells the person a model produced it |
 | environmental impacts | out | no published limit to take |
 
 ## Harness and flow
