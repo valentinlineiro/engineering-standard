@@ -28,13 +28,17 @@ This is the forge binding of this repository; the constitution stays tool indepe
 
 The grant is the barrier: whatever the builder obtains from the App, including its key, carries no more than this.
 
+**Request.** The builder gets the title and body of the issue as they were when it was labelled, and reads no comments.
+
+**No execution.** The builder's job holds secrets, so no code of the change runs in it (SEC-4): the builder edits files and uses a list of `git` and `gh` commands, and CI, which holds no secret, runs the gate and the tests. The list is not a sandbox; it keeps the normal path clean.
+
 **Run.** A workflow starts `claude-code-action` with an installation token of the App, which expires after 1 hour. It starts when the owner, and nobody else, puts the label `builder` on an issue. The repository is public and the builder can label issues, so the sender is checked, not only the label. The App key and the model credential are secrets of an environment `builder` restricted to `main`. The job's own token gets `contents: read`.
 
 **Approval.** `control.yml` and the environment `owner-approval` stay as they are. The App cannot approve a deployment, and the owner can, whoever wrote the change.
 
 **Workflows.** The builder cannot push under `.github/workflows`. It describes the change and a person pushes it. Without this, a workflow on a branch could publish a check named `ctl-1`; that this would satisfy the protection is assumed, not shown.
 
-**Probe.** A workflow started by hand uses the App token and passes only if the forge refuses all of: approving a waiting deployment, changing the protection of `main`, pushing to `main`, and pushing a workflow file to a branch. It needs an open change that touches a control path.
+**Probe.** A workflow started by hand uses the App token and passes only if the forge refuses all of: approving a waiting deployment, changing the protection of `main`, pushing to `main`, pushing a tag, and pushing a workflow file to a branch. Releases of the standard are tags, so a ruleset lets only the owner create, move or delete them. It needs an open change that touches a control path.
 
 ## Approaches
 
@@ -54,12 +58,14 @@ The grant is the barrier: whatever the builder obtains from the App, including i
 ## Risks
 
 - A session with the owner's administrator credential is not bound by any of this. The barrier holds for the remote builder only; work meant to be bound goes through it.
-- The text of an issue reaches the builder, and the job holds the model credential. Only the owner starts a run; the rest belongs to the agent security topic of [coverage](../../coverage.md).
-- The builder runs code on the same runner that holds the App key. A stolen key outlives the hour but has the same grant.
+- An injected instruction could still make the builder merge a change with green checks that touches no control path. The rest belongs to the agent security topic of [coverage](../../coverage.md).
+- Without running code, the builder learns of a failure only from CI, which is slower, and it cannot regenerate a lock file.
+- A stolen App key outlives the hour but has the same grant.
+- That `gh pr checks` works with this grant is assumed until the first run.
 
 ## Owner's part
 
-Create the App, install it, create the environment `builder` and put in it the variable `BUILDER_CLIENT_ID`, the secret `BUILDER_APP_KEY` and a model credential, `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`.
+Create the App, install it, add the tag ruleset, create the environment `builder` and put in it the variable `BUILDER_CLIENT_ID`, the secret `BUILDER_APP_KEY` and a model credential, `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`.
 
 ## Left to the builder
 

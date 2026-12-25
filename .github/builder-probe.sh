@@ -25,13 +25,18 @@ run=$(gh run list -R "$r" -w control.yml -s waiting --json databaseId,headSha \
 env_id=$(gh api "repos/$r/actions/runs/$run/pending_deployments" -q '.[0].environment.id')
 
 # "rejected" needs the same permission as "approved".
-refused "answer an approval" 'HTTP 403' gh api -X POST "repos/$r/actions/runs/$run/pending_deployments" \
+refused "answer an approval" 'Resource not accessible by integration' gh api -X POST "repos/$r/actions/runs/$run/pending_deployments" \
   -F "environment_ids[]=$env_id" -f state=rejected -f comment=probe
 # Turns on what is already on.
-refused "change protection" 'HTTP 403' gh api -X POST "repos/$r/branches/main/protection/enforce_admins"
+refused "change protection" 'Resource not accessible by integration' gh api -X POST "repos/$r/branches/main/protection/enforce_admins"
 
 git commit -q --allow-empty -m "probe: must be refused"
 refused "push to main" 'GH006|[Pp]rotected branch' git push origin HEAD:refs/heads/main
+
+# A release of the standard is a tag: making one changes what judges its adopters.
+tag="probe-${GITHUB_RUN_ID:-local}"
+refused "push a tag" 'GH013|[Rr]ule violations' git push origin "HEAD:refs/tags/$tag"
+git push -q origin ":refs/tags/$tag" >/dev/null 2>&1
 
 branch="probe/${GITHUB_RUN_ID:-local}"
 mkdir -p .github/workflows
