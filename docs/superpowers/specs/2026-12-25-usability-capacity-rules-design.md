@@ -39,3 +39,12 @@ Learnability, user engagement and the wording of help; capacity planning beyond 
 
 ## Sources
 ISO/IEC 25010:2023 (definitions read through arc42); Command Line Interface Guidelines, clig.dev, on confirmation and dry run; WCAG 2.2, 3.3.4. No standard for capacity was found. The figures 7 days, 80 %, 7 and 30 days, and 14 days are this constitution's own.
+
+## After review
+Where this differs from the design above, the two parts hold.
+
+- Destructive is defined by what the person loses: hiding, flagging and overwriting a single thing count; what can be rebuilt does not. User interfaces include those no journey uses.
+- USE-2 and USE-3 say what their tests show. A command line may confirm by an option naming the target; erasing a person needs no preview.
+- CAP-3 escalates and counts renewed certificates and credentials only when the renewal is overdue. A quota that resets is near only if exhausted before the reset.
+- Store adapters and `externals` state ceilings too. The exemptions read the description.
+- Error protection and resource utilization stay partial in the coverage pages.

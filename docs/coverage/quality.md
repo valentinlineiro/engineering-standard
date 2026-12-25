@@ -8,11 +8,11 @@ States are those of [coverage](../coverage.md).
 |---|---|---|---|
 | Functional suitability | completeness, correctness, appropriateness | partial | E2E-2, TST, WF-1; LOOP-6 traces requests proven by a test or fixture; completeness of the whole is not judged |
 | Performance efficiency | time behaviour, capacity | covered | PERF-1 to PERF-4 |
-| Performance efficiency | resource utilization | covered | CAP-1, CAP-2; COST bounds money |
+| Performance efficiency | resource utilization | partial | CAP stops near a ceiling, not on how much is used; COST bounds money |
 | Compatibility | interoperability | covered | API |
 | Compatibility | co-existence | out | a property of the platform that runs the product |
 | Interaction capability | inclusivity | partial | A11Y covers disabilities; not languages or cultures |
-| Interaction capability | error protection | covered | API-6, USE-1 to USE-3 |
+| Interaction capability | error protection | partial | API-6 rejects bad values; USE-1 to USE-3 destructive slips |
 | Interaction capability | recognizability, learnability, operability, engagement, assistance, self-descriptiveness | gap | no rule beyond accessibility and USE |
 | Reliability | availability, fault tolerance, recoverability | covered | OPS, RES, CON, DATA-4, DATA-5 |
 | Reliability | faultlessness | partial | TST-7, LOOP-4; no measure of defects left open |
