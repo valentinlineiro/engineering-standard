@@ -37,7 +37,7 @@ A new part, `constitution/data.md`. All class A, limit 0.
 | DATA-8 | pr | no test that all of a person's data can be exported in a machine-readable form |
 | DATA-9 | hook | a value for a personal datum in the tree that is not recognisably synthetic; production data copied outside production |
 
-No rule accepts an exception. All enter `pending-rules` dated 2027-06-22.
+All enter `pending-rules` dated 2027-06-22.
 
 ## Settled with the owner
 
@@ -45,6 +45,11 @@ No rule accepts an exception. All enter `pending-rules` dated 2027-06-22.
 - DATA-6 to DATA-9 apply to every product that keeps personal data, whether or not a law obliges it.
 - Erasure removes data from live stores. Copies expire with their own retention, and a restore applies the erasures again.
 - Soft deletion is not required.
+- DATA-10 escalates removing stored data, a form or a store, and reclassifying a described datum. Classifying a new one does not escalate.
+- DATA-4, DATA-5, DATA-7 and DATA-8 apply only to the stores the operator runs or rents.
+- Erasure and export are described operations for the person or someone authorised, and erasure is passed on to the systems that received the data.
+- Logs and telemetry are not stores. A queue meets DATA-7 and DATA-8 by expiring its messages.
+- DATA-2 alone accepts an exception, to close a vulnerability.
 - Old data may be converted by versioned code the product runs, or read in its old form. Data that cannot be deleted, as in an append-only log, meets DATA-7 when the key that encrypts it is destroyed.
 
 ## Where intent lives
@@ -70,7 +75,7 @@ DATA-1, DATA-3 and DATA-9 have no normative source.
 ## Elsewhere
 
 - `rules.md`: Parts, Conventions (the fourth adapter axis) and control paths if any are added; a decision record; the glossary.
-- `pending-rules`: the nine ids.
+- `pending-rules`: the ten ids.
 - #6 keeps: performance, versioning of the standard, evidence, cost, accessibility; exceptions partial.
 
 ## Not covered
@@ -83,8 +88,9 @@ An adversarial review changed the rules above: the version in production is the 
 
 ## Risks
 
-- Nine more rules with no check, on the same date.
+- Ten more rules with no check, on the same date.
 - DATA-5 is nightly, and no workflow runs that phase yet (#16).
 - DATA-9 recognises synthetic values by their shape, so real data shaped like them passes.
 - A tolerable loss of all lets a store go without copies. It is declared in a control path, so the owner decides.
+- A new datum classified as not personal escapes DATA-7 and DATA-8, and nothing escalates it.
 - A description can omit a datum that a store without a declared form receives; DATA-1 catches it only on the writes a test makes.
