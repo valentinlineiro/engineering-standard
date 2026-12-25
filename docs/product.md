@@ -9,7 +9,7 @@
 
 - Owner: decides intent and approves what CTL-1 escalates.
 - Builder: the agent or person who writes changes and must be stopped when they break a rule.
-- Judge: scores the rubrics JDG-1, JDG-2, JDG-3 and A11Y-3.
+- Judge: scores the rubrics JDG-1, JDG-2, JDG-3, A11Y-3 and VER-5.
 
 ## Scope
 

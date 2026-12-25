@@ -21,6 +21,7 @@ pending-rules
 exceptions
 sensitive
 slo/
+standard-version
 journeys
 docs/product.md
 docs/roadmap.md
