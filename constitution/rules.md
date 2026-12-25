@@ -27,12 +27,11 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 ## Parts
 The standard repository is judged by its latest final release, never the change under review; its first release is cut by hand.
 
-Every part is equally binding.
 - [code.md](code.md): architecture and domain, errors, code.
 - [tests.md](tests.md): tests at every level, doubles, end to end, release and ship.
 - [documentation.md](documentation.md): the documents and their rules.
 - [security.md](security.md): secrets, dependencies, analysis, automation, provenance and ASVS.
-- [licensing.md](licensing.md): licences of the product, dependencies and contributions.
+- [licensing.md](licensing.md): licences and contributions.
 - [operation.md](operation.md): telemetry, logs, service level objectives and error budgets.
 - [interfaces.md](interfaces.md): descriptions, compatibility and retirement of what the product accepts and publishes.
 - [resilience.md](resilience.md): failing dependencies, retries, limits and consistency.
@@ -47,7 +46,7 @@ Every part is equally binding.
 - [flow.md](flow.md): flow of work and goals.
 
 ## Layout
-Production code lives under `src/main/`, tests under `src/test/`; the two never mix. The layout is fixed: no repo declares it. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
+Production code lives under `src/main/`, tests under `src/test/`. The layout is fixed: no repo declares it. The adapter maps each element kind to files; `<role>` is free but sits under `in/` or `out/`. The names `main`, `shared`, `composition`, `domain`, `application`, `infrastructure` are reserved and cannot be a module or an aggregate.
 ```
 src/main/main                                    process entry; the only element that depends on composition
 src/main/composition/<module>/                   composition root per module; composition/shared/ for cross-cutting wiring (server, pool, logger)
