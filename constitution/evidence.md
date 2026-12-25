@@ -2,19 +2,22 @@
 
 Part of the [engineering constitution](rules.md); its conventions apply here.
 
-- A **run record** is a [SLSA Verification Summary Attestation 1.2](https://slsa.dev/spec/v1.2/verification_summary), as an [in-toto Statement v1](https://github.com/in-toto/attestation/tree/main/spec/v1) in a DSSE envelope, for one run of one phase over one subject: the commit for `pr` and `nightly`, the artifact digest for `rc`, `release` and `ship`. `policy` names the declared release of the standard and its digest. `inputAttestations` names a [test-result](https://github.com/in-toto/attestation/blob/main/spec/predicates/test-result.md) statement with the id of every rule that passed and of every rule that failed; not-assessed counts as failed. What a rubric cites is a file that statement names by digest.
-- A **verifier** is the identity that signs run records. The file `verifiers` at the root lists those the repository accepts.
-- A `hook` run is not a gate and leaves no record.
-- Every run of another phase leaves one, whatever its outcome.
-- Wherever a rule reads an earlier result, as REL-2 and REL-3 do, it means a record signed by an accepted verifier. Where the first complete run decides, it is the first such record for that digest and rule.
-- The record of a final version is kept as long as its artifact can be fetched; any other, 180 days.
+- A **run record** is a [SLSA Verification Summary Attestation 1.2](https://slsa.dev/spec/v1.2/verification_summary), as an [in-toto Statement v1](https://github.com/in-toto/attestation/tree/main/spec/v1) in a DSSE envelope, for one run of one phase over one subject: the git tree for `pr` and `nightly`, so that a merge or a squash of the same content keeps it, and the artifact digest for `rc`, `release` and `ship`. The files it names are part of it.
+- In it, `policy` names the declared release of the standard and its digest, `resourceUri` the repository or the artifact, and `timeVerified` is required. `verificationResult` is `PASSED` when no rule that is not pending failed or was not assessed; `verifiedLevels` is empty, or `FAILED` when the result is.
+- `inputAttestations` names a [test-result](https://github.com/in-toto/attestation/blob/main/spec/predicates/test-result.md) statement over the same subject. `passedTests` and `failedTests` hold the id of every rule that passed or failed, and each test that SEC-6 takes as evidence, by file and title. A rule that is not-assessed or pending is in neither. What a rubric cites is a file the statement names by digest.
+- A **verifier** is the identity that signs run records. The file `verifiers` at the root, read from the main branch, lists those the repository accepts; one is removed only if compromised.
+- A `hook` run is not a gate and leaves no record. A `pr` run includes the `hook` rules.
+- Wherever a rule reads an earlier result, as REL-2, REL-3 and SEC-6 do, it means a record signed by an accepted verifier. Where the first complete run decides, it is the earliest record for that digest that lists the rule.
+- The commit of a digest is the one its build provenance names, verified as SEC-5 says.
+- Every record over the digest of a final version, or over the tree of its commit, is kept as long as the artifact can be fetched; any other, 180 days.
 
 ## Evidence
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
-| EVD-1 | A | pr | a verifier's signing identity that a process running code of the change under review can reach | 0 |
-| EVD-2 | A | release | an `rc` rule of the digest, or a `pr` rule of its commit, that is not pending and has no result in a record signed by an accepted verifier for that subject and release of the standard | 0 |
-| EVD-3 | A | nightly | a record store that lets a record be removed or overwritten before its retention ends | 0 |
+| EVD-1 | A | pr | a verifier's signing identity that the builder, or a process running the code being judged or its dependencies, can read or have sign content of its choosing | 0 |
+| EVD-2 | A | release | an `rc` rule of the digest, or a `hook` or `pr` rule of the tree of its commit, that is not pending and has not passed in a record signed by an accepted verifier for that subject and release of the standard | 0 |
+| EVD-3 | A | nightly | a record store that lets the builder, a verifier or the code being judged remove or overwrite a record before its retention ends | 0 |
+| EVD-4 | A | pr | a gate job whose record the builder or the code being judged can prevent from being signed when the run fails or is stopped | 0 |
 
 None accepts an exception.
 
@@ -30,5 +33,6 @@ Read 2026-12-25.
 |---|---|---|
 | [SLSA VSA 1.2](https://slsa.dev/spec/v1.2/verification_summary) | the record, and accepting only known signers | EVD-2 |
 | [SLSA build requirements 1.2](https://slsa.dev/spec/v1.2/build-requirements), level 3 | the signing identity is out of the builder's reach | EVD-1 |
+| [in-toto test-result 0.1](https://github.com/in-toto/attestation/blob/main/spec/predicates/test-result.md) | the lists of passed and failed | EVD-2 |
 
-EVD-3 and the retention are this constitution's own.
+EVD-3, EVD-4 and the retention are this constitution's own.

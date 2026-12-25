@@ -57,3 +57,7 @@ REL-2 asks for a "green record" that nothing defines. PERF and A11Y say the firs
 - This repo has no signing identity. It needs one the agent cannot use, like the agent identity still pending for CTL-1.
 - EVD-2 and EVD-3 run at `release` and `nightly`, which no workflow runs yet (#16).
 - All three enter `pending-rules` here.
+
+## Review
+
+An adversarial review found 6 critical, 5 important and 3 minor points; none changed an owner decision. Fixed in the rules, which win over this text: `hook` rules included and a pass required, the digest bound to its commit by provenance, `pr` records keyed by git tree, not-assessed listed in neither list, the builder in EVD-1, EVD-4 for runs that are stopped, and retention of every file of a record.
