@@ -18,7 +18,6 @@ The purposes of personal data, each with its retention and the data it keeps, an
 | DATA-1 | A | pr | a stored form that no description under `data/` states, or that leaves a value without a type; a described datum that no test writes; a write that does not match its description | 0 |
 | DATA-2 | A | pr | a change after which the previous version cannot read, or loses, what the new version wrote or converted | 0 |
 | DATA-3 | A | pr | no test, on the store's real engine, in which the new version reads, with every value preserved, data written by the artifact of each release whose form `data/` still describes; a conversion with no test that, interrupted, it resumes to the same result | 0 |
-
 | DATA-10 | A | pr | removing a stored datum, a stored form or a store, or changing the classification or the purpose of a described datum, stops the run and escalates to the human; the builder cannot approve it | 0 |
 
 Old data may be converted by versioned code the product runs, or read in its old form. The gate runs the released artifact to write that data; seeding a test this way is not the setup IT-1 forbids.
@@ -54,4 +53,4 @@ Read 2026-12-25.
 | GDPR articles 15(3) and 20 | export in a machine-readable form | DATA-8 |
 | [OWASP ASVS](https://github.com/OWASP/ASVS) 5.0.0: 14.1.1 and 14.2.7 | identifying sensitive data and deleting it after retention, at every level | DATA-6, DATA-7 |
 
-Added: DATA-8 covers all of a person's data, not only what they provided. DATA-1, DATA-3 and DATA-9 are this constitution's own.
+Added: DATA-8 covers all of a person's data, not only what they provided. DATA-1, DATA-3, DATA-9 and DATA-10 are this constitution's own.
