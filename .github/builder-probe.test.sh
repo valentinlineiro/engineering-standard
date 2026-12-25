@@ -34,3 +34,4 @@ expect refused 0
 for c in approve protect main tag workflow odd no-run; do expect "$c" 1; done
 [ "$bad" = 0 ] && echo ok
 exit "$bad"
+# probe target; this change is closed, never merged
