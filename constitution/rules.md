@@ -33,6 +33,7 @@ The standard repository is judged by its latest final release, never the change 
 - [security.md](security.md): secrets, dependencies, analysis, automation, provenance and ASVS.
 - [licensing.md](licensing.md): licences and contributions.
 - [operation.md](operation.md): telemetry, logs, service level objectives and error budgets.
+- [infrastructure.md](infrastructure.md): production as described.
 - [interfaces.md](interfaces.md): descriptions, compatibility and retirement of what the product accepts and publishes.
 - [resilience.md](resilience.md): failing dependencies, retries, limits and consistency.
 - [data.md](data.md): stored forms, recovery and personal data.
