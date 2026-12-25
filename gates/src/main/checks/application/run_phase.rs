@@ -43,7 +43,6 @@ impl RunPhase {
 
     fn ran(&self, asked: &Asked) -> Vec<Ran> {
         let snapshot = self.sources.repository.snapshot();
-        let files = self.sources.repository.tracked();
         let change = self.change(asked);
         let change = change.as_ref().map_err(Clone::clone);
         vec![
@@ -59,11 +58,16 @@ impl RunPhase {
                 rules: CONTROL,
                 outcome: change.map(Change::escalations),
             },
-            Ran {
-                rules: CONTENTS,
-                outcome: files.map(|files| binaries(&files)),
-            },
+            self.contents(),
         ]
+    }
+
+    fn contents(&self) -> Ran {
+        let files = self.sources.repository.tracked();
+        Ran {
+            rules: CONTENTS,
+            outcome: files.map(|files| binaries(&files)),
+        }
     }
 
     fn change(&self, asked: &Asked) -> Result<Change, ReadError> {

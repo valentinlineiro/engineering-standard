@@ -17,18 +17,23 @@ pub fn applied(asked: Asked<'_>) -> Vec<Ran> {
             return ran.into_iter().chain(unknown).collect();
         }
     };
-    let checked = ran.iter().flat_map(|ran| ran.rules.iter());
-    let checked = checked.chain(RULES.into_iter().flatten()).copied();
-    let register = Register {
-        checked: checked.collect(),
-        lines,
-    };
+    let register = register((lines, &ran));
     let (mut ran, unused) = excepted((&register, ran, window));
     let first = unassessed(&register).map_or_else(|| Ok(malformed(&register, window)), Err);
     let outcomes = [first, Ok(expired(&register, window)), Ok(unused)];
     let judged = RULES.into_iter().zip(outcomes);
     ran.extend(judged.map(|(rules, outcome)| Ran { rules, outcome }));
     ran
+}
+
+fn register(found: (Vec<String>, &[Ran])) -> Register {
+    let (lines, ran) = found;
+    let checked = ran.iter().flat_map(|ran| ran.rules.iter());
+    let checked = checked.chain(RULES.into_iter().flatten()).copied();
+    Register {
+        checked: checked.collect(),
+        lines,
+    }
 }
 
 fn unread(asked: (&'static [&'static str], &ReadError)) -> Ran {

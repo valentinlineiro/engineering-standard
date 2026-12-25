@@ -34,3 +34,9 @@ The other code and test rules, CC-1 among them; architecture and domain rules, w
 
 ## Sources
 tree-sitter and gitleaks from general knowledge, not verified in this session; Dylint and the 2026 Clippy goal from search summaries.
+
+## After review
+- SEC-14 and the exception rules read what git holds staged, not the working copy, which a checkout, an attribute or an edit could make differ.
+- A symbolic link's content is judged too: only submodules are skipped. `exceptions` that is not one plain file is not assessed.
+- A media mark also asks for the zeros a real header has, and more formats count. A binary placed behind a real header still passes: stopping it needs a parser per format.
+- A line of spaces or tabs is a malformed line.
