@@ -1,6 +1,6 @@
 # Design: versioning of the standard
 
-Date: 2026-12-25. Status: approach approved by the owner; this text awaits approval. Topic of #6, goal G-2.
+Date: 2026-12-25. Status: approach approved by the owner and its three open points settled; this text awaits approval. Topic of #6, goal G-2.
 
 ## Intent
 
@@ -27,6 +27,7 @@ Non-goals: licence, how a product installs the gate, versioning of the product i
 
 - Release: a final version of the standard repository, numbered by SemVer 2.0.0. One number covers constitution, gate, adapters and templates.
 - Stricter: something that passed can now fail.
+- Breaking number: the major; before 1.0.0, the minor (Ruff and Cargo read 0.y this way). "Major" below means this.
 - Declared version: the release a product names in the file `standard-version` at its root, a control path. No range, no `latest`.
 
 ## Rules (new part `constitution/versioning.md`)
@@ -59,11 +60,16 @@ Non-goals: licence, how a product installs the gate, versioning of the product i
 - A product starts a replaced rule's pending period and the gate no longer has the retired check.
 - The previous release cannot be read (VER-3, VER-4, VER-6).
 
-## Decided by the builder, open to correction
+## Release numbers
+
+- The first release is 0.1.0.
+- 1.0.0 is the first release that reaches the north star: the system stops itself on every rule. Here that means `pending-rules` is empty and every rubric passes calibration.
+- VER-2 and VER-6 apply from 0.1.0.
+
+## Settled with the owner
 
 - A fix that makes a check do what its rule already said is a patch, although it is stricter. The violations it newly finds enter a migration. Otherwise every gate bug fix would be a major with a deadline for every product.
-- The first release is 1.0.0, so SemVer's "anything may change" for 0.y.z never applies.
-- A bad release is fixed by a newer one; a product does not go back.
+- A product never goes back to a lower version. A bad release is fixed by a newer one.
 
 ## Limits
 
