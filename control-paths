@@ -23,6 +23,7 @@ sensitive
 slo/
 standard-version
 verifiers
+agents
 journeys
 docs/product.md
 docs/roadmap.md

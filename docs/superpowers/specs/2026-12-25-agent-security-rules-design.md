@@ -1,6 +1,6 @@
 # Agent security rules: design
 
-Status: proposed, 2026-12-25.
+Status: approved, 2026-12-25.
 
 ## Intent
 The builder and the judge are agents. Instruction injection cannot be reliably detected, so the constitution bounds what an agent run can read, reach and do, outside the model.
