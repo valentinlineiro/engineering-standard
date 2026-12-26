@@ -9,8 +9,8 @@ use gate::checks::domain::coverage::Rule;
 use gate::checks::domain::coverage::assess::{Line, Status};
 use gate::checks::domain::shared::ReadError;
 
-fn run(rulebook: Box<dyn Rulebook>) -> Result<Vec<Line>, ReadError> {
-    let sources = Sources {
+fn sources(rulebook: Box<dyn Rulebook>) -> Sources {
+    Sources {
         code: Code {
             repository: Box::new(EmptyRepository),
             language: Box::new(SilentLanguage),
@@ -18,11 +18,14 @@ fn run(rulebook: Box<dyn Rulebook>) -> Result<Vec<Line>, ReadError> {
         changes: Box::new(UnreadableChanges),
         rulebook,
         clock: Box::new(FixedClock),
-    };
-    RunPhase::new(sources).run(&Asked {
+    }
+}
+
+fn pr() -> Asked {
+    Asked {
         phase: "pr".to_string(),
         base: None,
-    })
+    }
 }
 
 #[test]
@@ -36,7 +39,7 @@ fn shouldNotAssessBaseRulesWhenNoBaseIsGiven() {
         },
         detail: "no base given".to_string(),
     }]);
-    let result = run(Box::new(OneRulebook));
+    let result = RunPhase::new(sources(Box::new(OneRulebook))).run(&pr());
     assert_eq!(result, expected);
 }
 
@@ -45,6 +48,8 @@ fn shouldFailWithReadErrorWhenRulebookIsUnreadable() {
     let expected = Some(ReadError {
         message: "boom".to_string(),
     });
-    let result = run(Box::new(UnreadableRulebook)).err();
+    let result = RunPhase::new(sources(Box::new(UnreadableRulebook)))
+        .run(&pr())
+        .err();
     assert_eq!(result, expected);
 }

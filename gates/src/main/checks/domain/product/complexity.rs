@@ -35,7 +35,7 @@ fn names(units: &[Unit]) -> Names<'_> {
     let mut names = Names::default();
     for unit in units {
         let declared = &unit.facts.declared;
-        let traits = declared.interfaces.iter();
+        let traits = declared.types.interfaces.iter();
         names
             .traits
             .extend(traits.map(|interface| interface.name.as_str()));

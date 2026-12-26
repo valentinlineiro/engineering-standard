@@ -1,0 +1,33 @@
+use super::Mark;
+
+/// What a unit declares and passes around.
+#[derive(Default)]
+pub struct Wiring {
+    pub offered: Offered,
+    pub implementations: Vec<Implementation>,
+    /// The names inside the arguments of calls, and behind the names there.
+    pub passed: Vec<Mark>,
+    /// What each test names in its body.
+    pub tests: Vec<Uses>,
+}
+
+#[derive(Default)]
+pub struct Offered {
+    /// The public types with callable members.
+    pub contracts: Vec<Mark>,
+    /// The types and functions at the top of the unit.
+    pub exports: Vec<String>,
+    /// The line of each function with a body.
+    pub bodies: Vec<usize>,
+}
+
+pub struct Implementation {
+    pub contract: String,
+    pub adapter: String,
+    pub line: usize,
+}
+
+pub struct Uses {
+    pub title: String,
+    pub named: Vec<String>,
+}

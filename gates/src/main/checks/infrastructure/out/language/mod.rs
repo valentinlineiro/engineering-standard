@@ -9,6 +9,7 @@ mod marks;
 mod measures;
 mod names;
 mod parameters;
+mod passing;
 mod queries;
 mod recognition;
 mod scopes;
@@ -16,6 +17,7 @@ mod shapes;
 mod signatures;
 mod syntax;
 mod tokens;
+mod wiring;
 mod written;
 
 use super::process::Feeding;
