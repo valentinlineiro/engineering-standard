@@ -3,6 +3,12 @@
 #[derive(Default)]
 pub struct Measured {
     pub functions: Vec<Function>,
+    pub tokens: Vec<Token>,
+}
+
+pub struct Token {
+    pub text: String,
+    pub line: usize,
 }
 
 /// A named function or a closure.

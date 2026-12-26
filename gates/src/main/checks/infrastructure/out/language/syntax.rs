@@ -8,6 +8,7 @@ use super::names::names;
 use super::parameters::parameters;
 use super::recognition::tests;
 use super::shapes::declarations;
+use super::tokens::tokens;
 use crate::checks::domain::product::{Declared, Facts, Measured, Shape, Tests};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
@@ -29,6 +30,7 @@ pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     Ok(Facts {
         measured: Measured {
             functions: functions(&fragments)?,
+            tokens: tokens(Source { node, code }),
         },
         declared: declared(Read {
             text,

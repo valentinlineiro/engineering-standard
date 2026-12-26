@@ -1,4 +1,5 @@
 mod complexity;
+mod duplication;
 mod format;
 mod layout;
 mod marks;

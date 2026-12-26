@@ -14,6 +14,7 @@ mod scopes;
 mod shapes;
 mod signatures;
 mod syntax;
+mod tokens;
 mod written;
 
 use super::process::Feeding;
