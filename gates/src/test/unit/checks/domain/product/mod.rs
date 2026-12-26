@@ -135,10 +135,8 @@ fn shouldKeepTheOuterRootWhenAManifestSitsUnderSrc() {
     assert_eq!(result, expected);
 }
 
-#[test]
-fn shouldInheritTheEditionWhenTheWorkspaceNamesIt() {
-    let expected = Some("2021".to_string());
-    let tracked = [
+fn workspace() -> [Tracked; 3] {
+    [
         file(Staged {
             path: "Cargo.toml",
             text: "[workspace.package]\nedition = '2021'\n",
@@ -151,8 +149,17 @@ fn shouldInheritTheEditionWhenTheWorkspaceNamesIt() {
             path: "p/src/main/main.rs",
             text: CODE,
         }),
-    ];
-    let mut found = units(&tracked).expect("units").units;
-    let result = found.remove(0).source.edition;
+    ]
+}
+
+#[test]
+fn shouldInheritTheEditionWhenTheWorkspaceNamesIt() {
+    let expected = Some("2021".to_string());
+    let result = units(&workspace())
+        .expect("units")
+        .units
+        .into_iter()
+        .next()
+        .and_then(|unit| unit.source.edition);
     assert_eq!(result, expected);
 }

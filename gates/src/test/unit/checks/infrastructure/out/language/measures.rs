@@ -106,16 +106,43 @@ fn shouldNameImposerWhenSignatureMayComeFromOutside() {
 }
 
 #[test]
-fn shouldMeasureClosureWhenMacroCallTakesSeveralArguments() {
-    let expected = vec![1, 0, 2];
-    let written = [
-        "fn a() { m!(\"s\", |x, y| x); }\n",
-        "fn a() { m!(b, |x, y| x, 1); }\n",
-    ];
-    let count = |text: &str| sizes(text).iter().filter(|size| size.3 == 2).count();
-    let both = "fn a() { m![b, |x, y| { x }, |z, w| { z }]; }\n";
-    let result: Vec<usize> = [count(written[0]), count("fn a() {}\n"), count(both)].to_vec();
-    assert_eq!((result, count(written[1])), (expected, 1));
+fn shouldMeasureClosureWhenAMacroCallTakesAString() {
+    let expected = 1;
+    let result = sizes("fn a() { m!(\"s\", |x, y| x); }\n")
+        .iter()
+        .filter(|size| size.3 == 2)
+        .count();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureClosureWhenAMacroArgumentsFollowIt() {
+    let expected = 1;
+    let result = sizes("fn a() { m!(b, |x, y| x, 1); }\n")
+        .iter()
+        .filter(|size| size.3 == 2)
+        .count();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureNoClosureWhenThereIsNone() {
+    let expected = 0;
+    let result = sizes("fn a() {}\n")
+        .iter()
+        .filter(|size| size.3 == 2)
+        .count();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureClosuresWhenAMacroCallTakesTwo() {
+    let expected = 2;
+    let result = sizes("fn a() { m![b, |x, y| { x }, |z, w| { z }]; }\n")
+        .iter()
+        .filter(|size| size.3 == 2)
+        .count();
+    assert_eq!(result, expected);
 }
 
 #[test]

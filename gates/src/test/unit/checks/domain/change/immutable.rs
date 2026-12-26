@@ -107,13 +107,16 @@ fn checked(edit: Edit<'_>) -> Vec<String> {
     messages(change.check().violations)
 }
 
+fn commented() -> String {
+    ACCEPTED.replace("accepted", "accepted # final")
+}
+
 #[test]
 fn shouldReportEditWhenAcceptedStatusCarriesAComment() {
-    let before = ACCEPTED.replace("accepted", "accepted # final");
     let expected = vec!["accepted record edited"];
     let result = checked(Edit {
-        before: &before,
-        after: before.replace("Text.", "Other."),
+        before: &commented(),
+        after: commented().replace("Text.", "Other."),
     });
     assert_eq!(result, expected);
 }

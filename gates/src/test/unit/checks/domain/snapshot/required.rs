@@ -1,4 +1,5 @@
 use crate::kit::{self, Line, Page, Repo, conformant, messages, violation};
+use gate::checks::domain::snapshot::Violation;
 
 const RECORD: &str = "docs/decisions/0001-x.md";
 
@@ -40,15 +41,16 @@ fn bare_record() -> Repo {
     conformant().with(page)
 }
 
+fn missing(message: &str) -> Violation {
+    violation(Line {
+        rule: "DOC-2",
+        path: RECORD,
+        message,
+    })
+}
+
 #[test]
 fn shouldReportMissingPartsWhenRecordHasOnlyATitle() {
-    let missing = |message| {
-        violation(Line {
-            rule: "DOC-2",
-            path: RECORD,
-            message,
-        })
-    };
     let expected = [
         "missing heading Context and Problem Statement",
         "missing heading Considered Options",

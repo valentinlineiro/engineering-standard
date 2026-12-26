@@ -62,15 +62,18 @@ fn shouldPassAdapterWhenItIsOnlyCalled() {
 
 #[test]
 fn shouldReportDoubleWhenItIsImplementedOutsideDoubles() {
-    let text = "struct Silent;\nimpl Port for Silent {}\n";
-    let expected = vec![1, 0];
-    let result = vec![
-        unit(text),
-        found(Tested {
-            path: "src/test/doubles/port.rs",
-            text,
-        }),
-    ];
+    let expected = 1;
+    let result = unit("struct Silent;\nimpl Port for Silent {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassDoubleWhenItIsImplementedInDoubles() {
+    let expected = 0;
+    let result = found(Tested {
+        path: "src/test/doubles/port.rs",
+        text: "struct Silent;\nimpl Port for Silent {}\n",
+    });
     assert_eq!(result, expected);
 }
 

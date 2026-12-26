@@ -143,11 +143,16 @@ fn shouldReportParameterWhenATupleIsReachedThroughSelf() {
 #[test]
 fn shouldReportParameterWhenItIsAnAliasOfATuple() {
     let expected = vec!["is a tuple behind a name".to_string(); 3];
-    let taken =
-        "fn one(found: Pair) {}\nfn two(found: &Both) {}\nfn three(found: Held<'static>) {}\n";
-    let named =
-        "type Pair = (u8, u8);\nstruct Both(u8, u8);\ntype Held<'held> = (&'held str, u8);\n";
-    let result = said(&[("src/main/a.rs", taken), ("src/main/b.rs", named)]);
+    let result = said(&[
+        (
+            "src/main/a.rs",
+            "fn one(found: Pair) {}\nfn two(found: &Both) {}\nfn three(found: Held<'static>) {}\n",
+        ),
+        (
+            "src/main/b.rs",
+            "type Pair = (u8, u8);\nstruct Both(u8, u8);\ntype Held<'held> = (&'held str, u8);\n",
+        ),
+    ]);
     assert_eq!(result, expected);
 }
 
@@ -281,10 +286,16 @@ fn shouldPassReceiverWhenItIsTakenMutably() {
 #[test]
 fn shouldPassParameterWhenAnExternalTraitImposesIt() {
     let expected = vec!["is a boolean parameter".to_string(); 2];
-    let external =
-        "impl std::fmt::Display for Held {\n    fn fmt(&self, out: &mut Formatter) {}\n}\n";
-    let own = "trait Show {\n    fn set(on: bool);\n}\nimpl Show for Held {\n    fn set(on: bool) {}\n}\n";
-    let result = said(&[("src/main/a.rs", external), ("src/main/b.rs", own)]);
+    let result = said(&[
+        (
+            "src/main/a.rs",
+            "impl std::fmt::Display for Held {\n    fn fmt(&self, out: &mut Formatter) {}\n}\n",
+        ),
+        (
+            "src/main/b.rs",
+            "trait Show {\n    fn set(on: bool);\n}\nimpl Show for Held {\n    fn set(on: bool) {}\n}\n",
+        ),
+    ]);
     assert_eq!(result, expected);
 }
 

@@ -76,19 +76,47 @@ fn in_production(text: &str) -> Vec<String> {
 }
 
 #[test]
-fn shouldReportEveryDisguisedTestWhenItSitsInProductionCode() {
-    let expected = vec![1; 6];
-    let result: Vec<usize> = [
-        "#[cfg_attr(all(), test)]\nfn a() {}\n",
-        "use core::prelude::v1::test as check;\n",
-        "/// ```\n/// a();\n/// ```\npub fn a() {}\n",
-        "#[bench]\nfn a() {}\n",
-        "proptest! {\n    #[test]\n    fn a() {}\n}\n",
+fn shouldReportDisguisedTestWhenItIsAddedByCondition() {
+    let expected = 1;
+    let result = in_production("#[cfg_attr(all(), test)]\nfn a() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportDisguisedTestWhenItsAttributeIsRenamed() {
+    let expected = 1;
+    let result = in_production("use core::prelude::v1::test as check;\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportDisguisedTestWhenItIsADocumentationExample() {
+    let expected = 1;
+    let result = in_production("/// ```\n/// a();\n/// ```\npub fn a() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportDisguisedTestWhenItIsABenchmark() {
+    let expected = 1;
+    let result = in_production("#[bench]\nfn a() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportDisguisedTestWhenAMacroDeclaresProperties() {
+    let expected = 1;
+    let result = in_production("proptest! {\n    #[test]\n    fn a() {}\n}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportDisguisedTestWhenAMacroRuleDeclaresIt() {
+    let expected = 1;
+    let result = in_production(
         "macro_rules! a {\n    () => {\n        #[test]\n        fn b() {}\n    };\n}\n",
-    ]
-    .iter()
-    .map(|text| in_production(text).len())
-    .collect();
+    )
+    .len();
     assert_eq!(result, expected);
 }
 
