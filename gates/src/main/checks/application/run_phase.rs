@@ -1,7 +1,8 @@
 use super::changes::Changes;
 use super::check_files::check_files;
 use super::clock::Clock;
-use super::language::Language;
+use super::formatter::Formatter;
+use super::parser::Parser;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
 use crate::checks::domain::change::Change;
@@ -25,7 +26,8 @@ pub struct Sources {
 /// The source of a repository and who reads its language.
 pub struct Code {
     pub repository: Box<dyn Repository>,
-    pub language: Box<dyn Language>,
+    pub parser: Box<dyn Parser>,
+    pub formatter: Box<dyn Formatter>,
 }
 
 pub struct RunPhase {

@@ -1,7 +1,7 @@
 use crate::scratch::empty;
-use gate::checks::application::language::Language;
+use gate::checks::application::formatter::Formatter;
 use gate::checks::domain::product::{Facts, Source, Unit};
-use gate::checks::infrastructure::out::language::Rust;
+use gate::checks::infrastructure::out::formatter::Rustfmt;
 use std::fs;
 
 fn unit(text: &str) -> Unit {
@@ -23,7 +23,7 @@ struct Sample<'held> {
 
 fn unformatted(found: Sample<'_>) -> Option<Vec<String>> {
     let Sample { root, text } = found;
-    let formatter = Rust::new(empty(root));
+    let formatter = Rustfmt::new(empty(root));
     formatter.unformatted(&[unit(text)]).ok()
 }
 
@@ -64,6 +64,6 @@ fn shouldNameTheUnitWhenAConfigBesideItSilencesTheFormatter() {
     fs::create_dir(root.join("p")).expect("folder");
     let config = root.join("p/rustfmt.toml");
     fs::write(config, "disable_all_formatting = true\n").expect("config");
-    let result = Rust::new(root).unformatted(&[unit("fn  a(){}\n")]).ok();
+    let result = Rustfmt::new(root).unformatted(&[unit("fn  a(){}\n")]).ok();
     assert_eq!(result, expected);
 }

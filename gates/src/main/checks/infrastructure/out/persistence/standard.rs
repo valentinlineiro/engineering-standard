@@ -1,8 +1,8 @@
-use super::git::{Git, unreadable};
+use super::git::Git;
 use super::tables::{entries, rules, unique};
 use crate::checks::application::rulebook::{Asked, Rulebook};
 use crate::checks::domain::coverage::{Book, Entry, Rule};
-use crate::checks::domain::shared::ReadError;
+use crate::checks::domain::shared::{ReadError, unreadable};
 use std::path::PathBuf;
 
 const PARTS: &str = "constitution/";

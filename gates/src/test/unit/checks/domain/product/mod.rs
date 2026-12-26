@@ -12,7 +12,7 @@ mod placement;
 mod shapes;
 mod titles;
 
-use gate::checks::application::language::Language;
+use gate::checks::application::parser::Parser;
 use gate::checks::domain::contents::Tracked;
 use gate::checks::domain::product::{Unit, units};
 use gate::checks::domain::shared::Report;
@@ -46,7 +46,7 @@ pub fn product(files: &[(&str, &str)]) -> Vec<Unit> {
         .map(|&(path, text)| file(Staged { path, text }));
     let tracked: Vec<Tracked> = std::iter::once(manifest).chain(others).collect();
     let found = units(&tracked).expect("units").units.into_iter();
-    let language = Rust::new(std::path::PathBuf::new());
+    let language = Rust;
     let read = found.map(|unit| {
         let facts = language.facts(&unit.source.text).expect("facts");
         Unit { facts, ..unit }

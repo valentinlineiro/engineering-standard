@@ -8,3 +8,10 @@ impl ReadError {
         "DOCS_READ_FAILED"
     }
 }
+
+/// A read error from whatever says why.
+pub fn unreadable(cause: impl ToString) -> ReadError {
+    ReadError {
+        message: cause.to_string(),
+    }
+}

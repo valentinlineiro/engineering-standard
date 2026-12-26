@@ -1,9 +1,9 @@
-use gate::checks::application::language::Language;
+use gate::checks::application::parser::Parser;
 use gate::checks::domain::product::{Function, Imposer};
 use gate::checks::infrastructure::out::language::Rust;
 
 fn functions(text: &str) -> Vec<Function> {
-    let language = Rust::new(std::path::PathBuf::new());
+    let language = Rust;
     language.facts(text).expect("facts").form.measured.functions
 }
 
