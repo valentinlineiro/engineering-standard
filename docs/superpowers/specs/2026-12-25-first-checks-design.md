@@ -66,3 +66,20 @@ Not judged, or judged harshly, and left as it is:
 - `sha1` with `sha2` is a numbered series.
 - TST-8 reads `todo` in any comment of a test, prose included.
 - Scanner marks such as `nosemgrep` and `NOSONAR` are not listed.
+
+The second half: review found eight gaps, all closed.
+
+- Parentheses around one type are no tuple, and a receiver written with its type is no parameter.
+- PAR-1 reads `&mut` on the parameter itself, not one nested in its type.
+- UT-4 judges control flow inside a macro call in a test.
+- Types of one name in different modules or `cfg` branches do not add up.
+- A block for a type parameter, a primitive or a standard library type counts on its own.
+- A declaration named by a metavariable is measured.
+- A tuple is followed through aliases, references and `Self`.
+
+Left as it is:
+- Methods that a macro call adds inside a block or trait are not counted.
+- PAR-1 does not follow an alias of `bool` or `Option`.
+- PAR-1 reads a path or a trait by its last name, so namesakes collide.
+- PAR-1 judges `extern` signatures: the plan exempts only trait implementations.
+- A type split between its name and an alias of it is measured apart.

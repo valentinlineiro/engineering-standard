@@ -64,6 +64,15 @@ fn is_test_macro(source: Source<'_>) -> bool {
     })
 }
 
+/// Whether a test function of the same fragment holds the node.
+pub(super) fn is_in_test(source: Source<'_>) -> bool {
+    let Source { node, code } = source;
+    let mut above = std::iter::successors(node.parent(), Node::parent);
+    above.any(|parent| {
+        parent.kind() == "function_item" && is_test_function(Source { node: parent, code })
+    })
+}
+
 /// Whether one of the attributes above the function makes it a test.
 pub(super) fn is_test_function(function: Source<'_>) -> bool {
     let Source { node, code } = function;

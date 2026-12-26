@@ -1,14 +1,22 @@
 //! The source, and what each macro in it is given: a macro body is not parsed
 //! as code, so it is parsed again on its own.
 
-use super::syntax::descendants;
+use super::recognition::is_in_test;
+use super::syntax::{Source, descendants};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::{Node, Parser, Tree};
 
 pub(super) struct Fragment {
     pub tree: Tree,
     pub code: String,
-    /// Where it starts in the source.
+    pub at: Start,
+    /// Whether a test function opens it.
+    pub tested: bool,
+}
+
+/// Where code starts in the source.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Start {
     pub row: usize,
     pub byte: usize,
 }
@@ -16,16 +24,16 @@ pub(super) struct Fragment {
 /// Code to parse, and where it starts in the source.
 struct Body<'held> {
     code: &'held str,
-    row: usize,
-    byte: usize,
+    at: Start,
+    tested: bool,
 }
 
 /// The whole source first.
 pub(super) fn fragments(code: &str) -> Result<Vec<Fragment>, ReadError> {
     let mut found = vec![parsed(Body {
         code,
-        row: 0,
-        byte: 0,
+        at: Start::default(),
+        tested: false,
     })?];
     let mut at = 0;
     while let Some(outer) = found.get(at) {
@@ -37,7 +45,7 @@ pub(super) fn fragments(code: &str) -> Result<Vec<Fragment>, ReadError> {
 }
 
 fn parsed(asked: Body<'_>) -> Result<Fragment, ReadError> {
-    let Body { code, row, byte } = asked;
+    let Body { code, at, tested } = asked;
     let failed = |message: &str| ReadError {
         message: message.to_string(),
     };
@@ -49,8 +57,8 @@ fn parsed(asked: Body<'_>) -> Result<Fragment, ReadError> {
     Ok(Fragment {
         tree: tree.ok_or_else(|| failed("the source was not parsed"))?,
         code: code.to_string(),
-        row,
-        byte,
+        at,
+        tested,
     })
 }
 
@@ -58,16 +66,26 @@ fn parsed(asked: Body<'_>) -> Result<Fragment, ReadError> {
 fn macros(fragment: &Fragment) -> Result<Vec<Fragment>, ReadError> {
     let nodes = descendants(fragment.tree.root_node()).into_iter();
     let bodies = nodes.filter(|node| is_body(*node));
-    let inner = bodies.filter_map(|body| {
-        let between = body.start_byte() + 1..body.end_byte().saturating_sub(1);
-        let (row, byte) = (
-            fragment.row + body.start_position().row,
-            fragment.byte + between.start,
-        );
-        let code = fragment.code.get(between)?;
-        Some(parsed(Body { code, row, byte }))
-    });
+    let inner = bodies.filter_map(|node| opened(Opened { node, fragment }));
     inner.collect()
+}
+
+struct Opened<'held> {
+    node: Node<'held>,
+    fragment: &'held Fragment,
+}
+
+fn opened(body: Opened<'_>) -> Option<Result<Fragment, ReadError>> {
+    let Opened { node, fragment } = body;
+    let between = node.start_byte() + 1..node.end_byte().saturating_sub(1);
+    let at = Start {
+        row: fragment.at.row + node.start_position().row,
+        byte: fragment.at.byte + between.start,
+    };
+    let code = &fragment.code;
+    let tested = fragment.tested || is_in_test(Source { node, code });
+    let code = code.get(between)?;
+    Some(parsed(Body { code, at, tested }))
 }
 
 /// The outermost tokens of a macro: what an attribute takes is no code.

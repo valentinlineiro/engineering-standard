@@ -9,8 +9,10 @@ mod names;
 mod parameters;
 mod queries;
 mod recognition;
+mod scopes;
 mod shapes;
 mod syntax;
+mod written;
 
 use super::process::Feeding;
 use super::process::fed;

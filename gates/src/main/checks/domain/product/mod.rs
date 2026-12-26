@@ -13,8 +13,8 @@ mod shapes;
 mod titles;
 
 pub use facts::{
-    Declared, Facts, Fault, Interface, Kind, Mark, Marks, Name, Parameter, Part, Role, Shape,
-    Tests, Weight,
+    Declared, Facts, Fault, Interface, Kind, Mark, Marks, Name, Parameter, Part, Place, Role,
+    Shape, Tests, Weight,
 };
 pub use format::{Formatting, format};
 pub use layout::{Scanned, layout};

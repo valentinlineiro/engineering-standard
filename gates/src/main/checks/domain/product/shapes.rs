@@ -6,11 +6,18 @@ const FIELDS: usize = 4;
 const METHODS: usize = 5;
 const LINES: usize = 100;
 
-/// A type by the unit that holds it and its name.
+/// A type by where it is declared and its name.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 struct Key<'held> {
-    path: &'held str,
+    home: Home<'held>,
     name: &'held str,
+}
+
+/// The unit that holds a type, and its scope there.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Home<'held> {
+    path: &'held str,
+    scope: &'held str,
 }
 
 /// What all the parts of a type add up to, from the line that declares it.
@@ -42,13 +49,13 @@ pub fn shapes(units: &[Unit]) -> Report {
 fn classes(units: &[Unit]) -> BTreeMap<Key<'_>, Class> {
     let mut found: BTreeMap<Key<'_>, Class> = BTreeMap::new();
     for unit in units {
-        for part in &unit.facts.declared.parts {
+        for part in counted(unit) {
             let key = Key {
-                path: home(Homed { part, unit, units }),
+                home: home(Homed { part, unit, units }),
                 name: &part.name,
             };
             let class = found.entry(key).or_insert(Class {
-                line: part.line,
+                line: part.place.line,
                 weight: Weight::default(),
             });
             *class = added(Addition {
@@ -60,29 +67,61 @@ fn classes(units: &[Unit]) -> BTreeMap<Key<'_>, Class> {
     found
 }
 
+/// The declarations and blocks of a unit: another name adds nothing.
+fn counted(unit: &Unit) -> impl Iterator<Item = &Part> {
+    let parts = unit.facts.declared.parts.iter();
+    parts.filter(|part| !matches!(part.kind, Kind::Renaming(_)))
+}
+
 struct Homed<'held> {
     part: &'held Part,
     unit: &'held Unit,
     units: &'held [Unit],
 }
 
-/// The unit of the type a part adds to: its own, else the only one of its
-/// product that declares the name, else its own.
-fn home<'held>(asked: Homed<'held>) -> &'held str {
+/// Where the type a part adds to stands. A block adds to the only declaration
+/// of its name in its unit, else in its product, else to what shares its scope.
+fn home<'held>(asked: Homed<'held>) -> Home<'held> {
     let Homed { part, unit, units } = asked;
-    let declares = |unit: &Unit| {
-        let mut parts = unit.facts.declared.parts.iter();
-        parts.any(|other| other.kind != Kind::Block && other.name == part.name)
+    let own = Home {
+        path: &unit.path,
+        scope: &part.place.scope,
     };
-    if declares(unit) {
-        return &unit.path;
+    if part.kind != Kind::Block {
+        return own;
     }
+    let name = &part.name;
+    let mut near = declarations(Sought { name, unit });
+    match (near.next(), near.next()) {
+        (Some(only), None) => only,
+        (Some(_), Some(_)) => own,
+        _ => only_one(Homed { part, unit, units }).unwrap_or(own),
+    }
+}
+
+/// The only declaration of the name in the product of the unit.
+fn only_one<'held>(asked: Homed<'held>) -> Option<Home<'held>> {
+    let Homed { part, unit, units } = asked;
+    let name = &part.name;
     let product = units.iter().filter(|other| other.root == unit.root);
-    let mut declaring = product.filter(|other| declares(other));
-    match (declaring.next(), declaring.next()) {
-        (Some(only), None) => &only.path,
-        _ => &unit.path,
-    }
+    let mut far = product.flat_map(|unit| declarations(Sought { name, unit }));
+    let only = far.next();
+    only.filter(|_| far.next().is_none())
+}
+
+struct Sought<'held> {
+    name: &'held str,
+    unit: &'held Unit,
+}
+
+fn declarations<'held>(asked: Sought<'held>) -> impl Iterator<Item = Home<'held>> {
+    let Sought { name, unit } = asked;
+    let parts = unit.facts.declared.parts.iter();
+    let named = parts.filter(move |part| part.kind.declares() && part.name == name);
+    named.map(|part| Home {
+        path: &unit.path,
+        scope: &part.place.scope,
+    })
 }
 
 struct Addition<'held> {
@@ -99,7 +138,11 @@ fn added(asked: Addition<'_>) -> Class {
         lines: sum.lines + part.weight.lines,
     };
     let declared = part.kind != Kind::Block;
-    let line = if declared { part.line } else { class.line };
+    let line = if declared {
+        part.place.line
+    } else {
+        class.line
+    };
     Class { line, weight }
 }
 
@@ -109,7 +152,8 @@ struct Named<'held> {
 }
 
 fn judged(found: Named<'_>) -> Vec<Violation> {
-    let Key { path, name } = found.key;
+    let Key { home, name } = found.key;
+    let path = home.path;
     let Class { line, weight } = found.class;
     let measures = [
         (weight.fields, FIELDS, "fields"),

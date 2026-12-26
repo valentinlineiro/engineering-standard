@@ -33,6 +33,8 @@ fn shouldReportTypeWhenItHasFiveFields() {
         "struct Held(u8, u8, u8, u8, u8);\n",
         "enum Held { One { a0: u8, b0: u8, c0: u8, d0: u8, e0: u8 } }\n",
         "lazy! {\n    struct Held(u8, u8, u8, u8, u8);\n}\n",
+        "macro_rules! made {\n    ($name:ident) => {\n        struct $name { a0: u8, b0: u8, c0: u8, d0: u8, e0: u8 }\n    };\n}\n",
+        "macro_rules! made {\n    ($name:ident) => {\n        trait $name { fn a0(); fn b0(); fn c0(); fn d0(); fn e0(); fn f0(); }\n    };\n}\n",
     ];
     let expected = vec![1; written.len()];
     let result: Vec<usize> = written.iter().map(|text| production(text).len()).collect();
@@ -91,5 +93,36 @@ fn shouldReportInterfaceWhenItHasSixMethods() {
     let six = "trait Held {\n    fn a0(); fn b0(); fn c0(); fn d0(); fn e0();\n    fn f0() {}\n}\n";
     let five = "trait Kept {\n    type Item;\n    const LIMIT: u8;\n    fn a0(); fn b0(); fn c0(); fn d0(); fn e0();\n}\n";
     let result = production(&format!("{six}{five}"));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassTypeWhenTheBlocksBelongToDifferentTypes() {
+    let three = |head| methods(Block { head, count: 3 });
+    let same = format!("struct Same;\n{}", three("impl Same"));
+    let under = |system| {
+        let condition = format!("#[cfg({system})]\n");
+        condition.clone() + &same.replace("impl", &(condition.clone() + "impl"))
+    };
+    let written = [
+        format!("mod first {{\n{same}}}\nmod second {{\n{same}}}\n"),
+        under("unix") + &under("windows"),
+        three("impl<Value> One for Value") + &three("impl<Value> Two for Value"),
+        three("impl One for u8") + &three("impl Two for u8"),
+        same.replace("Same", "Path") + &three("impl Mine for std::path::Path"),
+    ];
+    let expected = vec![0; written.len()];
+    let result: Vec<usize> = written.iter().map(|text| production(text).len()).collect();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportTypeWhenABlockInAnotherModuleAddsToIt() {
+    let three = |head| methods(Block { head, count: 3 });
+    let near = three("impl Held");
+    let far = three("impl super::Held");
+    let text = format!("struct Held;\n{near}mod more {{\n{far}}}\n");
+    let expected = 1;
+    let result = production(&text).len();
     assert_eq!(result, expected);
 }

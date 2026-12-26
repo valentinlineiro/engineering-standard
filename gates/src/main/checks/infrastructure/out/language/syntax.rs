@@ -22,14 +22,14 @@ pub(super) struct Source<'held> {
 pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     let fragments = fragments(text)?;
     let root = fragments[0].tree.root_node();
-    let sources = sourced(Source {
-        node: root,
-        code: text,
-    });
+    let (node, code) = (root, text);
+    let sources = &sourced(Source { node, code });
     let marked = marked(&fragments)?;
-    let sources = &sources;
     Ok(Facts {
-        declared: declared(&fragments)?,
+        declared: declared(Read {
+            text,
+            fragments: &fragments,
+        })?,
         marks: marked.marks,
         shape: shape(Rooted { root, sources }),
         tests: Tests {
@@ -53,11 +53,23 @@ fn marked(fragments: &[Fragment]) -> Result<Marked, ReadError> {
     Ok(marked)
 }
 
-fn declared(fragments: &[Fragment]) -> Result<Declared, ReadError> {
+struct Read<'held> {
+    text: &'held str,
+    fragments: &'held [Fragment],
+}
+
+/// What the source declares. A declaration named by a metavariable parses only
+/// without its `$`.
+fn declared(read: Read<'_>) -> Result<Declared, ReadError> {
+    let Read {
+        text,
+        fragments: written,
+    } = read;
+    let plain = fragments(&text.replace('$', "_"))?;
     Ok(Declared {
-        names: names(fragments)?,
-        parameters: parameters(fragments)?,
-        ..declarations(fragments)?
+        names: names(written)?,
+        parameters: parameters(written)?,
+        ..declarations(&plain)?
     })
 }
 

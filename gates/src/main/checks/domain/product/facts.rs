@@ -40,19 +40,36 @@ pub enum Fault {
 /// A declaration of a type, or an implementation block for one.
 pub struct Part {
     pub name: String,
-    pub line: usize,
+    pub place: Place,
     pub kind: Kind,
     pub weight: Weight,
 }
 
-#[derive(Clone, Copy, PartialEq)]
+/// Where a part stands: its line, and the modules, functions and conditions
+/// around it.
+pub struct Place {
+    pub line: usize,
+    pub scope: String,
+}
+
+#[derive(PartialEq)]
 pub enum Kind {
     /// An implementation block.
     Block,
+    /// A block that counts for no declared type.
+    Apart,
     /// The declaration of a type.
     Type,
     /// A type that is a tuple behind a name: an alias or a tuple struct.
     Tuple,
+    /// Another name for the named type.
+    Renaming(String),
+}
+
+impl Kind {
+    pub fn declares(&self) -> bool {
+        matches!(self, Kind::Type | Kind::Tuple)
+    }
 }
 
 #[derive(Clone, Copy, Default)]

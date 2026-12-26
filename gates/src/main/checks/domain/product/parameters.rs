@@ -1,6 +1,9 @@
 use super::{Fault, Kind, Parameter, Unit};
 use crate::checks::domain::shared::{Finding, Report, Violation};
 
+/// How many other names a name is followed through.
+const STEPS: usize = 8;
+
 /// PAR-1.
 pub fn parameters(units: &[Unit]) -> Report {
     let found = units.iter().flat_map(|unit| {
@@ -55,17 +58,35 @@ struct Lookup<'held> {
     units: &'held [Unit],
 }
 
-/// What its own unit declares under the name, else any unit of the product.
+/// Whether the name, followed through its other names, stands for a tuple.
 fn is_tuple(asked: Lookup<'_>) -> bool {
     let Lookup { name, unit, units } = asked;
-    let declared = |unit: &Unit| {
+    let kind = |name| kind_of(Lookup { name, unit, units });
+    let names = std::iter::successors(Some(name), |name| match kind(*name) {
+        Some(Kind::Renaming(other)) => Some(other.as_str()),
+        _ => None,
+    });
+    let last = names.take(STEPS).last();
+    last.and_then(kind) == Some(&Kind::Tuple)
+}
+
+/// What its own unit declares under the name, else what the product does, a
+/// tuple first.
+fn kind_of<'held>(asked: Lookup<'held>) -> Option<&'held Kind> {
+    let Lookup { name, unit, units } = asked;
+    let declared = |unit: &'held Unit| {
         let parts = unit.facts.declared.parts.iter();
-        let mut named = parts.filter(|part| part.kind != Kind::Block && part.name == name);
-        named.next().map(|part| part.kind == Kind::Tuple)
+        let named = parts.filter(move |part| part.name == name);
+        let named = named.filter(|part| !matches!(part.kind, Kind::Block | Kind::Apart));
+        named.map(|part| &part.kind)
     };
     let product = units.iter().filter(|other| other.root == unit.root);
-    let elsewhere = || product.filter_map(declared).any(|tuple| tuple);
-    declared(unit).unwrap_or_else(elsewhere)
+    let elsewhere = || {
+        let mut kinds = product.flat_map(declared).peekable();
+        let first = kinds.peek().copied();
+        kinds.find(|kind| **kind == Kind::Tuple).or(first)
+    };
+    declared(unit).next().or_else(elsewhere)
 }
 
 fn violation(found: Stopped<'_>) -> Violation {

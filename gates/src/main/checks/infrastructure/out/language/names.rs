@@ -34,10 +34,10 @@ fn declared(capture: &Captured<'_>) -> Vec<(usize, Name)> {
     let names = bound.into_iter().map(|(at, role)| {
         let name = Name {
             text: text(Source { node: at, code }).to_string(),
-            line: capture.fragment.row + at.start_position().row + 1,
+            line: capture.fragment.at.row + at.start_position().row + 1,
             role,
         };
-        (capture.fragment.byte + at.start_byte(), name)
+        (capture.fragment.at.byte + at.start_byte(), name)
     });
     names.collect()
 }

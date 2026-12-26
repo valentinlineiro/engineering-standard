@@ -2,15 +2,17 @@
 
 use super::fragments::Fragment;
 use super::queries::{Captured, Searched, captured};
-use super::syntax::{Source, children, descendants, last_segment, text};
-use crate::checks::domain::product::{Declared, Interface, Kind, Part, Weight};
+use super::scopes::scope;
+use super::syntax::{Source, children, descendants, text};
+use super::written::{implemented, is_parameter_of, is_tuple_type, named, referred};
+use crate::checks::domain::product::{Declared, Interface, Kind, Part, Place, Weight};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
 const QUERY: &str = include_str!("../../../../../../../adapters/rust/shapes.scm");
 const METHODS: &[&str] = &["function_item", "function_signature_item"];
-/// What stands around the name of an implemented type.
-const WRAPPERS: &[&str] = &["generic_type", "reference_type"];
+/// What a metavariable reads as once its `$` is replaced.
+const METAVARIABLE: char = '_';
 
 pub(super) fn declarations(fragments: &[Fragment]) -> Result<Declared, ReadError> {
     let mut found = Declared::default();
@@ -29,11 +31,17 @@ pub(super) fn declarations(fragments: &[Fragment]) -> Result<Declared, ReadError
 }
 
 fn declared(capture: &Captured<'_>) -> Option<Part> {
-    let Source { node, code } = capture.source();
+    let source = capture.source();
+    let Source { node, code } = source;
     let name = node.child_by_field_name("name")?;
+    let name = text(Source { node: name, code }).to_string();
+    let mut place = place(capture);
+    if name.starts_with(METAVARIABLE) {
+        place.scope = format!("{}@{}", place.scope, place.line);
+    }
     Some(Part {
-        name: text(Source { node: name, code }).to_string(),
-        line: capture.line(),
+        name,
+        place,
         kind: kind(node),
         weight: Weight {
             fields: fields(node),
@@ -41,6 +49,13 @@ fn declared(capture: &Captured<'_>) -> Option<Part> {
             lines: lines(node),
         },
     })
+}
+
+fn place(capture: &Captured<'_>) -> Place {
+    Place {
+        line: capture.line(),
+        scope: scope(capture.source()),
+    }
 }
 
 fn kind(declaration: Node<'_>) -> Kind {
@@ -53,32 +68,70 @@ fn kind(declaration: Node<'_>) -> Kind {
 /// An alias counts only when what it names is a tuple.
 fn alias(capture: &Captured<'_>) -> Option<Part> {
     let Source { node, code } = capture.source();
-    let aliased = node.child_by_field_name("type")?;
+    let aliased = referred(node.child_by_field_name("type")?);
     let name = node.child_by_field_name("name")?;
-    (aliased.kind() == "tuple_type").then(|| Part {
+    let kind = if is_tuple_type(aliased) {
+        Kind::Tuple
+    } else {
+        Kind::Renaming(named(Source {
+            node: aliased,
+            code,
+        })?)
+    };
+    Some(Part {
         name: text(Source { node: name, code }).to_string(),
-        line: capture.line(),
-        kind: Kind::Tuple,
+        place: place(capture),
+        kind,
         weight: Weight::default(),
     })
 }
 
 fn block(capture: &Captured<'_>) -> Option<Part> {
-    let Source { node, code } = capture.source();
-    let mut named = node.child_by_field_name("type")?;
-    while WRAPPERS.contains(&named.kind()) {
-        named = named.child_by_field_name("type")?;
+    let node = capture.node;
+    let Target { name, apart } = target(capture.source())?;
+    let mut place = place(capture);
+    let mut kind = Kind::Block;
+    if apart {
+        place.scope = format!("{}@{}", place.scope, place.line);
+        kind = Kind::Apart;
     }
     Some(Part {
-        name: last_segment(text(Source { node: named, code })).to_string(),
-        line: capture.line(),
-        kind: Kind::Block,
+        name,
+        place,
+        kind,
         weight: Weight {
             fields: 0,
             methods: public_methods(node),
             lines: lines(node),
         },
     })
+}
+
+/// What a block implements, and whether it counts apart from any declaration.
+struct Target {
+    name: String,
+    apart: bool,
+}
+
+fn target(block: Source<'_>) -> Option<Target> {
+    let Source { node, code } = block;
+    let written = implemented(node)?;
+    let name = named(Source {
+        node: written,
+        code,
+    })
+    .filter(|name| !name.starts_with(METAVARIABLE))
+    .filter(|_| !is_parameter_of(block));
+    let apart = name.is_none();
+    let written = || {
+        text(Source {
+            node: written,
+            code,
+        })
+        .to_string()
+    };
+    let name = name.unwrap_or_else(written);
+    Some(Target { name, apart })
 }
 
 /// Every method of an implemented interface is public.

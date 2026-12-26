@@ -3,19 +3,20 @@
 use super::fragments::Fragment;
 use super::queries::{Captured, Searched, captured};
 use super::syntax::{Source, children, descendants, last_segment, text};
+use super::written::{implemented, is_tuple_type, named, referred};
 use crate::checks::domain::product::{Fault, Parameter};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
 const QUERY: &str = include_str!("../../../../../../../adapters/rust/parameters.scm");
 /// What stands in a parameter list and is no parameter.
+const SELF: &str = "Self";
 const OTHERS: &[&str] = &[
     "self_parameter",
     "attribute_item",
     "line_comment",
     "block_comment",
 ];
-const NAMED_TYPES: &[&str] = &["type_identifier", "scoped_type_identifier", "generic_type"];
 
 pub(super) fn parameters(fragments: &[Fragment]) -> Result<Vec<Parameter>, ReadError> {
     let mut found = Vec::new();
@@ -39,14 +40,15 @@ pub(super) fn parameters(fragments: &[Fragment]) -> Result<Vec<Parameter>, ReadE
 
 fn faults(capture: &Captured<'_>) -> Vec<Fault> {
     let Source { node, code } = capture.source();
-    let Some(written) = node.child_by_field_name("type") else {
+    let typed = node.child_by_field_name("type");
+    let Some(written) = typed.filter(|_| !is_receiver(node)) else {
         return Vec::new();
     };
     let plain = referred(written);
     let optional = optional(Source { node: plain, code });
     let mut held = [Some(plain), optional].into_iter().flatten();
     let boolean = held.any(|node| is_boolean(Source { node, code }));
-    let mutated = is_mutable(written) || descendants(node).into_iter().any(is_mutable);
+    let mutated = is_bound_mutably(Source { node, code });
     let object = object(Source { node: plain, code }).filter(|_| is_sole(node));
     let found = [
         boolean.then_some(Fault::Boolean),
@@ -67,11 +69,13 @@ fn optional(written: Source<'_>) -> Option<Node<'_>> {
     })
 }
 
-fn referred(written: Node<'_>) -> Node<'_> {
-    match written.child_by_field_name("type") {
-        Some(inner) if written.kind() == "reference_type" => referred(inner),
-        _ => written,
-    }
+/// A `mut` binding, or a type that is a `&mut` reference.
+fn is_bound_mutably(parameter: Source<'_>) -> bool {
+    let node = parameter.node;
+    let pattern = node.child_by_field_name("pattern").into_iter();
+    let written = node.child_by_field_name("type");
+    let mut bound = pattern.flat_map(descendants).chain(written).chain([node]);
+    bound.any(is_mutable)
 }
 
 struct Generic<'tree, 'held> {
@@ -110,22 +114,30 @@ fn is_mutable(node: Node<'_>) -> bool {
 /// A tuple written out, or a name that may stand for one.
 fn object(written: Source<'_>) -> Option<Fault> {
     let Source { node, code } = written;
-    if node.kind() == "tuple_type" {
+    if is_tuple_type(node) {
         return Some(Fault::Inline);
     }
-    if !NAMED_TYPES.contains(&node.kind()) {
-        return None;
+    let name = named(Source { node, code })?;
+    if name != SELF {
+        return Some(Fault::Named(name));
     }
-    let base = node.child_by_field_name("type").unwrap_or(node);
-    Some(Fault::Named(
-        last_segment(text(Source { node: base, code })).to_string(),
-    ))
+    let mut above = std::iter::successors(node.parent(), Node::parent);
+    let block = above.find(|parent| parent.kind() == "impl_item")?;
+    let node = implemented(block)?;
+    named(Source { node, code }).map(Fault::Named)
+}
+
+/// A receiver written with its type is no parameter.
+fn is_receiver(parameter: Node<'_>) -> bool {
+    let pattern = parameter.child_by_field_name("pattern");
+    pattern.is_some_and(|pattern| pattern.kind() == "self")
 }
 
 fn is_sole(parameter: Node<'_>) -> bool {
     let list = parameter.parent().map(children).unwrap_or_default();
     let listed = list.into_iter().filter(|node| node.is_named());
-    listed.filter(|node| !OTHERS.contains(&node.kind())).count() == 1
+    let taken = listed.filter(|node| !OTHERS.contains(&node.kind()) && !is_receiver(*node));
+    taken.count() == 1
 }
 
 /// The interface of the implementation block that declares the function.

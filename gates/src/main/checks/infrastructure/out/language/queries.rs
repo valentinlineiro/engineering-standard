@@ -21,7 +21,7 @@ impl<'tree> Captured<'tree> {
     }
 
     pub fn line(&self) -> usize {
-        self.fragment.row + self.node.start_position().row + 1
+        self.fragment.at.row + self.node.start_position().row + 1
     }
 }
 
