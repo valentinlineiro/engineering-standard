@@ -5,7 +5,7 @@ use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::product::{
     Formatting, Products, Scanned, Unit, bodies, complexity, contracts, duplication, encoding,
-    format, isolation, layout, marks, naming, parameters, placement, shapes, titles, units,
+    format, isolation, layout, marks, naming, parameters, placement, reach, shapes, titles, units,
 };
 use crate::checks::domain::shared::{ReadError, Report};
 
@@ -18,6 +18,7 @@ const ENCODED: &[&str] = &["NAME-3"];
 const CONTRACTS: &[&str] = &["LAY-2"];
 const ISOLATION: &[&str] = &["UT-1"];
 const BODIES: &[&str] = &["UT-2"];
+const REACH: &[&str] = &["UT-3"];
 const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1", "UT-4"];
 const SHAPES: &[&str] = &["CLS-1", "INT-1"];
 const PARAMETERS: &[&str] = &["PAR-1"];
@@ -64,6 +65,10 @@ const GROUPS: &[Group] = &[
     Group {
         rules: BODIES,
         judge: |found| bodies(&found.units),
+    },
+    Group {
+        rules: REACH,
+        judge: reach,
     },
     Group {
         rules: MARKS,
