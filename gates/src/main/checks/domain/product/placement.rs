@@ -9,15 +9,25 @@ const HELPERS: [&str; 2] = ["doubles", "kit"];
 /// TST-2: each test under its level, mirroring its module, with its own title.
 pub fn placement(units: &[Unit]) -> Report {
     let misplaced = units.iter().filter_map(|unit| {
-        let fault = fault((unit, units));
-        fault.map(|message| violation((unit, message.to_string())))
+        let fault = fault(Placed { unit, units });
+        fault.map(|message| {
+            violation(Misplaced {
+                unit,
+                message: message.to_string(),
+            })
+        })
     });
     let violations = misplaced.chain(repeated(units)).collect();
     Report { violations }
 }
 
-fn violation(found: (&Unit, String)) -> Violation {
-    let (unit, message) = found;
+struct Misplaced<'held> {
+    unit: &'held Unit,
+    message: String,
+}
+
+fn violation(found: Misplaced<'_>) -> Violation {
+    let Misplaced { unit, message } = found;
     Finding {
         path: &unit.path,
         message,
@@ -31,9 +41,14 @@ fn level(unit: &Unit) -> (&str, &str) {
     test.split_once('/').unwrap_or_default()
 }
 
-fn fault(asked: (&Unit, &[Unit])) -> Option<&'static str> {
-    let (unit, units) = asked;
-    let (level, module) = level(unit);
+struct Placed<'held> {
+    unit: &'held Unit,
+    units: &'held [Unit],
+}
+
+fn fault(asked: Placed<'_>) -> Option<&'static str> {
+    let unit = asked.unit;
+    let (level, _) = level(unit);
     let tested = !unit.facts.tests.titles.is_empty();
     let disguised = unit.facts.tests.aliased || unit.facts.tests.documented;
     let listed = LEVELS.contains(&level);
@@ -46,15 +61,39 @@ fn fault(asked: (&Unit, &[Unit])) -> Option<&'static str> {
     } else if listed && !tested && !unit.facts.shape.declares_only {
         Some("neither a test nor only declarations")
     } else {
-        let contract = level == "it" && module.starts_with("contract/");
-        let mirrors = tested && MIRRORED.contains(&level) && !contract;
-        (mirrors && !exists((unit, module, units))).then_some("mirrors no module of src/main")
+        unmirrored(asked)
     }
 }
 
+fn unmirrored(asked: Placed<'_>) -> Option<&'static str> {
+    let Placed { unit, units } = asked;
+    let (level, module) = level(unit);
+    let contract = level == "it" && module.starts_with("contract/");
+    let tested = !unit.facts.tests.titles.is_empty();
+    let mirrors = tested && MIRRORED.contains(&level) && !contract;
+    let mirrored = || {
+        exists(Mirror {
+            unit,
+            module,
+            units,
+        })
+    };
+    (mirrors && !mirrored()).then_some("mirrors no module of src/main")
+}
+
+struct Mirror<'held> {
+    unit: &'held Unit,
+    module: &'held str,
+    units: &'held [Unit],
+}
+
 /// A module is a file or a folder with its `mod.rs`.
-fn exists(asked: (&Unit, &str, &[Unit])) -> bool {
-    let (unit, module, units) = asked;
+fn exists(asked: Mirror<'_>) -> bool {
+    let Mirror {
+        unit,
+        module,
+        units,
+    } = asked;
     let stem = module.strip_suffix(".rs").unwrap_or(module);
     let stem = stem.strip_suffix("/mod").unwrap_or(stem);
     let written = [
@@ -77,7 +116,7 @@ fn repeated(units: &[Unit]) -> Vec<Violation> {
                 .or_insert(level(unit).0);
             if *kept != level(unit).0 {
                 let message = format!("{title} is also a title under {kept}");
-                found.push(violation((unit, message)));
+                found.push(violation(Misplaced { unit, message }));
             }
         }
     }

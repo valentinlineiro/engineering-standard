@@ -18,22 +18,32 @@ pub(super) fn is_root(file: &Tracked) -> bool {
     !file.link && is_manifest(&file.path) && !is_under_source(&file.path)
 }
 
+pub(super) struct Rooting<'held> {
+    pub(super) path: &'held str,
+    pub(super) manifests: &'held [&'held Tracked],
+}
+
 /// The deepest product folder that holds the path.
-pub(super) fn root<'held>(asked: (&str, &[&'held Tracked])) -> Option<&'held str> {
-    let (path, manifests) = asked;
+pub(super) fn root<'held>(asked: Rooting<'held>) -> Option<&'held str> {
+    let Rooting { path, manifests } = asked;
     let folders = manifests.iter().map(|file| folder(file));
     let holding = folders.filter(|folder| path.starts_with(folder));
     holding.max_by_key(|folder| folder.len())
 }
 
-pub(super) fn edition(asked: (&str, &[&Tracked])) -> Option<String> {
-    let (root, manifests) = asked;
+pub(super) struct Editing<'held> {
+    pub(super) root: &'held str,
+    pub(super) manifests: &'held [&'held Tracked],
+}
+
+pub(super) fn edition(asked: Editing<'_>) -> Option<String> {
+    let Editing { root, manifests } = asked;
     let own = manifests.iter().find(|file| folder(file) == root)?;
     let text = String::from_utf8_lossy(&own.bytes);
     let Some(line) = written(&text) else {
         return Some(UNNAMED.to_string());
     };
-    quoted(line).or_else(|| inherited((root, manifests)))
+    quoted(line).or_else(|| inherited(Editing { root, manifests }))
 }
 
 pub(super) fn package(manifest: &Tracked) -> Option<Package> {
@@ -61,8 +71,8 @@ fn quoted(line: &str) -> Option<String> {
     line.split(['"', '\'']).nth(1).map(str::to_string)
 }
 
-fn inherited(asked: (&str, &[&Tracked])) -> Option<String> {
-    let (root, manifests) = asked;
+fn inherited(asked: Editing<'_>) -> Option<String> {
+    let Editing { root, manifests } = asked;
     let above = manifests
         .iter()
         .filter(|file| root.starts_with(folder(file)));

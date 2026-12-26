@@ -14,13 +14,20 @@ pub fn policy(rule: &str) -> Option<Policy> {
 impl Policy {
     pub(super) fn is_subject(&self, subject: &str) -> bool {
         match self {
-            Policy::NoDate => subject.rsplit_once(' ').is_some_and(is_of_content),
+            Policy::NoDate => subject
+                .rsplit_once(' ')
+                .is_some_and(|(path, digest)| is_of_content(Named { path, digest })),
         }
     }
 }
 
-fn is_of_content(named: (&str, &str)) -> bool {
-    let (path, digest) = named;
+struct Named<'held> {
+    path: &'held str,
+    digest: &'held str,
+}
+
+fn is_of_content(named: Named<'_>) -> bool {
+    let Named { path, digest } = named;
     let digits = digest.chars().all(|digit| digit.is_ascii_hexdigit());
     !path.is_empty() && digits && DIGEST_DIGITS.contains(&digest.len())
 }

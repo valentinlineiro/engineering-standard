@@ -33,6 +33,12 @@ pub fn parse(source: Source) -> Document {
     }
 }
 
+/// A heading and its place among them.
+struct Placed<'held> {
+    index: usize,
+    heading: &'held Heading,
+}
+
 struct Page<'held> {
     text: &'held str,
     spans: Spans,
@@ -46,12 +52,14 @@ impl<'held> From<(&'held String, Spans)> for Page<'held> {
 
 fn sections(page: Page) -> Vec<Section> {
     let headings = page.spans.headings.iter().enumerate();
-    headings.map(|found| page.section(found)).collect()
+    headings
+        .map(|(index, heading)| page.section(Placed { index, heading }))
+        .collect()
 }
 
 impl Page<'_> {
-    fn section(&self, found: (usize, &Heading)) -> Section {
-        let (index, heading) = found;
+    fn section(&self, found: Placed<'_>) -> Section {
+        let Placed { index, heading } = found;
         let mut later = self.spans.headings.iter().skip(index + 1);
         let next = later.find(|other| other.level <= heading.level);
         let end = next.map_or(self.text.len(), |other| other.span.start);

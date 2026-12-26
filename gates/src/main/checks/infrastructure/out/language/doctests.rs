@@ -1,7 +1,7 @@
 //! The examples of the documentation that `cargo test` runs.
 
+use super::syntax::Source;
 use pulldown_cmark::{CodeBlockKind, Event, Parser, Tag};
-use tree_sitter::Node;
 
 /// The words of a fence that leave its code Rust, so it runs.
 const RUNS: [&str; 6] = [
@@ -14,7 +14,7 @@ const RUNS: [&str; 6] = [
 ];
 const EDITION: &str = "edition";
 
-pub(super) fn documented(sources: &[(Node<'_>, &str)]) -> bool {
+pub(super) fn documented(sources: &[Source<'_>]) -> bool {
     let comments = sources.iter().filter_map(|found| comment(*found));
     let mut blocks: Vec<String> = Vec::new();
     let mut next = 0;
@@ -29,8 +29,8 @@ pub(super) fn documented(sources: &[(Node<'_>, &str)]) -> bool {
 }
 
 /// The row and the Markdown of a documentation comment.
-fn comment(found: (Node<'_>, &str)) -> Option<(usize, String)> {
-    let (node, code) = found;
+fn comment(found: Source<'_>) -> Option<(usize, String)> {
+    let Source { node, code } = found;
     let written = node.utf8_text(code.as_bytes()).ok()?.trim_end();
     let line = ["///", "//!"]
         .iter()

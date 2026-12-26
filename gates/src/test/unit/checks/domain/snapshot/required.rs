@@ -1,21 +1,25 @@
-use crate::kit::{self, Page, Repo, conformant, messages, violation};
+use crate::kit::{self, Line, Page, Repo, conformant, messages, violation};
 
 const RECORD: &str = "docs/decisions/0001-x.md";
 
 #[test]
 fn shouldReportDocumentWhenRoadmapIsAbsent() {
-    let expected = vec![violation(("DOC-2", "docs/roadmap.md", "missing document"))];
+    let expected = vec![violation(Line {
+        rule: "DOC-2",
+        path: "docs/roadmap.md",
+        message: "missing document",
+    })];
     let result = conformant().without("docs/roadmap.md").violations();
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportEmptySectionWhenHeadingHasNoText() {
-    let expected = vec![violation((
-        "DOC-2",
-        "docs/development.md",
-        "empty section Deployment View",
-    ))];
+    let expected = vec![violation(Line {
+        rule: "DOC-2",
+        path: "docs/development.md",
+        message: "empty section Deployment View",
+    })];
     let result = without_deployment().violations();
     assert_eq!(result, expected);
 }
@@ -38,16 +42,21 @@ fn bare_record() -> Repo {
 
 #[test]
 fn shouldReportMissingPartsWhenRecordHasOnlyATitle() {
-    let expected = vec![
-        violation((
-            "DOC-2",
-            RECORD,
-            "missing heading Context and Problem Statement",
-        )),
-        violation(("DOC-2", RECORD, "missing heading Considered Options")),
-        violation(("DOC-2", RECORD, "missing heading Decision Outcome")),
-        violation(("DOC-2", RECORD, "record without status")),
-    ];
+    let missing = |message| {
+        violation(Line {
+            rule: "DOC-2",
+            path: RECORD,
+            message,
+        })
+    };
+    let expected = [
+        "missing heading Context and Problem Statement",
+        "missing heading Considered Options",
+        "missing heading Decision Outcome",
+        "record without status",
+    ]
+    .map(missing)
+    .to_vec();
     let result = bare_record().violations();
     assert_eq!(result, expected);
 }
@@ -87,14 +96,22 @@ fn shouldReportHeadingWhenItIsQuoted() {
 
 #[test]
 fn shouldReportTemplateTextWhenAPlaceholderRemains() {
-    let expected = vec![violation(("DOC-2", "docs/development.md", "template text"))];
+    let expected = vec![violation(Line {
+        rule: "DOC-2",
+        path: "docs/development.md",
+        message: "template text",
+    })];
     let result = development(kit::DEVELOPMENT.replace("B.", "{{fill: where}}")).violations();
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportTemplateTextWhenReadmeKeepsAPlaceholder() {
-    let expected = vec![violation(("DOC-2", "README.md", "template text"))];
+    let expected = vec![violation(Line {
+        rule: "DOC-2",
+        path: "README.md",
+        message: "template text",
+    })];
     let result = readme_with_placeholder().violations();
     assert_eq!(result, expected);
 }

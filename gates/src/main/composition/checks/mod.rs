@@ -1,7 +1,7 @@
 use crate::checks::application::check_change::CheckChange;
 use crate::checks::application::check_control::CheckControl;
 use crate::checks::application::check_documentation::CheckDocumentation;
-use crate::checks::application::run_phase::{RunPhase, Sources};
+use crate::checks::application::run_phase::{Code, RunPhase, Sources};
 use crate::checks::infrastructure::r#in::cli::{self, Checks};
 use crate::checks::infrastructure::out::clock::SystemClock;
 use crate::checks::infrastructure::out::language::Rust;
@@ -23,10 +23,12 @@ pub fn app() -> ExitCode {
 
 fn run_phase(root: PathBuf) -> RunPhase {
     RunPhase::new(Sources {
-        repository: Box::new(GitRepository::new(root.clone())),
+        code: Code {
+            repository: Box::new(GitRepository::new(root.clone())),
+            language: Box::new(Rust::new(root.clone())),
+        },
         changes: Box::new(GitHistory::new(root.clone())),
         rulebook: Box::new(GitStandard::new(root.clone())),
         clock: Box::new(SystemClock),
-        language: Box::new(Rust::new(root)),
     })
 }

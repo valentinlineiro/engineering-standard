@@ -1,12 +1,26 @@
 use crate::kit::{ACCEPTED, messages};
 use gate::checks::domain::change::{Change, Parts, Record};
 
-fn edited(after: Option<String>) -> Change {
-    let record = Record {
+fn record() -> Record {
+    Record {
         path: "docs/decisions/0001-x.md".to_string(),
         before: ACCEPTED.to_string(),
-        after,
-    };
+        after: None,
+    }
+}
+
+fn edited(after: &str) -> Change {
+    changed(Record {
+        after: Some(after.to_string()),
+        ..record()
+    })
+}
+
+fn deleted() -> Change {
+    changed(record())
+}
+
+fn changed(record: Record) -> Change {
     Change::new(Parts {
         paths: Vec::new(),
         records: vec![record],
@@ -17,14 +31,14 @@ fn edited(after: Option<String>) -> Change {
 #[test]
 fn shouldReportNothingWhenRecordIsUnchanged() {
     let expected: Vec<String> = Vec::new();
-    let result = messages(edited(Some(ACCEPTED.to_string())).check().violations);
+    let result = messages(edited(ACCEPTED).check().violations);
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportDeletionWhenRecordIsGone() {
     let expected = vec!["accepted record deleted or renamed"];
-    let result = messages(edited(None).check().violations);
+    let result = messages(deleted().check().violations);
     assert_eq!(result, expected);
 }
 
@@ -32,7 +46,7 @@ fn shouldReportDeletionWhenRecordIsGone() {
 fn shouldReportEditWhenBodyChanges() {
     let expected = vec!["accepted record edited"];
     let result = messages(
-        edited(Some(ACCEPTED.replace("Text.", "Other.")))
+        edited(&ACCEPTED.replace("Text.", "Other."))
             .check()
             .violations,
     );
@@ -43,7 +57,7 @@ fn shouldReportEditWhenBodyChanges() {
 fn shouldReportEditWhenOnlyTheDateChanges() {
     let expected = vec!["accepted record edited"];
     let result = messages(
-        edited(Some(ACCEPTED.replace("01-01", "02-02")))
+        edited(&ACCEPTED.replace("01-01", "02-02"))
             .check()
             .violations,
     );
@@ -58,7 +72,7 @@ fn superseded() -> String {
 #[test]
 fn shouldReportNothingWhenRecordIsSupersededWithANewDate() {
     let expected: Vec<String> = Vec::new();
-    let result = messages(edited(Some(superseded())).check().violations);
+    let result = messages(edited(&superseded()).check().violations);
     assert_eq!(result, expected);
 }
 
@@ -66,7 +80,7 @@ fn shouldReportNothingWhenRecordIsSupersededWithANewDate() {
 fn shouldReportEditWhenStatusGoesBackToProposed() {
     let expected = vec!["accepted record edited"];
     let result = messages(
-        edited(Some(ACCEPTED.replace("accepted", "proposed")))
+        edited(&ACCEPTED.replace("accepted", "proposed"))
             .check()
             .violations,
     );
@@ -99,7 +113,7 @@ fn shouldReportEditWhenAcceptedStatusCarriesAComment() {
 fn shouldReportEditWhenTextFollowsTheReplacingNumber() {
     let after = superseded().replace("ADR-0002", "ADR-0002 never mind");
     let expected = vec!["accepted record edited"];
-    let result = messages(edited(Some(after)).check().violations);
+    let result = messages(edited(&after).check().violations);
     assert_eq!(result, expected);
 }
 
@@ -107,7 +121,7 @@ fn shouldReportEditWhenTextFollowsTheReplacingNumber() {
 fn shouldReportEditWhenRetiringAddsASecondDate() {
     let after = superseded().replace("\n---\n#", "\ndate: and more prose\n---\n#");
     let expected = vec!["accepted record edited"];
-    let result = messages(edited(Some(after)).check().violations);
+    let result = messages(edited(&after).check().violations);
     assert_eq!(result, expected);
 }
 
@@ -115,6 +129,6 @@ fn shouldReportEditWhenRetiringAddsASecondDate() {
 fn shouldReportEditWhenTheNewDateIsProse() {
     let after = superseded().replace("2026-02-02", "whenever");
     let expected = vec!["accepted record edited"];
-    let result = messages(edited(Some(after)).check().violations);
+    let result = messages(edited(&after).check().violations);
     assert_eq!(result, expected);
 }

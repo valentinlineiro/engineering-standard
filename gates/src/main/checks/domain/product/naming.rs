@@ -18,24 +18,40 @@ pub fn naming(products: &Products) -> Report {
 }
 
 fn judged(unit: &Unit) -> Vec<Violation> {
-    let names = unit.facts.names.iter().flat_map(|name| {
-        let faults = faults((name, &unit.facts.names)).into_iter();
+    let all = &unit.facts.declared.names;
+    let names = all.iter().flat_map(|name| {
+        let faults = faults(Declaration { name, all }).into_iter();
         faults.map(|(rule, fault)| {
+            let path = &unit.path;
             let message = format!("line {}: `{}` {fault}", name.line, name.text);
-            violation(((rule, &unit.path), message))
+            violation(Broken {
+                rule,
+                path,
+                message,
+            })
         })
     });
-    let folders = unit.path.split('/').filter(|part| is_drawer(stem(part)));
-    let folders = folders.map(|part| drawer((&unit.path, stem(part))));
-    names.chain(folders).collect()
+    names.chain(folders(&unit.path)).collect()
 }
 
-fn faults(asked: (&Name, &[Name])) -> Vec<(&'static str, &'static str)> {
-    let (name, all) = asked;
+/// The parts of the path that are junk drawers.
+fn folders(path: &str) -> impl Iterator<Item = Violation> {
+    let named = path.split('/').map(stem);
+    let drawers = named.filter(|name| is_drawer(name));
+    drawers.map(move |name| drawer(Drawer { path, name }))
+}
+
+struct Declaration<'held> {
+    name: &'held Name,
+    all: &'held [Name],
+}
+
+fn faults(asked: Declaration<'_>) -> Vec<(&'static str, &'static str)> {
+    let Declaration { name, all } = asked;
     let text = bare(&name.text);
     let indexes = name.role == Role::Index && INDEXES.contains(&text);
     let letter = text.chars().count() == 1 && text != "_" && !indexes;
-    let empty = is_empty_word(text) || is_in_series((text, all));
+    let empty = is_empty_word(text) || is_in_series(Series { name: text, all });
     let junk = name.role == Role::Grouping && is_drawer(text);
     let found = [
         letter.then_some(("NAME-1", "is a single letter")),
@@ -47,16 +63,40 @@ fn faults(asked: (&Name, &[Name])) -> Vec<(&'static str, &'static str)> {
 
 fn package(package: &Package) -> Option<Violation> {
     let junk = is_drawer(&package.name);
-    junk.then(|| drawer((&package.path, &package.name)))
+    junk.then(|| {
+        drawer(Drawer {
+            path: &package.path,
+            name: &package.name,
+        })
+    })
 }
 
-fn drawer(found: (&str, &str)) -> Violation {
-    let message = format!("`{}` is a junk drawer", found.1);
-    violation((("NAME-4", found.0), message))
+struct Drawer<'held> {
+    path: &'held str,
+    name: &'held str,
 }
 
-fn violation(found: ((&'static str, &str), String)) -> Violation {
-    let ((rule, path), message) = found;
+fn drawer(found: Drawer<'_>) -> Violation {
+    let message = format!("`{}` is a junk drawer", found.name);
+    violation(Broken {
+        rule: "NAME-4",
+        path: found.path,
+        message,
+    })
+}
+
+struct Broken<'held> {
+    rule: &'static str,
+    path: &'held str,
+    message: String,
+}
+
+fn violation(found: Broken<'_>) -> Violation {
+    let Broken {
+        rule,
+        path,
+        message,
+    } = found;
     Finding { path, message }.under(rule)
 }
 
@@ -82,9 +122,14 @@ fn is_empty_word(name: &str) -> bool {
     banned || (words.len() > 1 && suffix)
 }
 
+struct Series<'held> {
+    name: &'held str,
+    all: &'held [Name],
+}
+
 /// Whether another name of the unit is one number before or after it.
-fn is_in_series(asked: (&str, &[Name])) -> bool {
-    let (name, all) = asked;
+fn is_in_series(asked: Series<'_>) -> bool {
+    let Series { name, all } = asked;
     let Some((stem, number)) = numbered(name) else {
         return false;
     };

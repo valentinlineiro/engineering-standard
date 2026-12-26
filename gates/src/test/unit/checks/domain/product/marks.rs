@@ -1,22 +1,4 @@
-use super::product;
-use gate::checks::domain::product::marks;
-
-/// The rule and line of each mark of a unit at this path with this text.
-fn said(found: (&str, &str)) -> Vec<String> {
-    let violations = marks(&product(&[found])).violations.into_iter();
-    let line = |message: &str| message.split(':').next().unwrap_or_default().to_string();
-    violations
-        .map(|found| format!("{} {}", found.rule, line(&found.message)))
-        .collect()
-}
-
-fn production(text: &str) -> Vec<String> {
-    said(("src/main/a.rs", text))
-}
-
-fn tested(text: &str) -> Vec<String> {
-    said(("src/test/unit/a.rs", text))
-}
+use crate::kit::marks::{production, tested};
 
 #[test]
 fn shouldReportAllowWhenItIsWrittenOrAddedByCondition() {

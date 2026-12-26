@@ -2,9 +2,9 @@
 
 use super::attributes::said;
 use super::fragments::Fragment;
-use super::queries::{Captured, captured};
+use super::queries::{Captured, Searched, captured};
 use super::syntax::{Source, text};
-use crate::checks::domain::product::Mark;
+use crate::checks::domain::product::{Mark, Marks};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
@@ -23,32 +23,37 @@ const UNNAMED_VALUES: &[u128] = &[0, 1];
 const RADIXES: &[(&str, u32)] = &[("0x", 16), ("0o", 8), ("0b", 2)];
 
 #[derive(Default)]
-pub(super) struct Marks {
-    pub suppressions: Vec<Mark>,
-    pub skips: Vec<Mark>,
-    pub literals: Vec<Mark>,
+pub(super) struct Marked {
+    pub marks: Marks,
     /// The titles that parameterised tests give their cases.
     pub cases: Vec<String>,
 }
 
-pub(super) fn marks(fragments: &[Fragment]) -> Result<Marks, ReadError> {
-    let mut found = Marks::default();
-    for capture in captured((QUERY, fragments))? {
+pub(super) fn marks(fragments: &[Fragment]) -> Result<Marked, ReadError> {
+    let mut found = Marked::default();
+    for capture in captures(fragments)? {
         let mark = || mark(&capture);
         match capture.name.as_str() {
-            "silenced" => found.suppressions.push(mark()),
-            "skipped" => found.skips.push(mark()),
+            "silenced" => found.marks.suppressions.push(mark()),
+            "skipped" => found.marks.skips.push(mark()),
             "attribute" => {
                 let said = said(text(capture.source()));
-                found.suppressions.extend(said.relaxes.then(mark));
-                found.skips.extend(said.skips.then(mark));
+                found.marks.suppressions.extend(said.relaxes.then(mark));
+                found.marks.skips.extend(said.skips.then(mark));
                 found.cases.extend(said.case);
             }
-            _ if is_unnamed(capture.source()) => found.literals.push(mark()),
+            _ if is_unnamed(capture.source()) => found.marks.literals.push(mark()),
             _ => (),
         }
     }
     Ok(found)
+}
+
+fn captures(fragments: &[Fragment]) -> Result<Vec<Captured<'_>>, ReadError> {
+    captured(Searched {
+        written: QUERY,
+        fragments,
+    })
 }
 
 fn mark(capture: &Captured<'_>) -> Mark {
@@ -60,7 +65,7 @@ fn mark(capture: &Captured<'_>) -> Mark {
 
 /// A number other than 0 and 1 that no name holds: `held.2` is not one.
 fn is_unnamed(source: Source<'_>) -> bool {
-    let (node, _) = source;
+    let Source { node, code: _ } = source;
     !is_index(node) && !is_named(node) && !is_unit_value(text(source))
 }
 

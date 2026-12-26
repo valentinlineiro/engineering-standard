@@ -2,9 +2,14 @@ use crate::checks::domain::shared::ReadError;
 use std::io::Write;
 use std::process::{Command, Stdio};
 
+pub(super) struct Feeding {
+    pub(super) command: Command,
+    pub(super) text: String,
+}
+
 /// Runs the command with the text on its input, written while the output is read.
-pub(super) fn fed(asked: (Command, String)) -> Result<Vec<u8>, ReadError> {
-    let (mut command, text) = asked;
+pub(super) fn fed(asked: Feeding) -> Result<Vec<u8>, ReadError> {
+    let Feeding { mut command, text } = asked;
     command.stdin(Stdio::piped());
     command.stdout(Stdio::piped()).stderr(Stdio::piped());
     let mut child = command.spawn().map_err(unreadable)?;

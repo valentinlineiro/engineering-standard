@@ -1,6 +1,7 @@
 //! Runs a query of the adapter over the source and its macro bodies.
 
 use super::fragments::{Fragment, is_inside_macro};
+use super::syntax::Source;
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::{Node, Query, QueryCursor, StreamingIterator};
 
@@ -12,32 +13,46 @@ pub(super) struct Captured<'tree> {
 }
 
 impl<'tree> Captured<'tree> {
-    pub fn source(&self) -> (Node<'tree>, &'tree str) {
-        (self.node, &self.fragment.code)
+    pub fn source(&self) -> Source<'tree> {
+        Source {
+            node: self.node,
+            code: &self.fragment.code,
+        }
     }
 
     pub fn line(&self) -> usize {
-        self.fragment.row + self.node.start_position().row + 1
+        self.fragment.at.row + self.node.start_position().row + 1
     }
 }
 
+pub(super) struct Searched<'tree> {
+    pub(super) written: &'tree str,
+    pub(super) fragments: &'tree [Fragment],
+}
+
 /// What the query captures, each node once: a macro body in its own fragment.
-pub(super) fn captured<'tree>(
-    asked: (&str, &'tree [Fragment]),
-) -> Result<Vec<Captured<'tree>>, ReadError> {
-    let (written, fragments) = asked;
+pub(super) fn captured<'tree>(asked: Searched<'tree>) -> Result<Vec<Captured<'tree>>, ReadError> {
+    let Searched { written, fragments } = asked;
     let query = Query::new(&tree_sitter_rust::LANGUAGE.into(), written);
     let query = query.map_err(|error| ReadError {
         message: error.to_string(),
     })?;
-    let found = fragments
-        .iter()
-        .flat_map(|fragment| run((&query, fragment)));
+    let found = fragments.iter().flat_map(|fragment| {
+        run(Running {
+            query: &query,
+            fragment,
+        })
+    });
     Ok(found.collect())
 }
 
-fn run<'tree>(asked: (&Query, &'tree Fragment)) -> Vec<Captured<'tree>> {
-    let (query, fragment) = asked;
+struct Running<'query, 'tree> {
+    query: &'query Query,
+    fragment: &'tree Fragment,
+}
+
+fn run<'tree>(asked: Running<'_, 'tree>) -> Vec<Captured<'tree>> {
+    let Running { query, fragment } = asked;
     let mut cursor = QueryCursor::new();
     let root = fragment.tree.root_node();
     let mut matches = cursor.matches(query, root, fragment.code.as_bytes());

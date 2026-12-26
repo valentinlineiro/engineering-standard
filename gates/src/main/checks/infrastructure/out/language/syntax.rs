@@ -1,43 +1,90 @@
 //! What a syntax tree of Rust says to the checks.
 
-use super::fragments::fragments;
-use super::marks::marks;
+use super::fragments::{Fragment, fragments};
+use super::logic::logic;
+use super::marks::{Marked, marks};
 use super::names::names;
+use super::parameters::parameters;
 use super::recognition::tests;
-use crate::checks::domain::product::{Facts, Shape};
+use super::shapes::declarations;
+use crate::checks::domain::product::{Declared, Facts, Shape, Tests};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
 const FORMATTER: [&str; 2] = ["rustfmt", "rustfmt_skip"];
 
-pub(super) type Source<'held> = (Node<'held>, &'held str);
+#[derive(Clone, Copy)]
+pub(super) struct Source<'held> {
+    pub node: Node<'held>,
+    pub code: &'held str,
+}
 
 pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     let fragments = fragments(text)?;
     let root = fragments[0].tree.root_node();
-    let sources: Vec<Source> = descendants(root)
-        .into_iter()
-        .map(|node| (node, text))
-        .collect();
-    let marked = marks(&fragments)?;
+    let (node, code) = (root, text);
+    let sources = &sourced(Source { node, code });
+    let marked = marked(&fragments)?;
     Ok(Facts {
-        names: names(&fragments)?,
-        cases: marked.cases,
-        suppressions: marked.suppressions,
-        skips: marked.skips,
-        literals: marked.literals,
-        shape: shape((root, &sources)),
-        tests: tests(&sources),
-        pulls: sources.iter().copied().filter_map(pulls).collect(),
+        declared: declared(Read {
+            text,
+            fragments: &fragments,
+        })?,
+        marks: marked.marks,
+        shape: shape(Rooted { root, sources }),
+        tests: Tests {
+            cases: marked.cases,
+            ..tests(sources)
+        },
     })
 }
 
-fn shape(asked: (Node<'_>, &[Source<'_>])) -> Shape {
-    let (root, sources) = asked;
+/// Every node under the root with the code it comes from.
+fn sourced(root: Source<'_>) -> Vec<Source<'_>> {
+    let Source { node, code } = root;
+    let nodes = descendants(node).into_iter();
+    nodes.map(|node| Source { node, code }).collect()
+}
+
+/// What the marks of the source and its logic say.
+fn marked(fragments: &[Fragment]) -> Result<Marked, ReadError> {
+    let mut marked = marks(fragments)?;
+    marked.marks.logic = logic(fragments)?;
+    Ok(marked)
+}
+
+struct Read<'held> {
+    text: &'held str,
+    fragments: &'held [Fragment],
+}
+
+/// What the source declares. A declaration named by a metavariable parses only
+/// without its `$`.
+fn declared(read: Read<'_>) -> Result<Declared, ReadError> {
+    let Read {
+        text,
+        fragments: written,
+    } = read;
+    let plain = fragments(&text.replace('$', "_"))?;
+    Ok(Declared {
+        names: names(written)?,
+        parameters: parameters(written)?,
+        ..declarations(&plain)?
+    })
+}
+
+struct Rooted<'held> {
+    root: Node<'held>,
+    sources: &'held [Source<'held>],
+}
+
+fn shape(asked: Rooted<'_>) -> Shape {
+    let Rooted { root, sources } = asked;
     Shape {
         declares_only: children(root).into_iter().all(declares),
         silences_formatter: sources.iter().copied().any(silences),
         broken: root.has_error(),
+        pulls: sources.iter().copied().filter_map(pulls).collect(),
     }
 }
 
@@ -58,7 +105,7 @@ pub(super) fn children(node: Node<'_>) -> Vec<Node<'_>> {
 }
 
 pub(super) fn text(source: Source<'_>) -> &str {
-    let (node, text) = source;
+    let Source { node, code: text } = source;
     node.utf8_text(text.as_bytes()).unwrap_or_default()
 }
 
@@ -82,18 +129,23 @@ fn declares(node: Node<'_>) -> bool {
 
 /// `rustfmt::skip` in an attribute or a macro body, or its old spelling.
 fn silences(source: Source<'_>) -> bool {
-    if source.0.kind() != "identifier" {
+    if source.node.kind() != "identifier" {
         return false;
     }
-    let next = source.0.next_sibling();
+    let next = source.node.next_sibling();
     let skipped = next.and_then(|colons| colons.next_sibling());
-    let skipped = skipped.is_some_and(|name| text((name, source.1)) == "skip");
+    let skipped = skipped.is_some_and(|name| {
+        text(Source {
+            node: name,
+            code: source.code,
+        }) == "skip"
+    });
     text(source) == FORMATTER[1] || (text(source) == FORMATTER[0] && skipped)
 }
 
 /// The path of `#[path]` or `include!`, empty when it is not a plain string.
 fn pulls(source: Source<'_>) -> Option<String> {
-    match source.0.kind() {
+    match source.node.kind() {
         "attribute_item" => named_path(text(source)),
         "macro_invocation" => included(source),
         _ => None,
@@ -108,9 +160,9 @@ fn named_path(attribute: &str) -> Option<String> {
 }
 
 fn included(source: Source<'_>) -> Option<String> {
-    let (node, code) = source;
+    let Source { node, code } = source;
     let name = node.child_by_field_name("macro")?;
-    if last_segment(text((name, code))) != "include" {
+    if last_segment(text(Source { node: name, code })) != "include" {
         return None;
     }
     let body = text(source).split_once('!')?.1.trim();

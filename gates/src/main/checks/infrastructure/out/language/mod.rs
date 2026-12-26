@@ -3,12 +3,18 @@
 mod attributes;
 mod doctests;
 mod fragments;
+mod logic;
 mod marks;
 mod names;
+mod parameters;
 mod queries;
 mod recognition;
+mod scopes;
+mod shapes;
 mod syntax;
+mod written;
 
+use super::process::Feeding;
 use super::process::fed;
 use crate::checks::application::language::Language;
 use crate::checks::domain::product::{Facts, Unit};
@@ -18,6 +24,12 @@ use std::process::Command;
 
 /// The only configuration of the formatter that counts: a control path.
 const CONFIGS: [&str; 2] = [":rustfmt.toml", ":.rustfmt.toml"];
+
+/// A unit and the configuration its formatter gets.
+struct Formatted<'held> {
+    unit: &'held Unit,
+    config: &'held Path,
+}
 
 pub struct Rust {
     root: PathBuf,
@@ -47,8 +59,8 @@ impl Rust {
         Ok(file)
     }
 
-    fn changes(&self, asked: (&Unit, &Path)) -> Result<bool, ReadError> {
-        let (unit, config) = asked;
+    fn changes(&self, asked: Formatted<'_>) -> Result<bool, ReadError> {
+        let Formatted { unit, config } = asked;
         let failed = |cause: &str| ReadError {
             message: format!("{}: {cause}", unit.path),
         };
@@ -58,7 +70,10 @@ impl Rust {
         rustfmt.current_dir(&self.root);
         rustfmt.arg("--config-path").arg(config);
         rustfmt.args(["--edition", edition, "--emit", "stdout", "--quiet"]);
-        let output = fed((rustfmt, unit.source.text.clone()));
+        let output = fed(Feeding {
+            command: rustfmt,
+            text: unit.source.text.clone(),
+        });
         let output = output.map_err(|error| failed(&error.message))?;
         Ok(output != unit.source.text.as_bytes())
     }
@@ -73,7 +88,10 @@ impl Language for Rust {
         let config = self.config()?;
         let mut found = Vec::new();
         for unit in units.iter().filter(|unit| !unit.facts.shape.broken) {
-            if self.changes((unit, &config))? {
+            if self.changes(Formatted {
+                unit,
+                config: &config,
+            })? {
                 found.push(unit.path.clone());
             }
         }

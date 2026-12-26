@@ -2,19 +2,25 @@ use super::{Document, Finding, Parts, Violation};
 
 const PLACEHOLDER: &str = "{{fill:";
 const QUOTED: &str = "`{{fill:";
-const DOCUMENTS: [(&str, &[&str]); 3] = [
-    (
-        "docs/development.md",
-        &[
+/// A document and the headings it must have.
+struct Required {
+    path: &'static str,
+    headings: &'static [&'static str],
+}
+
+const DOCUMENTS: [Required; 3] = [
+    Required {
+        path: "docs/development.md",
+        headings: &[
             "Context and Scope",
             "Deployment View",
             "Cross-cutting Concepts",
             "Risks and Technical Debts",
         ],
-    ),
-    (
-        "docs/product.md",
-        &[
+    },
+    Required {
+        path: "docs/product.md",
+        headings: &[
             "Business Goals",
             "Stakeholder",
             "Scope",
@@ -25,8 +31,11 @@ const DOCUMENTS: [(&str, &[&str]); 3] = [
             "Risks & Assumptions",
             "Critical Journeys",
         ],
-    ),
-    ("docs/roadmap.md", &["Roadmap"]),
+    },
+    Required {
+        path: "docs/roadmap.md",
+        headings: &["Roadmap"],
+    },
 ];
 const RECORD: [&str; 3] = [
     "Context and Problem Statement",
@@ -50,7 +59,7 @@ pub fn check(parts: &Parts) -> Vec<Violation> {
 }
 
 fn documents(parts: &Parts) -> Vec<Violation> {
-    let checked = |(path, headings): &(&str, &[&str])| match parts.document(path) {
+    let checked = |&Required { path, headings }: &Required| match parts.document(path) {
         Some(document) => headed(Expected { document, headings }),
         None => vec![finding(Finding {
             path,
@@ -79,7 +88,7 @@ fn is_unfilled(text: &str) -> bool {
 
 fn is_checked(document: &Document) -> bool {
     let path = document.path.as_str();
-    let listed = DOCUMENTS.iter().any(|entry| entry.0 == path);
+    let listed = DOCUMENTS.iter().any(|entry| entry.path == path);
     listed || path == "README.md" || document.is_record()
 }
 
@@ -114,17 +123,33 @@ fn record(document: &Document) -> Vec<Violation> {
     found
 }
 
+/// A section and the ids it must hold.
+struct Identified {
+    title: &'static str,
+    prefix: &'static str,
+    kind: &'static str,
+}
+
+const IDENTIFIED: [Identified; 2] = [
+    Identified {
+        title: "Business Goals",
+        prefix: "G-",
+        kind: "goal",
+    },
+    Identified {
+        title: "Critical Journeys",
+        prefix: "J-",
+        kind: "journey",
+    },
+];
+
 fn identified(document: &Document) -> Vec<Violation> {
-    let kinds = [
-        ("Business Goals", "G-", "goal"),
-        ("Critical Journeys", "J-", "journey"),
-    ];
-    let problem = |(title, prefix, kind): (&str, &str, &str)| {
-        let section = document.section(title)?;
-        let named = section.has_id(prefix);
-        let message = format!("no {kind} id");
+    let problem = |asked: &Identified| {
+        let section = document.section(asked.title)?;
+        let named = section.has_id(asked.prefix);
+        let message = format!("no {} id", asked.kind);
         let path = &document.path;
         (!named).then(|| finding(Finding { path, message }))
     };
-    kinds.into_iter().filter_map(problem).collect()
+    IDENTIFIED.iter().filter_map(problem).collect()
 }

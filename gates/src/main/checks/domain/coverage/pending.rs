@@ -1,4 +1,4 @@
-use super::assess::{Evidence, Line, Status, line};
+use super::assess::{Evidence, Line, Status, Verdict, line};
 use super::{Entry, Rule};
 
 /// What is wrong with the pending list itself, in any phase.
@@ -6,19 +6,35 @@ pub(super) fn faults(evidence: &Evidence) -> Vec<Line> {
     let entries = evidence.book.pending.iter();
     entries
         .flat_map(|entry| {
-            let found = broken((evidence, entry)).into_iter();
-            found.map(|detail| line((Status::Fail, &named((evidence, entry)), detail)))
+            let found = broken(Listed { evidence, entry }).into_iter();
+            found.map(|detail| {
+                line(Verdict {
+                    status: Status::Fail,
+                    rule: &named(Listed { evidence, entry }),
+                    detail,
+                })
+            })
         })
         .collect()
 }
 
-pub(super) fn listed<'held>(asked: (&'held [Entry], &str)) -> Option<&'held Entry> {
-    let (entries, id) = asked;
+pub(super) struct Sought<'held> {
+    pub(super) entries: &'held [Entry],
+    pub(super) id: &'held str,
+}
+
+pub(super) fn listed<'held>(asked: Sought<'held>) -> Option<&'held Entry> {
+    let Sought { entries, id } = asked;
     entries.iter().find(|entry| entry.id == id)
 }
 
-fn named(asked: (&Evidence, &Entry)) -> Rule {
-    let (evidence, entry) = asked;
+struct Listed<'held> {
+    evidence: &'held Evidence,
+    entry: &'held Entry,
+}
+
+fn named(asked: Listed<'_>) -> Rule {
+    let Listed { evidence, entry } = asked;
     let found = evidence.book.rules.iter().find(|rule| rule.id == entry.id);
     found.cloned().unwrap_or_else(|| Rule {
         id: entry.id.clone(),
@@ -27,14 +43,14 @@ fn named(asked: (&Evidence, &Entry)) -> Rule {
     })
 }
 
-fn broken(asked: (&Evidence, &Entry)) -> Vec<&'static str> {
-    let (evidence, entry) = asked;
+fn broken(asked: Listed<'_>) -> Vec<&'static str> {
+    let Listed { evidence, entry } = asked;
     let book = &evidence.book;
     let id = entry.id.as_str();
     let checked = evidence.ran.iter().any(|ran| ran.rules.contains(&id));
     let exists = book.rules.iter().any(|rule| rule.id == id);
     let old = book.base_pending.as_deref();
-    let before = old.and_then(|entries| listed((entries, id)));
+    let before = old.and_then(|entries| listed(Sought { entries, id }));
     let known = book.base_rules.iter().any(|rule| rule.id == id);
     let added = old.is_some() && before.is_none() && known;
     let later = before.is_some_and(|before| entry.until > before.until);

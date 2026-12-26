@@ -6,6 +6,12 @@ use std::path::PathBuf;
 
 const CONTROL: &str = "control-paths";
 
+/// A path as a commit holds it.
+struct Kept<'held> {
+    commit: &'held str,
+    path: &'held str,
+}
+
 pub struct GitHistory {
     root: PathBuf,
 }
@@ -19,8 +25,8 @@ impl GitHistory {
         Git(&self.root)
     }
 
-    fn record(&self, named: (&str, &str)) -> Result<Record, ReadError> {
-        let (commit, path) = named;
+    fn record(&self, named: Kept<'_>) -> Result<Record, ReadError> {
+        let Kept { commit, path } = named;
         let kept = self.git().files("HEAD")?.iter().any(|file| file == path);
         let after = kept.then(|| self.git().text(format!("HEAD:{path}")));
         Ok(Record {
@@ -33,7 +39,9 @@ impl GitHistory {
     fn records(&self, commit: &str) -> Result<Vec<Record>, ReadError> {
         let files = self.git().files(commit)?;
         let records = files.iter().filter(|path| is_record(path));
-        records.map(|path| self.record((commit, path))).collect()
+        records
+            .map(|path| self.record(Kept { commit, path }))
+            .collect()
     }
 
     fn control(&self, commit: &str) -> Result<Vec<String>, ReadError> {

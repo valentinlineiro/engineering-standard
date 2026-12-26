@@ -1,12 +1,12 @@
-use crate::kit::{Repo, conformant, messages, violation};
+use crate::kit::{Line, Repo, conformant, messages, violation};
 
 #[test]
 fn shouldReportDifferenceWhenJourneyNameDiffers() {
-    let expected = vec![violation((
-        "DOC-7",
-        "journeys",
-        "differs from docs/product.md",
-    ))];
+    let expected = vec![violation(Line {
+        rule: "DOC-7",
+        path: "journeys",
+        message: "differs from docs/product.md",
+    })];
     let result = conformant()
         .with_journeys(&["J-1 Something else"])
         .violations();
@@ -16,8 +16,16 @@ fn shouldReportDifferenceWhenJourneyNameDiffers() {
 #[test]
 fn shouldReportRepeatedIdWhenJourneysListItTwice() {
     let expected = vec![
-        violation(("DOC-7", "journeys", "differs from docs/product.md")),
-        violation(("DOC-7", "journeys", "repeated id J-1")),
+        violation(Line {
+            rule: "DOC-7",
+            path: "journeys",
+            message: "differs from docs/product.md",
+        }),
+        violation(Line {
+            rule: "DOC-7",
+            path: "journeys",
+            message: "repeated id J-1",
+        }),
     ];
     let result = conformant()
         .with_journeys(&["J-1 A thing is done"; 2])

@@ -7,19 +7,27 @@ mod layout;
 mod manifest;
 mod marks;
 mod naming;
+mod parameters;
 mod placement;
+mod shapes;
 mod titles;
 
-pub use facts::{Facts, Mark, Name, Role, Shape, Tests};
-pub use format::format;
-pub use layout::layout;
+pub use facts::{
+    Declared, Facts, Fault, Interface, Kind, Mark, Marks, Name, Parameter, Part, Place, Role,
+    Shape, Tests, Weight,
+};
+pub use format::{Formatting, format};
+pub use layout::{Scanned, layout};
 pub use marks::marks;
 pub use naming::naming;
+pub use parameters::parameters;
 pub use placement::placement;
+pub use shapes::shapes;
 pub use titles::titles;
 
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::shared::{ReadError, is_fixture};
+use manifest::{Editing, Rooting};
 
 pub struct Unit {
     /// The path in the repository.
@@ -70,12 +78,13 @@ pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
     }
     let manifests: Vec<&Tracked> = judged().filter(|file| manifest::is_root(file)).collect();
     let sources = judged().filter(|file| !file.link && file.path.ends_with(".rs"));
-    let units = sources.map(|file| unit((file, &manifests)));
+    let manifests = &manifests;
+    let units = sources.map(|file| unit(Sourced { file, manifests }));
+    let packages = manifests.iter();
     Ok(Products {
         units: units.collect::<Result<_, _>>()?,
         strays: judged().filter_map(stray).collect(),
-        packages: manifests
-            .iter()
+        packages: packages
             .filter_map(|file| manifest::package(file))
             .collect(),
     })
@@ -93,14 +102,22 @@ fn stray(file: &Tracked) -> Option<Stray> {
     })
 }
 
-fn unit(asked: (&Tracked, &[&Tracked])) -> Result<Unit, ReadError> {
-    let (file, manifests) = asked;
-    let Some(root) = manifest::root((&file.path, manifests)) else {
+struct Sourced<'held> {
+    file: &'held Tracked,
+    manifests: &'held [&'held Tracked],
+}
+
+fn unit(asked: Sourced<'_>) -> Result<Unit, ReadError> {
+    let Sourced { file, manifests } = asked;
+    let Some(root) = manifest::root(Rooting {
+        path: &file.path,
+        manifests,
+    }) else {
         return unreadable(format!("{}: no Cargo.toml above it", file.path));
     };
     let source = Source {
         text: text(file)?.replace("\r\n", "\n"),
-        edition: manifest::edition((root, manifests)),
+        edition: manifest::edition(Editing { root, manifests }),
     };
     Ok(Unit {
         path: file.path.clone(),

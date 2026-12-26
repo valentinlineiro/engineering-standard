@@ -1,9 +1,12 @@
-use super::{CODE, file, paths, product};
+use super::{CODE, Staged, file, paths, product};
 use gate::checks::domain::contents::Tracked;
-use gate::checks::domain::product::{layout, units};
+use gate::checks::domain::product::{Scanned, layout, units};
 
 fn outside(files: &[(&str, &str)]) -> Vec<String> {
-    paths(layout((&product(files), &[])))
+    paths(layout(Scanned {
+        units: &product(files),
+        strays: &[],
+    }))
 }
 
 #[test]
@@ -105,7 +108,10 @@ fn shouldReportNothingWhenThePathItNamesIsAUnit() {
 
 fn stray(tracked: &[Tracked]) -> Vec<String> {
     let found = units(tracked).expect("units");
-    paths(layout((&[], &found.strays)))
+    paths(layout(Scanned {
+        units: &[],
+        strays: &found.strays,
+    }))
 }
 
 #[test]
@@ -113,7 +119,10 @@ fn shouldReportLinkWhenItSitsUnderSrc() {
     let expected = vec!["src/main/a".to_string()];
     let link = Tracked {
         link: true,
-        ..file(("src/main/a", "../../stuff"))
+        ..file(Staged {
+            path: "src/main/a",
+            text: "../../stuff",
+        })
     };
     let result = stray(&[link]);
     assert_eq!(result, expected);
@@ -122,6 +131,9 @@ fn shouldReportLinkWhenItSitsUnderSrc() {
 #[test]
 fn shouldReportManifestWhenItSitsUnderSrc() {
     let expected = vec!["src/main/a/Cargo.toml".to_string()];
-    let result = stray(&[file(("src/main/a/Cargo.toml", ""))]);
+    let result = stray(&[file(Staged {
+        path: "src/main/a/Cargo.toml",
+        text: "",
+    })]);
     assert_eq!(result, expected);
 }
