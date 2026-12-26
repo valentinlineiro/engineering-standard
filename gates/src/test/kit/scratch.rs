@@ -12,38 +12,32 @@ const IDENTITY: [&str; 6] = [
 ];
 
 pub fn history(fixture: &str) -> PathBuf {
-    let source = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("fixtures")
-        .join(fixture);
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
+    let source = source.join(fixture);
+    let root = scratch(fixture);
+    let run = |arguments| {
+        let root = &root;
+        git(Run { root, arguments });
+    };
+    let commit_of = |state| {
+        let (from, to) = (&source.join(state), &root);
+        commit(Copied { from, to });
+    };
+    run(&["init", "-q"]);
+    commit_of("before");
+    run(&["tag", "base"]);
+    run(&["rm", "-rq", "."]);
+    commit_of("after");
+    root
+}
+
+/// A folder of this test alone, empty.
+fn scratch(fixture: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("gate-{fixture}-{}", std::process::id()));
-    let root = root.join(
-        std::thread::current()
-            .name()
-            .unwrap_or("main")
-            .replace(':', "-"),
-    );
+    let thread = std::thread::current();
+    let root = root.join(thread.name().unwrap_or("main").replace(':', "-"));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).expect("scratch folder");
-    git(Run {
-        root: &root,
-        arguments: &["init", "-q"],
-    });
-    commit(Copied {
-        from: &source.join("before"),
-        to: &root,
-    });
-    git(Run {
-        root: &root,
-        arguments: &["tag", "base"],
-    });
-    git(Run {
-        root: &root,
-        arguments: &["rm", "-rq", "."],
-    });
-    commit(Copied {
-        from: &source.join("after"),
-        to: &root,
-    });
     root
 }
 

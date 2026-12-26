@@ -55,27 +55,29 @@ impl RunPhase {
 
     fn ran(&self, asked: &Asked) -> Vec<Ran> {
         let snapshot = self.sources.code.repository.snapshot();
-        let change = self.change(asked);
-        let change = change.as_ref().map_err(Clone::clone);
-        let documentation = snapshot.map(|found| found.check());
-        let immutable = change.clone().map(Change::check);
-        let mut ran = vec![
-            Ran {
-                rules: DOCUMENTATION,
-                outcome: documentation,
-            },
-            Ran {
-                rules: CHANGE,
-                outcome: immutable,
-            },
-            Ran {
-                rules: CONTROL,
-                outcome: change.map(Change::escalations),
-            },
-            self.contents(),
-        ];
+        let documentation = Ran {
+            rules: DOCUMENTATION,
+            outcome: snapshot.map(|found| found.check()),
+        };
+        let mut ran = vec![documentation, self.contents()];
+        ran.extend(self.changed(asked));
         ran.extend(check_files(&self.sources.code));
         ran
+    }
+
+    /// The rules judged on what the change does to its base.
+    fn changed(&self, asked: &Asked) -> Vec<Ran> {
+        let change = self.change(asked);
+        let change = change.as_ref().map_err(Clone::clone);
+        let immutable = Ran {
+            rules: CHANGE,
+            outcome: change.clone().map(Change::check),
+        };
+        let control = Ran {
+            rules: CONTROL,
+            outcome: change.map(Change::escalations),
+        };
+        vec![immutable, control]
     }
 
     fn contents(&self) -> Ran {

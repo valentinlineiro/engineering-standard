@@ -1,4 +1,5 @@
 pub mod coverage;
+pub mod marks;
 pub mod naming;
 
 use gate::checks::domain::snapshot::{Parts, Snapshot, Violation};

@@ -47,8 +47,8 @@ struct Placed<'held> {
 }
 
 fn fault(asked: Placed<'_>) -> Option<&'static str> {
-    let Placed { unit, units } = asked;
-    let (level, module) = level(unit);
+    let unit = asked.unit;
+    let (level, _) = level(unit);
     let tested = !unit.facts.tests.titles.is_empty();
     let disguised = unit.facts.tests.aliased || unit.facts.tests.documented;
     let listed = LEVELS.contains(&level);
@@ -61,16 +61,24 @@ fn fault(asked: Placed<'_>) -> Option<&'static str> {
     } else if listed && !tested && !unit.facts.shape.declares_only {
         Some("neither a test nor only declarations")
     } else {
-        let contract = level == "it" && module.starts_with("contract/");
-        let mirrors = tested && MIRRORED.contains(&level) && !contract;
-        (mirrors
-            && !exists(Mirror {
-                unit,
-                module,
-                units,
-            }))
-        .then_some("mirrors no module of src/main")
+        unmirrored(asked)
     }
+}
+
+fn unmirrored(asked: Placed<'_>) -> Option<&'static str> {
+    let Placed { unit, units } = asked;
+    let (level, module) = level(unit);
+    let contract = level == "it" && module.starts_with("contract/");
+    let tested = !unit.facts.tests.titles.is_empty();
+    let mirrors = tested && MIRRORED.contains(&level) && !contract;
+    let mirrored = || {
+        exists(Mirror {
+            unit,
+            module,
+            units,
+        })
+    };
+    (mirrors && !mirrored()).then_some("mirrors no module of src/main")
 }
 
 struct Mirror<'held> {

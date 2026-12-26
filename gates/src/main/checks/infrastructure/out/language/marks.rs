@@ -31,10 +31,7 @@ pub(super) struct Marked {
 
 pub(super) fn marks(fragments: &[Fragment]) -> Result<Marked, ReadError> {
     let mut found = Marked::default();
-    for capture in captured(Searched {
-        written: QUERY,
-        fragments,
-    })? {
+    for capture in captures(fragments)? {
         let mark = || mark(&capture);
         match capture.name.as_str() {
             "silenced" => found.marks.suppressions.push(mark()),
@@ -50,6 +47,13 @@ pub(super) fn marks(fragments: &[Fragment]) -> Result<Marked, ReadError> {
         }
     }
     Ok(found)
+}
+
+fn captures(fragments: &[Fragment]) -> Result<Vec<Captured<'_>>, ReadError> {
+    captured(Searched {
+        written: QUERY,
+        fragments,
+    })
 }
 
 fn mark(capture: &Captured<'_>) -> Mark {

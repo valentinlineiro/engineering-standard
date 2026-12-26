@@ -19,26 +19,48 @@ pub fn applied(asked: Applying<'_>) -> Vec<Ran> {
     let lines = match lines {
         Ok(lines) => lines,
         Err(error) => {
-            let unknown = RULES.map(|rules| {
-                unread(Unread {
-                    rules,
-                    error: &error,
-                })
-            });
+            let error = &error;
+            let unknown = RULES.map(|rules| unread(Unread { rules, error }));
             return ran.into_iter().chain(unknown).collect();
         }
     };
-    let register = register(Written { lines, ran: &ran });
-    let (mut ran, unused) = excepted(Excepting {
-        register: &register,
+    let register = &register(Written { lines, ran: &ran });
+    under_register(Excepting {
+        register,
         ran,
         window,
-    });
-    let first = unassessed(&register).map_or_else(|| Ok(malformed(&register, window)), Err);
-    let outcomes = [first, Ok(expired(&register, window)), Ok(unused)];
-    let judged = RULES.into_iter().zip(outcomes);
-    ran.extend(judged.map(|(rules, outcome)| Ran { rules, outcome }));
+    })
+}
+
+/// Drops what the lines except and adds what they break.
+fn under_register(asked: Excepting<'_>) -> Vec<Ran> {
+    let (register, window) = (asked.register, asked.window);
+    let (mut ran, unused) = excepted(asked);
+    ran.extend(of_the_lines(Lines {
+        register,
+        window,
+        unused,
+    }));
     ran
+}
+
+struct Lines<'held> {
+    register: &'held Register,
+    window: &'held Window,
+    unused: Report,
+}
+
+/// What the lines themselves break, one run for each exception rule.
+fn of_the_lines(asked: Lines<'_>) -> impl Iterator<Item = Ran> {
+    let Lines {
+        register,
+        window,
+        unused,
+    } = asked;
+    let first = unassessed(register).map_or_else(|| Ok(malformed(register, window)), Err);
+    let outcomes = [first, Ok(expired(register, window)), Ok(unused)];
+    let judged = RULES.into_iter().zip(outcomes);
+    judged.map(|(rules, outcome)| Ran { rules, outcome })
 }
 
 struct Written<'held> {
@@ -83,38 +105,41 @@ fn excepted(asked: Excepting<'_>) -> (Vec<Ran>, Report) {
         mut ran,
         window,
     } = asked;
-    let lines = written(register).filter_map(fields);
-    let in_force = lines.filter(|line| {
-        let sound = policy(line.rule).is_some()
-            && fault(Stated {
-                line,
-                register,
-                window,
-            })
-            .is_none();
-        sound && !has_passed(Aged { line, window })
-    });
     let mut unused = Vec::new();
-    for line in in_force {
-        let finds_nothing = is_idle(Claim {
-            line: &line,
-            ran: &ran,
-        });
-        ran = ran
-            .into_iter()
-            .map(|ran| without(Removal { line: &line, ran }))
-            .collect();
-        if finds_nothing {
-            unused.push((line.number, "excepts nothing".to_string()));
-        }
+    for line in &in_force(Dates { register, window }) {
+        let finds_nothing = is_idle(Claim { line, ran: &ran });
+        let runs = ran.into_iter();
+        ran = runs.map(|ran| without(Removal { line, ran })).collect();
+        unused.extend(finds_nothing.then(|| (line.number, "excepts nothing".to_string())));
     }
-    (
-        ran,
-        report(Faults {
-            rule: "EXC-3",
-            lines: unused,
-        }),
-    )
+    let (rule, lines) = ("EXC-3", unused);
+    (ran, report(Faults { rule, lines }))
+}
+
+struct Dates<'held> {
+    register: &'held Register,
+    window: &'held Window,
+}
+
+/// The lines written as their rule asks and not past their date.
+fn in_force(asked: Dates<'_>) -> Vec<Line<'_>> {
+    let Dates { register, window } = asked;
+    let lines = written(register).filter_map(fields);
+    let kept = lines.filter(|line| {
+        is_in_force(Stated {
+            line,
+            register,
+            window,
+        })
+    });
+    kept.collect()
+}
+
+/// Written as its rule asks and not past its date.
+fn is_in_force(asked: Stated<'_>) -> bool {
+    let Stated { line, window, .. } = asked;
+    let sound = policy(line.rule).is_some() && fault(asked).is_none();
+    sound && !has_passed(Aged { line, window })
 }
 
 struct Claim<'held> {

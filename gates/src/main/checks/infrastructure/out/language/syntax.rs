@@ -1,13 +1,13 @@
 //! What a syntax tree of Rust says to the checks.
 
-use super::fragments::fragments;
+use super::fragments::{Fragment, fragments};
 use super::logic::logic;
-use super::marks::marks;
+use super::marks::{Marked, marks};
 use super::names::names;
 use super::parameters::parameters;
 use super::recognition::tests;
 use super::shapes::declarations;
-use crate::checks::domain::product::{Declared, Facts, Marks, Shape, Tests};
+use crate::checks::domain::product::{Declared, Facts, Shape, Tests};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
@@ -22,29 +22,42 @@ pub(super) struct Source<'held> {
 pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     let fragments = fragments(text)?;
     let root = fragments[0].tree.root_node();
-    let sources: Vec<Source> = descendants(root)
-        .into_iter()
-        .map(|node| Source { node, code: text })
-        .collect();
-    let marked = marks(&fragments)?;
+    let sources = sourced(Source {
+        node: root,
+        code: text,
+    });
+    let marked = marked(&fragments)?;
+    let sources = &sources;
     Ok(Facts {
-        declared: Declared {
-            names: names(&fragments)?,
-            parameters: parameters(&fragments)?,
-            ..declarations(&fragments)?
-        },
-        marks: Marks {
-            logic: logic(&fragments)?,
-            ..marked.marks
-        },
-        shape: shape(Rooted {
-            root,
-            sources: &sources,
-        }),
+        declared: declared(&fragments)?,
+        marks: marked.marks,
+        shape: shape(Rooted { root, sources }),
         tests: Tests {
             cases: marked.cases,
-            ..tests(&sources)
+            ..tests(sources)
         },
+    })
+}
+
+/// Every node under the root with the code it comes from.
+fn sourced(root: Source<'_>) -> Vec<Source<'_>> {
+    let Source { node, code } = root;
+    let nodes = descendants(node).into_iter();
+    nodes.map(|node| Source { node, code }).collect()
+}
+
+/// What the marks of the source and its logic say.
+fn marked(fragments: &[Fragment]) -> Result<Marked, ReadError> {
+    let mut marked = marks(fragments)?;
+    marked.marks.logic = logic(fragments)?;
+    Ok(marked)
+}
+
+fn declared(fragments: &[Fragment]) -> Result<Declared, ReadError> {
+    Ok(Declared {
+        names: names(fragments)?,
+        parameters: parameters(fragments)?,
+        ..declarations(fragments)?
     })
 }
 

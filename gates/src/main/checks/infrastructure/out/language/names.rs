@@ -94,19 +94,15 @@ fn binds(asked: Binding<'_>) -> bool {
 /// A loop index, a parameter of a one-expression closure, or neither.
 fn role(source: Source<'_>) -> Role {
     let mut at = source.node;
+    let counted = |declaration| {
+        let bound = source;
+        counts(Counted { declaration, bound })
+    };
     while let Some(parent) = at.parent() {
         let is_pattern = parent.child_by_field_name("pattern") == Some(at);
         match parent.kind() {
             "for_expression" if is_pattern => return Role::Index,
-            "let_declaration"
-                if is_pattern
-                    && counts(Counted {
-                        declaration: parent,
-                        bound: source,
-                    }) =>
-            {
-                return Role::Index;
-            }
+            "let_declaration" if is_pattern && counted(parent) => return Role::Index,
             "closure_parameters" => return closure_role(parent),
             _ => at = parent,
         }

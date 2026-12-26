@@ -130,30 +130,26 @@ struct Identified {
     kind: &'static str,
 }
 
+const IDENTIFIED: [Identified; 2] = [
+    Identified {
+        title: "Business Goals",
+        prefix: "G-",
+        kind: "goal",
+    },
+    Identified {
+        title: "Critical Journeys",
+        prefix: "J-",
+        kind: "journey",
+    },
+];
+
 fn identified(document: &Document) -> Vec<Violation> {
-    let kinds = [
-        Identified {
-            title: "Business Goals",
-            prefix: "G-",
-            kind: "goal",
-        },
-        Identified {
-            title: "Critical Journeys",
-            prefix: "J-",
-            kind: "journey",
-        },
-    ];
-    let problem = |asked: Identified| {
-        let Identified {
-            title,
-            prefix,
-            kind,
-        } = asked;
-        let section = document.section(title)?;
-        let named = section.has_id(prefix);
-        let message = format!("no {kind} id");
+    let problem = |asked: &Identified| {
+        let section = document.section(asked.title)?;
+        let named = section.has_id(asked.prefix);
+        let message = format!("no {} id", asked.kind);
         let path = &document.path;
         (!named).then(|| finding(Finding { path, message }))
     };
-    kinds.into_iter().filter_map(problem).collect()
+    IDENTIFIED.iter().filter_map(problem).collect()
 }

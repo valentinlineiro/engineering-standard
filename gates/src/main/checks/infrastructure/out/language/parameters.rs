@@ -43,20 +43,28 @@ fn faults(capture: &Captured<'_>) -> Vec<Fault> {
         return Vec::new();
     };
     let plain = referred(written);
-    let optional = generic(Generic {
-        written: plain,
+    let optional = optional(Source { node: plain, code });
+    let mut held = [Some(plain), optional].into_iter().flatten();
+    let boolean = held.any(|node| is_boolean(Source { node, code }));
+    let mutated = is_mutable(written) || descendants(node).into_iter().any(is_mutable);
+    let object = object(Source { node: plain, code }).filter(|_| is_sole(node));
+    let found = [
+        boolean.then_some(Fault::Boolean),
+        optional.map(|_| Fault::Optional),
+        mutated.then_some(Fault::Mutated),
+        object,
+    ];
+    found.into_iter().flatten().collect()
+}
+
+/// What an `Option` holds.
+fn optional(written: Source<'_>) -> Option<Node<'_>> {
+    let Source { node, code } = written;
+    generic(Generic {
+        written: node,
         code,
         name: "Option",
-    });
-    let boolean = is_boolean(Source { node: plain, code })
-        || optional.is_some_and(|held| is_boolean(Source { node: held, code }));
-    let mutated = is_mutable(written) || descendants(node).into_iter().any(is_mutable);
-    let mut found = Vec::new();
-    found.extend(boolean.then_some(Fault::Boolean));
-    found.extend(optional.map(|_| Fault::Optional));
-    found.extend(mutated.then_some(Fault::Mutated));
-    found.extend(object(Source { node: plain, code }).filter(|_| is_sole(node)));
-    found
+    })
 }
 
 fn referred(written: Node<'_>) -> Node<'_> {

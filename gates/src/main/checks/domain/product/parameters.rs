@@ -5,19 +5,15 @@ use crate::checks::domain::shared::{Finding, Report, Violation};
 pub fn parameters(units: &[Unit]) -> Report {
     let found = units.iter().flat_map(|unit| {
         let taken = unit.facts.declared.parameters.iter();
-        let judged = taken.filter(|parameter| {
+        let judged = taken.filter(move |parameter| {
             !is_exempt(Taken {
                 parameter,
                 unit,
                 units,
             })
         });
-        judged.map(|parameter| {
-            violation(Stopped {
-                path: &unit.path,
-                parameter,
-            })
-        })
+        let path = &unit.path;
+        judged.map(move |parameter| violation(Stopped { path, parameter }))
     });
     Report {
         violations: found.collect(),

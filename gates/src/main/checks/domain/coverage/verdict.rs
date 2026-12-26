@@ -40,17 +40,16 @@ fn checked(asked: Covered<'_>) -> Vec<Line> {
     let report = match &ran.outcome {
         Ok(report) => report,
         Err(error) => {
+            let (status, detail) = (Status::NotAssessed, &error.message);
             return vec![line(Verdict {
-                status: Status::NotAssessed,
+                status,
                 rule,
-                detail: &error.message,
+                detail,
             })];
         }
     };
-    let broken = report
-        .violations
-        .iter()
-        .filter(|found| found.rule == rule.id);
+    let violations = report.violations.iter();
+    let broken = violations.filter(|found| found.rule == rule.id);
     let found: Vec<String> = broken
         .map(|found| format!("{}: {}", found.path, found.message))
         .collect();
@@ -64,57 +63,61 @@ struct Reported<'held> {
 
 /// A failure is listed finding by finding; an escalation names one and counts the rest.
 fn reported(asked: Reported<'_>) -> Vec<Line> {
+    let rule = asked.rule;
+    let standings = standings(asked).into_iter();
+    standings
+        .map(|standing| {
+            line(Verdict {
+                status: standing.status,
+                rule,
+                detail: &standing.detail,
+            })
+        })
+        .collect()
+}
+
+/// How a rule stands and why.
+struct Standing {
+    status: Status,
+    detail: String,
+}
+
+fn standings(asked: Reported<'_>) -> Vec<Standing> {
     let Reported { rule, found } = asked;
+    let stands = |status| move |detail| Standing { status, detail };
     let Some(first) = found.first() else {
-        return vec![line(Verdict {
-            status: Status::Pass,
-            rule,
-            detail: "",
-        })];
+        return vec![stands(Status::Pass)(String::new())];
     };
     if rule.id != ESCALATED {
-        let failed = found.iter();
-        return failed
-            .map(|detail| {
-                line(Verdict {
-                    status: Status::Fail,
-                    rule,
-                    detail,
-                })
-            })
-            .collect();
+        return found.into_iter().map(stands(Status::Fail)).collect();
     }
     let more = match found.len() - 1 {
         0 => String::new(),
         others => format!(" (and {others} more)"),
     };
-    vec![line(Verdict {
-        status: Status::Escalate,
-        rule,
-        detail: &format!("{first}{more}"),
-    })]
+    vec![stands(Status::Escalate)(format!("{first}{more}"))]
 }
 
 fn unchecked(asked: Judged<'_>) -> Line {
+    let rule = asked.rule;
+    let Standing { status, detail } = unlisted(asked);
+    line(Verdict {
+        status,
+        rule,
+        detail: &detail,
+    })
+}
+
+/// A rule without a check stands by its entry in the pending list.
+fn unlisted(asked: Judged<'_>) -> Standing {
     let Judged { evidence, rule } = asked;
-    match listed(Sought {
-        entries: &evidence.book.pending,
-        id: &rule.id,
-    }) {
-        None => line(Verdict {
-            status: Status::NotAssessed,
-            rule,
-            detail: "no check",
-        }),
-        Some(entry) if entry.until < evidence.window.today => line(Verdict {
-            status: Status::Fail,
-            rule,
-            detail: "pending date passed",
-        }),
-        Some(entry) => line(Verdict {
-            status: Status::Pending,
-            rule,
-            detail: &format!("until {}", entry.until),
-        }),
+    let (entries, id) = (&evidence.book.pending, &rule.id);
+    let stands = |status| move |detail| Standing { status, detail };
+    match listed(Sought { entries, id }) {
+        None => stands(Status::NotAssessed)("no check".to_string()),
+        Some(entry) if entry.until < evidence.window.today => {
+            stands(Status::Fail)("pending date passed".to_string())
+        }
+        Some(entry) => stands(Status::Pending)(format!("until {}", entry.until)),
     }
 }

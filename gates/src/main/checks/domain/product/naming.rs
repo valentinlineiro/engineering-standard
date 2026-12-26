@@ -18,29 +18,27 @@ pub fn naming(products: &Products) -> Report {
 }
 
 fn judged(unit: &Unit) -> Vec<Violation> {
-    let names = unit.facts.declared.names.iter().flat_map(|name| {
-        let faults = faults(Declaration {
-            name,
-            all: &unit.facts.declared.names,
-        })
-        .into_iter();
+    let all = &unit.facts.declared.names;
+    let names = all.iter().flat_map(|name| {
+        let faults = faults(Declaration { name, all }).into_iter();
         faults.map(|(rule, fault)| {
+            let path = &unit.path;
             let message = format!("line {}: `{}` {fault}", name.line, name.text);
             violation(Broken {
                 rule,
-                path: &unit.path,
+                path,
                 message,
             })
         })
     });
-    let folders = unit.path.split('/').filter(|part| is_drawer(stem(part)));
-    let folders = folders.map(|part| {
-        drawer(Drawer {
-            path: &unit.path,
-            name: stem(part),
-        })
-    });
-    names.chain(folders).collect()
+    names.chain(folders(&unit.path)).collect()
+}
+
+/// The parts of the path that are junk drawers.
+fn folders(path: &str) -> impl Iterator<Item = Violation> {
+    let named = path.split('/').map(stem);
+    let drawers = named.filter(|name| is_drawer(name));
+    drawers.map(move |name| drawer(Drawer { path, name }))
 }
 
 struct Declaration<'held> {

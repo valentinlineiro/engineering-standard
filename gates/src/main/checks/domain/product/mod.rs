@@ -78,17 +78,13 @@ pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
     }
     let manifests: Vec<&Tracked> = judged().filter(|file| manifest::is_root(file)).collect();
     let sources = judged().filter(|file| !file.link && file.path.ends_with(".rs"));
-    let units = sources.map(|file| {
-        unit(Sourced {
-            file,
-            manifests: &manifests,
-        })
-    });
+    let manifests = &manifests;
+    let units = sources.map(|file| unit(Sourced { file, manifests }));
+    let packages = manifests.iter();
     Ok(Products {
         units: units.collect::<Result<_, _>>()?,
         strays: judged().filter_map(stray).collect(),
-        packages: manifests
-            .iter()
+        packages: packages
             .filter_map(|file| manifest::package(file))
             .collect(),
     })

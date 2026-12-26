@@ -57,22 +57,19 @@ fn pulled(units: &[Unit]) -> Vec<Violation> {
     let known: HashSet<&str> = units.iter().map(|unit| unit.path.as_str()).collect();
     let mut found = Vec::new();
     for unit in units {
+        let from = &unit.path;
         let strange = unit.facts.shape.pulls.iter().filter(|target| {
-            let target = resolved(Pulled {
-                from: &unit.path,
-                target,
-            });
+            let target = resolved(Pulled { from, target });
             !target.is_some_and(|path| known.contains(path.as_str()))
         });
-        let message = "takes code from a file that is no unit";
-        found.extend(strange.map(|_| {
-            violation(Misplaced {
-                path: &unit.path,
-                message,
-            })
-        }));
+        found.extend(strange.map(|_| unknown(from)));
     }
     found
+}
+
+fn unknown(path: &str) -> Violation {
+    let message = "takes code from a file that is no unit";
+    violation(Misplaced { path, message })
 }
 
 struct Pulled<'held> {

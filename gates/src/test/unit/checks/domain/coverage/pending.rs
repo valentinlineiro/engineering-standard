@@ -99,22 +99,14 @@ fn shouldFailWhenNewDateIsBeyondTheLatest() {
 #[test]
 fn shouldAcceptEntryWhenRuleIsNewInTheChange() {
     let expected: Vec<(Status, String)> = Vec::new();
+    let march = |id| {
+        let until = "2027-03-01";
+        entry(Listed { id, until })
+    };
     let result = found(evidence(Book {
         base_rules: vec![moved("LAY-1")],
-        pending: vec![
-            entry(Listed {
-                id: "LAY-1",
-                until: "2027-03-01",
-            }),
-            entry(Listed {
-                id: "ARC-1",
-                until: "2027-03-01",
-            }),
-        ],
-        base_pending: Some(vec![entry(Listed {
-            id: "LAY-1",
-            until: "2027-03-01",
-        })]),
+        pending: vec![march("LAY-1"), march("ARC-1")],
+        base_pending: Some(vec![march("LAY-1")]),
         ..book(vec![moved("ARC-1"), moved("LAY-1")])
     }));
     assert_eq!(result, expected);

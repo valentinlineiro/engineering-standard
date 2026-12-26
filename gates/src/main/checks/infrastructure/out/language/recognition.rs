@@ -86,24 +86,18 @@ fn is_test(source: Source<'_>) -> bool {
     let path = attribute.named_child(0);
     let name = path.map_or("", |path| last_segment(text(Source { node: path, code })));
     if name != "cfg_attr" {
-        return is_listed(Listed {
-            list: ATTRIBUTES,
-            name,
-        });
+        return is_test_name(name);
     }
-    let arguments = text(Source {
-        node: attribute,
-        code,
-    })
-    .split_once(',');
+    let node = attribute;
+    let arguments = text(Source { node, code }).split_once(',');
     let added = arguments.map_or("", |parts| parts.1);
     let mut words = added.split(|letter: char| !letter.is_alphanumeric() && letter != '_');
-    words.any(|word| {
-        is_listed(Listed {
-            list: ATTRIBUTES,
-            name: word,
-        })
-    })
+    words.any(is_test_name)
+}
+
+fn is_test_name(name: &str) -> bool {
+    let list = ATTRIBUTES;
+    is_listed(Listed { list, name })
 }
 
 fn function_after(source: Source<'_>) -> String {
@@ -124,29 +118,21 @@ fn function_after(source: Source<'_>) -> String {
 /// A macro body is not parsed: `#` before `[test]` still writes a test.
 fn written_inside(source: Source<'_>) -> Vec<String> {
     let Source { node, code } = source;
-    let parts = children(node);
-    let words: Vec<&str> = parts
-        .iter()
-        .map(|part| text(Source { node: *part, code }))
-        .collect();
+    let parts = children(node).into_iter();
+    let words: Vec<&str> = parts.map(|node| text(Source { node, code })).collect();
     let pairs = words.iter().zip(words.iter().skip(1)).enumerate();
-    let marked = pairs.filter(|(_, pair)| {
-        let inner = pair
-            .1
-            .strip_prefix('[')
-            .and_then(|rest| rest.strip_suffix(']'));
-        let path = inner.and_then(|inner| inner.split('(').next());
-        *pair.0 == "#"
-            && path.is_some_and(|path| {
-                is_listed(Listed {
-                    list: ATTRIBUTES,
-                    name: last_segment(path),
-                })
-            })
-    });
+    let marked = pairs.filter(|(_, (hash, group))| **hash == "#" && writes_test(group));
     let titles = marked.map(|(at, _)| {
         let mut rest = words[at..].iter().skip_while(|word| **word != "fn");
         rest.nth(1).map_or(String::new(), |name| name.to_string())
     });
     titles.collect()
+}
+
+/// Whether the group after a `#` is a test attribute.
+fn writes_test(group: &str) -> bool {
+    let inner = group.strip_prefix('[');
+    let inner = inner.and_then(|rest| rest.strip_suffix(']'));
+    let path = inner.and_then(|inner| inner.split('(').next());
+    path.is_some_and(|path| is_test_name(last_segment(path)))
 }

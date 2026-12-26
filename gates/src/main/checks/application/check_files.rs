@@ -17,62 +17,66 @@ const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1", "UT-4"];
 const SHAPES: &[&str] = &["CLS-1", "INT-1"];
 const PARAMETERS: &[&str] = &["PAR-1"];
 
+/// Rules and what judges them on the products.
+struct Group {
+    rules: &'static [&'static str],
+    judge: fn(&Products) -> Report,
+}
+
+const GROUPS: &[Group] = &[
+    Group {
+        rules: LAYOUT,
+        judge: |found| {
+            let (units, strays) = (&found.units, &found.strays);
+            layout(Scanned { units, strays })
+        },
+    },
+    Group {
+        rules: PLACEMENT,
+        judge: |found| placement(&found.units),
+    },
+    Group {
+        rules: TITLES,
+        judge: |found| titles(&found.units),
+    },
+    Group {
+        rules: NAMES,
+        judge: naming,
+    },
+    Group {
+        rules: MARKS,
+        judge: |found| marks(&found.units),
+    },
+    Group {
+        rules: SHAPES,
+        judge: |found| shapes(&found.units),
+    },
+    Group {
+        rules: PARAMETERS,
+        judge: |found| parameters(&found.units),
+    },
+];
+
 /// The rules judged on the source units of each product.
 pub(super) fn check_files(code: &Code) -> Vec<Ran> {
     let language = code.language.as_ref();
     let files = code.repository.tracked();
     let read = files.and_then(|files| {
-        read(Reading {
-            files: &files,
-            language,
-        })
+        let files = &files;
+        read(Reading { files, language })
     });
-    let judged = |judge: fn(&Products) -> Report| match &read {
-        Ok(products) => Ok(judge(products)),
-        Err(error) => Err(error.clone()),
+    let judged = GROUPS.iter().map(|group| Ran {
+        rules: group.rules,
+        outcome: read.as_ref().map(group.judge).map_err(Clone::clone),
+    });
+    let format = Ran {
+        rules: FORMAT,
+        outcome: formatted(Formatter {
+            language,
+            read: &read,
+        }),
     };
-    vec![
-        Ran {
-            rules: LAYOUT,
-            outcome: judged(|found| {
-                layout(Scanned {
-                    units: &found.units,
-                    strays: &found.strays,
-                })
-            }),
-        },
-        Ran {
-            rules: PLACEMENT,
-            outcome: judged(|found| placement(&found.units)),
-        },
-        Ran {
-            rules: TITLES,
-            outcome: judged(|found| titles(&found.units)),
-        },
-        Ran {
-            rules: FORMAT,
-            outcome: formatted(Formatter {
-                language,
-                read: &read,
-            }),
-        },
-        Ran {
-            rules: NAMES,
-            outcome: judged(naming),
-        },
-        Ran {
-            rules: MARKS,
-            outcome: judged(|found| marks(&found.units)),
-        },
-        Ran {
-            rules: SHAPES,
-            outcome: judged(|found| shapes(&found.units)),
-        },
-        Ran {
-            rules: PARAMETERS,
-            outcome: judged(|found| parameters(&found.units)),
-        },
-    ]
+    judged.chain([format]).collect()
 }
 
 struct Reading<'held> {

@@ -19,24 +19,16 @@ fn broken(record: &Record) -> Option<Violation> {
     if !before.status.starts_with("accepted") {
         return None;
     }
+    let said = |message| Broken { record, message };
     let Some(text) = record.after.as_ref() else {
-        return Some(finding(Broken {
-            record,
-            message: "accepted record deleted or renamed",
-        }));
+        return Some(finding(said("accepted record deleted or renamed")));
     };
-    let kept = text == &record.before;
-    let allowed = kept
-        || retired(Versions {
-            before: &before,
-            after: &version(text),
-        });
-    (!allowed).then(|| {
-        finding(Broken {
-            record,
-            message: "accepted record edited",
-        })
-    })
+    let retired = || {
+        let (before, after) = (&before, &version(text));
+        retired(Versions { before, after })
+    };
+    let allowed = text == &record.before || retired();
+    (!allowed).then(|| finding(said("accepted record edited")))
 }
 
 struct Broken<'held> {

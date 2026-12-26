@@ -42,28 +42,21 @@ fn bare_record() -> Repo {
 
 #[test]
 fn shouldReportMissingPartsWhenRecordHasOnlyATitle() {
-    let expected = vec![
+    let missing = |message| {
         violation(Line {
             rule: "DOC-2",
             path: RECORD,
-            message: "missing heading Context and Problem Statement",
-        }),
-        violation(Line {
-            rule: "DOC-2",
-            path: RECORD,
-            message: "missing heading Considered Options",
-        }),
-        violation(Line {
-            rule: "DOC-2",
-            path: RECORD,
-            message: "missing heading Decision Outcome",
-        }),
-        violation(Line {
-            rule: "DOC-2",
-            path: RECORD,
-            message: "record without status",
-        }),
-    ];
+            message,
+        })
+    };
+    let expected = [
+        "missing heading Context and Problem Statement",
+        "missing heading Considered Options",
+        "missing heading Decision Outcome",
+        "record without status",
+    ]
+    .map(missing)
+    .to_vec();
     let result = bare_record().violations();
     assert_eq!(result, expected);
 }
