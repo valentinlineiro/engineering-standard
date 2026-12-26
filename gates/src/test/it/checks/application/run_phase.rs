@@ -7,7 +7,15 @@ use gate::checks::domain::coverage::assess::Status;
 use gate::checks::infrastructure::out::formatter::Rustfmt;
 use gate::checks::infrastructure::out::language::Rust;
 use gate::checks::infrastructure::out::persistence::GitRepository;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+fn code(root: PathBuf) -> Code {
+    Code {
+        repository: Box::new(GitRepository::new(root.clone())),
+        parser: Box::new(Rust),
+        formatter: Box::new(Rustfmt::new(root)),
+    }
+}
 
 /// What the run says of the rule a fixture is named after.
 pub fn judged(fixture: &str) -> Vec<Status> {
@@ -15,11 +23,7 @@ pub fn judged(fixture: &str) -> Vec<Status> {
     let root = root.join(fixture);
     let rule = fixture.split('.').next().unwrap_or_default();
     let sources = Sources {
-        code: Code {
-            repository: Box::new(GitRepository::new(root.clone())),
-            parser: Box::new(Rust),
-            formatter: Box::new(Rustfmt::new(root)),
-        },
+        code: code(root),
         changes: Box::new(UnreadableChanges),
         rulebook: Box::new(HookRulebook(rule.to_string())),
         clock: Box::new(FixedClock),

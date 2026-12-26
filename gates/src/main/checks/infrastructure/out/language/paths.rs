@@ -2,7 +2,6 @@
 
 use super::queries::Captured;
 use super::syntax::{Source, children, text};
-use crate::checks::domain::product::Reach;
 use tree_sitter::Node;
 
 const IO: &str = include_str!("../../../../../../../adapters/rust/io-paths");
@@ -17,16 +16,12 @@ const PARTS: [&str; 7] = [
     "use_declaration",
 ];
 
-/// Adds the paths of a `use`, or of a path written in full.
-pub(super) fn reach(found: &mut Reach, capture: &Captured<'_>) {
-    let named = match capture.name.as_str() {
+/// The paths of a `use`, or of a path written in full.
+pub(super) fn paths(capture: &Captured<'_>) -> Vec<String> {
+    match capture.name.as_str() {
         "use" => leaves(capture.source()),
         _ => whole(capture.source()).into_iter().collect(),
-    };
-    let listed = named.iter().any(|path| does_io(path));
-    let line = listed.then(|| capture.line());
-    found.io = found.io.into_iter().chain(line).min();
-    found.paths.extend(named);
+    }
 }
 
 fn whole(path: Source<'_>) -> Option<String> {
@@ -47,46 +42,72 @@ struct Branch<'held> {
 /// One path for each leaf of what a `use` names.
 fn leaves(declared: Source<'_>) -> Vec<String> {
     let Source { node, code } = declared;
-    let mut pending = vec![Branch {
-        node,
-        prefix: String::new(),
-    }];
+    let prefix = String::new();
+    let mut pending = vec![Branch { node, prefix }];
     let mut found = Vec::new();
-    while let Some(Branch { node, prefix }) = pending.pop() {
-        let under = |part: Node<'_>| joined((&prefix, &written(Source { node: part, code })));
-        match node.kind() {
-            "use_list" => pending.extend(listed(node).rev().map(|node| Branch {
-                node,
-                prefix: prefix.clone(),
-            })),
-            "scoped_use_list" => pending.extend(node.child_by_field_name("list").map(|list| {
-                let path = node.child_by_field_name("path");
-                let prefix = path.map_or_else(|| prefix.clone(), under);
-                Branch { node: list, prefix }
-            })),
-            "use_as_clause" => found.extend(node.child_by_field_name("path").map(under)),
-            "use_wildcard" => found.extend(node.named_child(0).map(under)),
-            "self" if !prefix.is_empty() => found.push(prefix),
-            _ => found.push(under(node)),
-        }
+    while let Some(branch) = pending.pop() {
+        let Split { under, leaf } = split(Cut { branch, code });
+        pending.extend(under.into_iter().rev());
+        found.extend(leaf);
     }
     found
 }
 
-fn listed(list: Node<'_>) -> impl DoubleEndedIterator<Item = Node<'_>> {
-    let parts = children(list).into_iter();
-    parts.filter(|part| part.is_named() && !part.kind().ends_with("comment"))
+struct Cut<'held> {
+    branch: Branch<'held>,
+    code: &'held str,
 }
 
-fn joined(parts: (&str, &str)) -> String {
-    let (prefix, rest) = parts;
-    match prefix {
-        "" => rest.to_string(),
-        _ => format!("{prefix}::{rest}"),
-    }
+struct Split<'held> {
+    under: Vec<Branch<'held>>,
+    leaf: Option<String>,
 }
 
-fn does_io(path: &str) -> bool {
+fn split(cut: Cut<'_>) -> Split<'_> {
+    let Cut { branch, code } = cut;
+    let Branch { node, prefix } = branch;
+    let under = |part: Node<'_>| {
+        let part = written(Source { node: part, code });
+        let parts = [prefix.clone(), part].into_iter();
+        let kept: Vec<String> = parts.filter(|part| !part.is_empty()).collect();
+        kept.join("::")
+    };
+    let leaf = match node.kind() {
+        "use_list" | "scoped_use_list" => None,
+        "use_as_clause" => node.child_by_field_name("path").map(under),
+        "use_wildcard" => node.named_child(0).map(under),
+        "self" if !prefix.is_empty() => Some(prefix.clone()),
+        _ => Some(under(node)),
+    };
+    let under = match node.kind() {
+        "use_list" => branches(Branch {
+            node,
+            prefix: prefix.clone(),
+        }),
+        "scoped_use_list" => {
+            let list = node.child_by_field_name("list");
+            let path = node.child_by_field_name("path");
+            let prefix = path.map_or_else(|| prefix.clone(), under);
+            list.map_or_else(Vec::new, |node| branches(Branch { node, prefix }))
+        }
+        _ => Vec::new(),
+    };
+    Split { under, leaf }
+}
+
+/// Each part of a list, under the prefix of the list.
+fn branches(list: Branch<'_>) -> Vec<Branch<'_>> {
+    let Branch { node, prefix } = list;
+    let parts = children(node).into_iter();
+    let parts = parts.filter(|part| part.is_named() && !part.kind().ends_with("comment"));
+    let under = parts.map(|node| Branch {
+        node,
+        prefix: prefix.clone(),
+    });
+    under.collect()
+}
+
+pub(super) fn does_io(path: &str) -> bool {
     let listed = IO.lines().filter(|line| !line.starts_with('#'));
     let mut under = listed.filter_map(|line| path.strip_prefix(line));
     under.any(|rest| rest.is_empty() || rest.starts_with("::"))

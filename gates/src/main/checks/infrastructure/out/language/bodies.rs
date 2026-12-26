@@ -17,11 +17,10 @@ const READS: [&str; 7] = [
 
 pub(super) fn is_shaped(function: Source<'_>) -> bool {
     let Source { node, code } = function;
-    let Some(body) = node.child_by_field_name("body") else {
-        return false;
-    };
-    let parts = children(body).into_iter();
+    let parts = node.child_by_field_name("body").map(children);
     let statements: Vec<Node<'_>> = parts
+        .into_iter()
+        .flatten()
         .filter(|part| part.is_named() && !part.kind().ends_with("comment"))
         .collect();
     let &[first, second, last] = statements.as_slice() else {
@@ -30,14 +29,19 @@ pub(super) fn is_shaped(function: Source<'_>) -> bool {
     let expected = bound(Source { node: first, code });
     let result = bound(Source { node: second, code });
     let named = expected.is_some_and(|held| held.name == "expected")
-        && result.is_some_and(|held| {
-            held.name == "result"
-                && is_call(Source {
-                    node: held.value,
-                    code,
-                })
-        });
+        && result.is_some_and(|held| called(Named { held, code }));
     named && is_equality(Source { node: last, code })
+}
+
+struct Named<'held> {
+    held: Binding<'held>,
+    code: &'held str,
+}
+
+fn called(named: Named<'_>) -> bool {
+    let Named { held, code } = named;
+    let node = held.value;
+    held.name == "result" && is_call(Source { node, code })
 }
 
 struct Binding<'held> {

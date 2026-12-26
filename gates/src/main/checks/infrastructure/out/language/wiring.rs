@@ -3,7 +3,7 @@
 use super::bodies::is_shaped;
 use super::fragments::Fragment;
 use super::passing::Passing;
-use super::paths::reach;
+use super::paths::{does_io, paths};
 use super::queries::{Captured, Searched, captured};
 use super::recognition::is_test_function;
 use super::syntax::{Source, children, descendants, last_segment, text};
@@ -47,13 +47,22 @@ impl Read {
             "arguments" => self.passing.arguments(capture),
             "binding" => self.passing.binding(capture),
             "function" => self.function(capture),
-            "use" | "path" => reach(&mut self.wiring.reach, capture),
+            "use" | "path" => self.name(capture),
             "implementation" => {
                 let found = implementation(capture);
                 self.wiring.implementations.extend(found);
             }
             _ => self.declare(capture),
         }
+    }
+
+    fn name(&mut self, capture: &Captured<'_>) {
+        let named = paths(capture);
+        let listed = named.iter().any(|path| does_io(path));
+        let line = listed.then(|| capture.line());
+        let reach = &mut self.wiring.reach;
+        reach.io = reach.io.into_iter().chain(line).min();
+        reach.paths.extend(named);
     }
 
     fn declare(&mut self, capture: &Captured<'_>) {
