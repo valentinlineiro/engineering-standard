@@ -34,9 +34,7 @@ pub enum Status {
 #[derive(Debug, PartialEq)]
 pub struct Line {
     pub status: Status,
-    pub rule: String,
-    pub class: String,
-    pub phase: String,
+    pub rule: Rule,
     pub detail: String,
 }
 
@@ -53,9 +51,7 @@ pub(super) fn line(found: (Status, &Rule, &str)) -> Line {
     let (status, rule, detail) = found;
     Line {
         status,
-        rule: rule.id.clone(),
-        class: rule.class.clone(),
-        phase: rule.phase.clone(),
+        rule: rule.clone(),
         detail: detail.to_string(),
     }
 }

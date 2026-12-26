@@ -1,5 +1,5 @@
 use super::language::Language;
-use super::repository::Repository;
+use super::run_phase::Code;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::product::{
@@ -15,9 +15,9 @@ const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
 const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1"];
 
 /// The rules judged on the source units of each product.
-pub(super) fn check_files(sources: (&dyn Repository, &dyn Language)) -> Vec<Ran> {
-    let (repository, language) = sources;
-    let files = repository.tracked();
+pub(super) fn check_files(code: &Code) -> Vec<Ran> {
+    let language = code.language.as_ref();
+    let files = code.repository.tracked();
     let read = files.and_then(|files| read((&files, language)));
     let judged = |judge: fn(&Products) -> Report| match &read {
         Ok(products) => Ok(judge(products)),

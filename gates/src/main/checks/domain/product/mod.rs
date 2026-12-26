@@ -10,7 +10,7 @@ mod naming;
 mod placement;
 mod titles;
 
-pub use facts::{Facts, Mark, Name, Role, Shape, Tests};
+pub use facts::{Declared, Facts, Mark, Marks, Name, Role, Shape, Tests};
 pub use format::format;
 pub use layout::layout;
 pub use marks::marks;

@@ -18,6 +18,7 @@ pub(super) fn tests(sources: &[Source<'_>]) -> Tests {
         titles: found().flat_map(titles).collect(),
         aliased: found().any(aliases),
         documented: documented(sources),
+        cases: Vec::new(),
     }
 }
 

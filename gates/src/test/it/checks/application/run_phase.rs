@@ -2,7 +2,7 @@ use crate::changes::UnreadableChanges;
 use crate::clock::FixedClock;
 use crate::rulebook::HookRulebook;
 use gate::checks::application::rulebook::Asked;
-use gate::checks::application::run_phase::{RunPhase, Sources};
+use gate::checks::application::run_phase::{Code, RunPhase, Sources};
 use gate::checks::domain::coverage::assess::Status;
 use gate::checks::infrastructure::out::language::Rust;
 use gate::checks::infrastructure::out::persistence::GitRepository;
@@ -14,11 +14,13 @@ fn judged(fixture: &str) -> Vec<Status> {
     let root = root.join(fixture);
     let rule = fixture.split('.').next().unwrap_or_default();
     let sources = Sources {
-        repository: Box::new(GitRepository::new(root.clone())),
+        code: Code {
+            repository: Box::new(GitRepository::new(root.clone())),
+            language: Box::new(Rust::new(root)),
+        },
         changes: Box::new(UnreadableChanges),
         rulebook: Box::new(HookRulebook(rule.to_string())),
         clock: Box::new(FixedClock),
-        language: Box::new(Rust::new(root)),
     };
     let asked = Asked {
         phase: "hook".to_string(),

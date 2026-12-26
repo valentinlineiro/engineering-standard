@@ -39,7 +39,7 @@ fn pulled(units: &[Unit]) -> Vec<Violation> {
     let known: HashSet<&str> = units.iter().map(|unit| unit.path.as_str()).collect();
     let mut found = Vec::new();
     for unit in units {
-        let strange = unit.facts.pulls.iter().filter(|target| {
+        let strange = unit.facts.shape.pulls.iter().filter(|target| {
             let target = resolved((&unit.path, target));
             !target.is_some_and(|path| known.contains(path.as_str()))
         });

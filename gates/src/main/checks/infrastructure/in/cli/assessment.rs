@@ -54,7 +54,7 @@ fn written(line: &Line) -> String {
     let status = word(line.status);
     let text = format!(
         "{status} {} {} {} {}",
-        line.rule, line.class, line.phase, line.detail
+        line.rule.id, line.rule.class, line.rule.phase, line.detail
     );
     text.trim_end().to_string()
 }
@@ -62,7 +62,7 @@ fn written(line: &Line) -> String {
 fn summary(found: &[Line]) -> String {
     let counts = COUNTED.map(|status| {
         let of_status = found.iter().filter(|line| line.status == status);
-        let rules: HashSet<&str> = of_status.map(|line| line.rule.as_str()).collect();
+        let rules: HashSet<&str> = of_status.map(|line| line.rule.id.as_str()).collect();
         format!("{} {}", rules.len(), word(status))
     });
     counts.join(", ")

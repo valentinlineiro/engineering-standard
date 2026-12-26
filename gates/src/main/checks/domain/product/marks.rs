@@ -25,11 +25,15 @@ fn applying(unit: &Unit) -> Vec<(&'static str, &'static str, &[Mark])> {
     let facts = &unit.facts;
     let tests = &facts.tests;
     let tested = unit.name().starts_with(TESTS) || !tests.titles.is_empty() || tests.documented;
-    let skips = if tested { &facts.skips[..] } else { &[] };
+    let skips = if tested { &facts.marks.skips[..] } else { &[] };
     let production = unit.name().starts_with(PRODUCTION);
-    let literals = if production { &facts.literals[..] } else { &[] };
+    let literals = if production {
+        &facts.marks.literals[..]
+    } else {
+        &[]
+    };
     vec![
-        ("SUP-1", "suppresses a check", &facts.suppressions),
+        ("SUP-1", "suppresses a check", &facts.marks.suppressions),
         ("TST-8", "skips a test", skips),
         ("MAG-1", "has no name", literals),
     ]

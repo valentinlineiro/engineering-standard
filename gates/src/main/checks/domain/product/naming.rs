@@ -18,8 +18,8 @@ pub fn naming(products: &Products) -> Report {
 }
 
 fn judged(unit: &Unit) -> Vec<Violation> {
-    let names = unit.facts.names.iter().flat_map(|name| {
-        let faults = faults((name, &unit.facts.names)).into_iter();
+    let names = unit.facts.declared.names.iter().flat_map(|name| {
+        let faults = faults((name, &unit.facts.declared.names)).into_iter();
         faults.map(|(rule, fault)| {
             let message = format!("line {}: `{}` {fault}", name.line, name.text);
             violation(((rule, &unit.path), message))

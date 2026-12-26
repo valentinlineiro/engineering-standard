@@ -4,7 +4,7 @@ use super::fragments::fragments;
 use super::marks::marks;
 use super::names::names;
 use super::recognition::tests;
-use crate::checks::domain::product::{Facts, Shape};
+use crate::checks::domain::product::{Declared, Facts, Shape, Tests};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
@@ -21,14 +21,15 @@ pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
         .collect();
     let marked = marks(&fragments)?;
     Ok(Facts {
-        names: names(&fragments)?,
-        cases: marked.cases,
-        suppressions: marked.suppressions,
-        skips: marked.skips,
-        literals: marked.literals,
+        declared: Declared {
+            names: names(&fragments)?,
+        },
+        marks: marked.marks,
         shape: shape((root, &sources)),
-        tests: tests(&sources),
-        pulls: sources.iter().copied().filter_map(pulls).collect(),
+        tests: Tests {
+            cases: marked.cases,
+            ..tests(&sources)
+        },
     })
 }
 
@@ -38,6 +39,7 @@ fn shape(asked: (Node<'_>, &[Source<'_>])) -> Shape {
         declares_only: children(root).into_iter().all(declares),
         silences_formatter: sources.iter().copied().any(silences),
         broken: root.has_error(),
+        pulls: sources.iter().copied().filter_map(pulls).collect(),
     }
 }
 

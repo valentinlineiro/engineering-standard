@@ -1,20 +1,26 @@
 /// What the adapter of a language reads in the source of a unit.
 #[derive(Default)]
 pub struct Facts {
+    pub declared: Declared,
+    pub marks: Marks,
+    pub shape: Shape,
+    pub tests: Tests,
+}
+
+#[derive(Default)]
+pub struct Declared {
     /// Every name the source declares.
     pub names: Vec<Name>,
+}
+
+#[derive(Default)]
+pub struct Marks {
     /// What disables or relaxes a check.
     pub suppressions: Vec<Mark>,
     /// What skips a test or leaves it for later.
     pub skips: Vec<Mark>,
     /// Numbers other than -1, 0 and 1 outside a named constant.
     pub literals: Vec<Mark>,
-    /// The titles that parameterised tests give their cases.
-    pub cases: Vec<String>,
-    pub shape: Shape,
-    pub tests: Tests,
-    /// The files it takes code from by path, empty when the path is not written.
-    pub pulls: Vec<String>,
 }
 
 pub struct Mark {
@@ -43,12 +49,16 @@ pub struct Shape {
     pub declares_only: bool,
     pub silences_formatter: bool,
     pub broken: bool,
+    /// The files it takes code from by path, empty when the path is not written.
+    pub pulls: Vec<String>,
 }
 
 #[derive(Default)]
 pub struct Tests {
     /// One per test, empty when it has no name.
     pub titles: Vec<String>,
+    /// The titles that parameterised tests give their cases.
+    pub cases: Vec<String>,
     /// A test attribute imported under another name.
     pub aliased: bool,
     /// An example in the documentation that the test runner runs.

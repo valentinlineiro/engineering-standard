@@ -20,6 +20,11 @@ pub struct Line<'held> {
     pub number: usize,
     pub rule: &'held str,
     pub subject: &'held str,
+    pub waiver: Waiver<'held>,
+}
+
+/// Until when the exception holds, and why it was given.
+pub struct Waiver<'held> {
     pub date: &'held str,
     pub reason: &'held str,
 }
@@ -42,7 +47,7 @@ pub fn malformed(register: &Register, window: &Window) -> Report {
 pub fn expired(register: &Register, window: &Window) -> Report {
     let lines = written(register).filter_map(fields);
     let past = lines.filter(|line| has_passed((line, window)));
-    let found = past.map(|line| (line.number, format!("{} has passed", line.date)));
+    let found = past.map(|line| (line.number, format!("{} has passed", line.waiver.date)));
     report(("EXC-2", found.collect()))
 }
 
@@ -70,14 +75,13 @@ fn fields(text: Text<'_>) -> Option<Line<'_>> {
         number,
         rule,
         subject,
-        date,
-        reason,
+        waiver: Waiver { date, reason },
     })
 }
 
 fn fault(asked: (&Line, &Register, &Window)) -> Option<String> {
     let (line, register, window) = asked;
-    if line.reason.trim().is_empty() {
+    if line.waiver.reason.trim().is_empty() {
         return Some("no reason".to_string());
     }
     let Some(policy) = policy(line.rule) else {
@@ -89,10 +93,10 @@ fn fault(asked: (&Line, &Register, &Window)) -> Option<String> {
 
 fn dated(asked: (&Line, &Policy, &Window)) -> Option<String> {
     let (line, policy, window) = asked;
-    let dated = line.date != NO_DATE;
-    if dated && !is_date(line.date) {
+    let dated = line.waiver.date != NO_DATE;
+    if dated && !is_date(line.waiver.date) {
         Some("the date is not YYYY-MM-DD or -".to_string())
-    } else if dated && line.date > window.latest.as_str() {
+    } else if dated && line.waiver.date > window.latest.as_str() {
         Some("more than 180 days ahead".to_string())
     } else if dated && matches!(policy, Policy::NoDate) {
         Some(format!("{} takes no date", line.rule))
@@ -104,7 +108,7 @@ fn dated(asked: (&Line, &Policy, &Window)) -> Option<String> {
 
 fn has_passed(asked: (&Line, &Window)) -> bool {
     let (line, window) = asked;
-    is_date(line.date) && line.date < window.today.as_str()
+    is_date(line.waiver.date) && line.waiver.date < window.today.as_str()
 }
 
 fn report(found: (&'static str, Vec<(usize, String)>)) -> Report {

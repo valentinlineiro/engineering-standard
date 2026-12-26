@@ -1,12 +1,15 @@
+use gate::checks::domain::coverage::Rule;
 use gate::checks::domain::coverage::assess::{Line, Status};
 use gate::checks::infrastructure::r#in::cli::assessment::{asked, printed};
 
 fn line(status: Status) -> Line {
     Line {
         status,
-        rule: "ARC-1".to_string(),
-        class: "A".to_string(),
-        phase: "hook".to_string(),
+        rule: Rule {
+            id: "ARC-1".to_string(),
+            class: "A".to_string(),
+            phase: "hook".to_string(),
+        },
         detail: String::new(),
     }
 }

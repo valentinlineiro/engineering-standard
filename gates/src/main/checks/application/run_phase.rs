@@ -16,10 +16,15 @@ const CONTROL: &[&str] = &["CTL-1"];
 const CONTENTS: &[&str] = &["SEC-14"];
 
 pub struct Sources {
-    pub repository: Box<dyn Repository>,
+    pub code: Code,
     pub changes: Box<dyn Changes>,
     pub rulebook: Box<dyn Rulebook>,
     pub clock: Box<dyn Clock>,
+}
+
+/// The source of a repository and who reads its language.
+pub struct Code {
+    pub repository: Box<dyn Repository>,
     pub language: Box<dyn Language>,
 }
 
@@ -35,7 +40,7 @@ impl RunPhase {
     pub fn run(&self, asked: &Asked) -> Result<Vec<Line>, ReadError> {
         let book = self.sources.rulebook.book(asked)?;
         let window = self.sources.clock.window();
-        let exceptions = self.sources.repository.exceptions();
+        let exceptions = self.sources.code.repository.exceptions();
         Ok(assess(Evidence {
             phase: asked.phase.clone(),
             book,
@@ -45,7 +50,7 @@ impl RunPhase {
     }
 
     fn ran(&self, asked: &Asked) -> Vec<Ran> {
-        let snapshot = self.sources.repository.snapshot();
+        let snapshot = self.sources.code.repository.snapshot();
         let change = self.change(asked);
         let change = change.as_ref().map_err(Clone::clone);
         let documentation = snapshot.map(|found| found.check());
@@ -56,15 +61,12 @@ impl RunPhase {
             group((CONTROL, change.map(Change::escalations))),
             self.contents(),
         ];
-        ran.extend(check_files((
-            self.sources.repository.as_ref(),
-            self.sources.language.as_ref(),
-        )));
+        ran.extend(check_files(&self.sources.code));
         ran
     }
 
     fn contents(&self) -> Ran {
-        let files = self.sources.repository.tracked();
+        let files = self.sources.code.repository.tracked();
         group((CONTENTS, files.map(|files| binaries(&files))))
     }
 
