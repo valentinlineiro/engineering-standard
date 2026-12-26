@@ -50,19 +50,23 @@ fn fault(asked: Placed<'_>) -> Option<&'static str> {
     let unit = asked.unit;
     let (level, _) = level(unit);
     let tested = !unit.facts.tests.titles.is_empty();
-    let disguised = unit.facts.tests.aliased || unit.facts.tests.documented;
     let listed = LEVELS.contains(&level);
-    if disguised && !listed {
+    if is_disguised(unit) && !listed {
         Some("a test attribute under another name, or a documentation example")
     } else if tested && HELPERS.contains(&level) {
         Some("a test in doubles or kit")
     } else if tested && !listed {
         Some("a test outside src/test/{unit,it,e2e,fuzz}")
-    } else if listed && !tested && !unit.facts.shape.declares_only {
+    } else if listed && !tested && !unit.facts.form.shape.declares_only {
         Some("neither a test nor only declarations")
     } else {
         unmirrored(asked)
     }
+}
+
+/// A test the recognition would not see by its name.
+fn is_disguised(unit: &Unit) -> bool {
+    unit.facts.tests.aliased || unit.facts.tests.documented
 }
 
 fn unmirrored(asked: Placed<'_>) -> Option<&'static str> {
@@ -108,16 +112,18 @@ fn exists(asked: Mirror<'_>) -> bool {
 fn repeated(units: &[Unit]) -> Vec<Violation> {
     let mut first: HashMap<(&str, &str), &str> = HashMap::new();
     let mut found = Vec::new();
-    for unit in units.iter().filter(|unit| LEVELS.contains(&level(unit).0)) {
+    let levelled = units.iter().filter(|unit| LEVELS.contains(&level(unit).0));
+    let titled = levelled.flat_map(|unit| {
         let titles = unit.facts.tests.titles.iter();
-        for title in titles.filter(|title| !title.is_empty()) {
-            let kept = first
-                .entry((&unit.root, title.as_str()))
-                .or_insert(level(unit).0);
-            if *kept != level(unit).0 {
-                let message = format!("{title} is also a title under {kept}");
-                found.push(violation(Misplaced { unit, message }));
-            }
+        titles.map(move |title| (unit, title))
+    });
+    for (unit, title) in titled.filter(|found| !found.1.is_empty()) {
+        let kept = first
+            .entry((&unit.root, title.as_str()))
+            .or_insert(level(unit).0);
+        if *kept != level(unit).0 {
+            let message = format!("{title} is also a title under {kept}");
+            found.push(violation(Misplaced { unit, message }));
         }
     }
     found

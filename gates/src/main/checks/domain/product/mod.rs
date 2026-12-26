@@ -1,24 +1,30 @@
 //! The source units of each product, as the Rust adapter recognises them.
 
+mod complexity;
+mod duplication;
 mod facts;
 mod format;
 mod language;
 mod layout;
 mod manifest;
 mod marks;
+mod measured;
 mod naming;
 mod parameters;
 mod placement;
 mod shapes;
 mod titles;
 
+pub use complexity::complexity;
+pub use duplication::duplication;
 pub use facts::{
-    Declared, Facts, Fault, Interface, Kind, Mark, Marks, Name, Parameter, Part, Place, Role,
+    Declared, Facts, Fault, Form, Interface, Kind, Mark, Marks, Name, Parameter, Part, Place, Role,
     Shape, Tests, Weight,
 };
 pub use format::{Formatting, format};
 pub use layout::{Scanned, layout};
 pub use marks::marks;
+pub use measured::{Function, Imposer, Measured, Size, Token};
 pub use naming::naming;
 pub use parameters::parameters;
 pub use placement::placement;

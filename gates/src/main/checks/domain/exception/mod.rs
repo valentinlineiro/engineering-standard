@@ -29,6 +29,12 @@ pub struct Waiver<'held> {
     pub reason: &'held str,
 }
 
+/// A register judged under a window of dates.
+pub struct Review<'held> {
+    pub register: &'held Register,
+    pub window: &'held Window,
+}
+
 /// A line of the file and its number.
 struct Text<'held> {
     number: usize,
@@ -36,7 +42,8 @@ struct Text<'held> {
 }
 
 /// EXC-1: the lines that are not written as a line must be.
-pub fn malformed(register: &Register, window: &Window) -> Report {
+pub fn malformed(review: Review<'_>) -> Report {
+    let Review { register, window } = review;
     let found = written(register).filter_map(|text| {
         let number = text.number;
         let fault = match fields(text) {
@@ -56,7 +63,8 @@ pub fn malformed(register: &Register, window: &Window) -> Report {
 }
 
 /// EXC-2: the lines whose date has passed.
-pub fn expired(register: &Register, window: &Window) -> Report {
+pub fn expired(review: Review<'_>) -> Report {
+    let Review { register, window } = review;
     let lines = written(register).filter_map(fields);
     let past = lines.filter(|line| has_passed(Aged { line, window }));
     let found = past.map(|line| (line.number, format!("{} has passed", line.waiver.date)));

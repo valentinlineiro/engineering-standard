@@ -1,17 +1,21 @@
 //! The adapter of Rust: its grammar and its formatter.
 
+mod arguments;
 mod attributes;
 mod doctests;
 mod fragments;
 mod logic;
 mod marks;
+mod measures;
 mod names;
 mod parameters;
 mod queries;
 mod recognition;
 mod scopes;
 mod shapes;
+mod signatures;
 mod syntax;
+mod tokens;
 mod written;
 
 use super::process::Feeding;
@@ -87,7 +91,7 @@ impl Language for Rust {
     fn unformatted(&self, units: &[Unit]) -> Result<Vec<String>, ReadError> {
         let config = self.config()?;
         let mut found = Vec::new();
-        for unit in units.iter().filter(|unit| !unit.facts.shape.broken) {
+        for unit in units.iter().filter(|unit| !unit.facts.form.shape.broken) {
             if self.changes(Formatted {
                 unit,
                 config: &config,

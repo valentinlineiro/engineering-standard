@@ -1,8 +1,9 @@
 //! Runs a query of the adapter over the source and its macro bodies.
 
-use super::fragments::{Fragment, is_inside_macro};
-use super::syntax::Source;
+use super::fragments::Fragment;
+use super::syntax::{Source, descendants};
 use crate::checks::domain::shared::ReadError;
+use std::ops::Range;
 use tree_sitter::{Node, Query, QueryCursor, StreamingIterator};
 
 pub(super) struct Captured<'tree> {
@@ -56,10 +57,11 @@ fn run<'tree>(asked: Running<'_, 'tree>) -> Vec<Captured<'tree>> {
     let mut cursor = QueryCursor::new();
     let root = fragment.tree.root_node();
     let mut matches = cursor.matches(query, root, fragment.code.as_bytes());
+    let macros = Macros::of(fragment);
     let mut found = Vec::new();
     while let Some(matched) = matches.next() {
         let outside = matched.captures().iter();
-        let outside = outside.filter(|capture| !is_inside_macro(capture.node));
+        let outside = outside.filter(|capture| !macros.hold(capture.node));
         found.extend(outside.map(|capture| Captured {
             name: query.capture_names()[capture.index as usize].to_string(),
             node: capture.node,
@@ -67,4 +69,38 @@ fn run<'tree>(asked: Running<'_, 'tree>) -> Vec<Captured<'tree>> {
         }));
     }
     found
+}
+
+/// The outermost token trees of a fragment, in source order. Found once: the
+/// ancestors of a node cost too much to climb for every capture.
+struct Macros {
+    spans: Vec<Range<usize>>,
+}
+
+impl Macros {
+    fn of(fragment: &Fragment) -> Self {
+        let nodes = descendants(fragment.tree.root_node()).into_iter();
+        let mut spans: Vec<Range<usize>> = Vec::new();
+        for node in nodes.filter(|node| node.kind() == "token_tree") {
+            if spans
+                .last()
+                .is_none_or(|last| last.end <= node.start_byte())
+            {
+                spans.push(node.byte_range());
+            }
+        }
+        Self { spans }
+    }
+
+    /// Whether the node stands strictly inside one.
+    fn hold(&self, node: Node<'_>) -> bool {
+        let after = self
+            .spans
+            .partition_point(|span| span.start <= node.start_byte());
+        let around = after.checked_sub(1).map(|at| &self.spans[at]);
+        around.is_some_and(|span| {
+            let itself = node.kind() == "token_tree" && node.byte_range() == *span;
+            node.end_byte() <= span.end && !itself
+        })
+    }
 }

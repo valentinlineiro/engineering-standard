@@ -3,11 +3,13 @@
 use super::fragments::{Fragment, fragments};
 use super::logic::logic;
 use super::marks::{Marked, marks};
+use super::measures::functions;
 use super::names::names;
 use super::parameters::parameters;
 use super::recognition::tests;
 use super::shapes::declarations;
-use crate::checks::domain::product::{Declared, Facts, Shape, Tests};
+use super::tokens::tokens;
+use crate::checks::domain::product::{Declared, Facts, Form, Measured, Shape, Tests};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
@@ -21,20 +23,41 @@ pub(super) struct Source<'held> {
 
 pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     let fragments = fragments(text)?;
-    let root = fragments[0].tree.root_node();
-    let (node, code) = (root, text);
-    let sources = &sourced(Source { node, code });
     let marked = marked(&fragments)?;
+    let node = fragments[0].tree.root_node();
+    let root = Source { node, code: text };
+    let plain = &plain(text)?;
     Ok(Facts {
+        form: form(Parsed { root, plain })?,
         declared: declared(Read {
-            text,
-            fragments: &fragments,
+            names: &fragments,
+            plain,
         })?,
         marks: marked.marks,
-        shape: shape(Rooted { root, sources }),
         tests: Tests {
             cases: marked.cases,
-            ..tests(sources)
+            ..tests(&sourced(root))
+        },
+    })
+}
+
+/// A declaration named by a metavariable parses only without its `$`.
+fn plain(text: &str) -> Result<Vec<Fragment>, ReadError> {
+    fragments(&text.replace('$', "_"))
+}
+
+struct Parsed<'held> {
+    root: Source<'held>,
+    plain: &'held [Fragment],
+}
+
+fn form(parsed: Parsed<'_>) -> Result<Form, ReadError> {
+    let Parsed { root, plain } = parsed;
+    Ok(Form {
+        shape: shape(root),
+        measured: Measured {
+            functions: functions(plain)?,
+            tokens: tokens(root),
         },
     })
 }
@@ -54,32 +77,26 @@ fn marked(fragments: &[Fragment]) -> Result<Marked, ReadError> {
 }
 
 struct Read<'held> {
-    text: &'held str,
-    fragments: &'held [Fragment],
+    names: &'held [Fragment],
+    plain: &'held [Fragment],
 }
 
-/// What the source declares. A declaration named by a metavariable parses only
-/// without its `$`.
+/// What the source declares.
 fn declared(read: Read<'_>) -> Result<Declared, ReadError> {
     let Read {
-        text,
-        fragments: written,
+        names: written,
+        plain,
     } = read;
-    let plain = fragments(&text.replace('$', "_"))?;
     Ok(Declared {
         names: names(written)?,
         parameters: parameters(written)?,
-        ..declarations(&plain)?
+        ..declarations(plain)?
     })
 }
 
-struct Rooted<'held> {
-    root: Node<'held>,
-    sources: &'held [Source<'held>],
-}
-
-fn shape(asked: Rooted<'_>) -> Shape {
-    let Rooted { root, sources } = asked;
+fn shape(root: Source<'_>) -> Shape {
+    let sources = sourced(root);
+    let root = root.node;
     Shape {
         declares_only: children(root).into_iter().all(declares),
         silences_formatter: sources.iter().copied().any(silences),

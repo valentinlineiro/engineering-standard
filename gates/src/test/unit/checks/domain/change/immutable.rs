@@ -87,7 +87,13 @@ fn shouldReportEditWhenStatusGoesBackToProposed() {
     assert_eq!(result, expected);
 }
 
-fn checked(before: &str, after: String) -> Vec<String> {
+struct Edit<'held> {
+    before: &'held str,
+    after: String,
+}
+
+fn checked(edit: Edit<'_>) -> Vec<String> {
+    let Edit { before, after } = edit;
     let record = Record {
         path: "docs/decisions/0001-x.md".to_string(),
         before: before.to_string(),
@@ -105,7 +111,10 @@ fn checked(before: &str, after: String) -> Vec<String> {
 fn shouldReportEditWhenAcceptedStatusCarriesAComment() {
     let before = ACCEPTED.replace("accepted", "accepted # final");
     let expected = vec!["accepted record edited"];
-    let result = checked(&before, before.replace("Text.", "Other."));
+    let result = checked(Edit {
+        before: &before,
+        after: before.replace("Text.", "Other."),
+    });
     assert_eq!(result, expected);
 }
 

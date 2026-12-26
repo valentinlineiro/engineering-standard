@@ -1,4 +1,6 @@
-use super::{Aged, Faults, Line, Register, Stated, expired, fault, fields, has_passed, malformed};
+use super::{
+    Aged, Faults, Line, Register, Review, Stated, expired, fault, fields, has_passed, malformed,
+};
 use super::{policy, report};
 use super::{unassessed, written};
 use crate::checks::domain::coverage::assess::{Ran, Window};
@@ -57,8 +59,9 @@ fn of_the_lines(asked: Lines<'_>) -> impl Iterator<Item = Ran> {
         window,
         unused,
     } = asked;
-    let first = unassessed(register).map_or_else(|| Ok(malformed(register, window)), Err);
-    let outcomes = [first, Ok(expired(register, window)), Ok(unused)];
+    let review = || Review { register, window };
+    let first = unassessed(register).map_or_else(|| Ok(malformed(review())), Err);
+    let outcomes = [first, Ok(expired(review())), Ok(unused)];
     let judged = RULES.into_iter().zip(outcomes);
     judged.map(|(rules, outcome)| Ran { rules, outcome })
 }
