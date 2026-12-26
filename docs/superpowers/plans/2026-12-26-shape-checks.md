@@ -31,7 +31,7 @@
 **PAR-1**
 - Boolean: `bool`, also behind `&` or inside `Option`.
 - Optional: a parameter of type `Option<..>`, also behind `&`. Variadic: `...`. Rust has no defaults.
-- Sole inline object: the only parameter besides the receiver is typed as a tuple. A type alias is a named type.
+- Sole inline object: the only parameter besides the receiver is a tuple, written out, behind an alias, or as a tuple struct of two or more fields. An object is a `struct` with named fields.
 - Mutation: a parameter typed `&mut` or bound `mut`. The receiver (`self`) is not a parameter.
 - Exempt: a method in an `impl` of a trait that the product does not declare.
 - A closure is judged only on the types it writes.
@@ -75,10 +75,10 @@
 
 **Interfaces:**
 - Consumes: `Declared::{parameters, interfaces}`.
-- Produces: `Parameter { line: usize, text: String, fault: Fault, imposed: Option<String> }` (`imposed`: the trait of the enclosing `impl`), `enum Fault { Boolean, Optional, Variadic, Inline, Mutated }`, `pub fn parameters(units: &[Unit]) -> Report`.
+- Produces: `Parameter { line: usize, text: String, fault: Fault, imposed: Option<String> }` (`imposed`: the trait of the enclosing `impl`), `enum Fault { Boolean, Optional, Variadic, Inline, Mutated }`, `pub fn parameters(units: &[Unit]) -> Report`; `Declared::aliases` is not needed: the adapter marks a tuple alias or tuple struct as a `Part` with `tuple: bool`, and `parameters` looks the parameter's type name up in the product.
 
-- [ ] Failing tests: `shouldReportParameterWhenItIsBoolean`, `shouldReportParameterWhenItIsOptional`, `shouldReportParameterWhenItIsAnInlineTuple`, `shouldReportParameterWhenItIsMutable`, `shouldPassReceiverWhenItIsMutable`, `shouldPassParameterWhenAnExternalTraitImposesIt`, and the fixture tests. Run: fail.
-- [ ] Implement; name the inline types in `gates/` beside their functions; run tests and gate: pass. Commit `gate: check parameters`.
+- [ ] Failing tests: `shouldReportParameterWhenItIsBoolean`, `shouldReportParameterWhenItIsOptional`, `shouldReportParameterWhenItIsAnInlineTuple`, `shouldReportParameterWhenItIsAnAliasOfATuple`, `shouldReportParameterWhenItIsMutable`, `shouldPassReceiverWhenItIsMutable`, `shouldPassParameterWhenAnExternalTraitImposesIt`, and the fixture tests. Run: fail.
+- [ ] Implement; make each tuple in `gates/` a `struct` with named fields beside its function; run tests and gate: pass. Commit `gate: check parameters`.
 
 ### Task 3: Unit test logic (UT-4)
 
