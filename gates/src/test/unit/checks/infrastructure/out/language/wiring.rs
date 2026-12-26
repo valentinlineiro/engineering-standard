@@ -13,7 +13,7 @@ fn contracts(text: &str) -> Vec<String> {
 }
 
 fn passed(text: &str) -> Vec<String> {
-    let found = wiring(text).passed.into_iter();
+    let found = wiring(text).reach.passed.into_iter();
     found.map(|mark| mark.text).collect()
 }
 

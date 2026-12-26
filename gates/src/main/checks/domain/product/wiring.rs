@@ -5,8 +5,7 @@ use super::Mark;
 pub struct Wiring {
     pub offered: Offered,
     pub implementations: Vec<Implementation>,
-    /// The names inside the arguments of calls, and behind the names there.
-    pub passed: Vec<Mark>,
+    pub reach: Reach,
     /// What each test names in its body.
     pub tests: Vec<Uses>,
 }
@@ -30,4 +29,17 @@ pub struct Implementation {
 pub struct Uses {
     pub title: String,
     pub named: Vec<String>,
+    /// Whether the body is `expected`, `result` and one equality of both.
+    pub shaped: bool,
+}
+
+/// What a unit reaches.
+#[derive(Default)]
+pub struct Reach {
+    /// The names inside the arguments of calls, and behind the names there.
+    pub passed: Vec<Mark>,
+    /// Every path it names, `a::b::c`.
+    pub paths: Vec<String>,
+    /// The line of the first path that does I/O.
+    pub io: Option<usize>,
 }

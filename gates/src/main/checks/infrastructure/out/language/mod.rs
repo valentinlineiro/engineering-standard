@@ -2,6 +2,7 @@
 
 mod arguments;
 mod attributes;
+mod bodies;
 mod doctests;
 mod fragments;
 mod logic;
@@ -10,6 +11,7 @@ mod measures;
 mod names;
 mod parameters;
 mod passing;
+mod paths;
 mod queries;
 mod recognition;
 mod scopes;

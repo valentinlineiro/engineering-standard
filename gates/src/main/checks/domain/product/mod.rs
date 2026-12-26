@@ -37,7 +37,7 @@ pub use parameters::parameters;
 pub use placement::placement;
 pub use shapes::shapes;
 pub use titles::titles;
-pub use wiring::{Implementation, Offered, Uses, Wiring};
+pub use wiring::{Implementation, Offered, Reach, Uses, Wiring};
 
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::shared::{ReadError, is_fixture};

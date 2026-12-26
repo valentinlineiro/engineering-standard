@@ -1,7 +1,9 @@
 //! What a source declares and passes around, by the query of the adapter.
 
+use super::bodies::is_shaped;
 use super::fragments::Fragment;
 use super::passing::Passing;
+use super::paths::reach;
 use super::queries::{Captured, Searched, captured};
 use super::recognition::is_test_function;
 use super::syntax::{Source, children, descendants, last_segment, text};
@@ -35,7 +37,7 @@ pub(super) fn wiring(fragments: &[Fragment]) -> Result<Wiring, ReadError> {
         mut wiring,
         passing,
     } = read;
-    wiring.passed = passing.followed();
+    wiring.reach.passed = passing.followed();
     Ok(wiring)
 }
 
@@ -45,6 +47,7 @@ impl Read {
             "arguments" => self.passing.arguments(capture),
             "binding" => self.passing.binding(capture),
             "function" => self.function(capture),
+            "use" | "path" => reach(&mut self.wiring.reach, capture),
             "implementation" => {
                 let found = implementation(capture);
                 self.wiring.implementations.extend(found);
@@ -65,10 +68,11 @@ impl Read {
         self.wiring.offered.exports.extend(export(capture.source()));
         if is_test_function(capture.source()) {
             let body = node.child_by_field_name("body");
-            let named = body.map(|node| every_name(Source { node, code }));
+            let spoken = body.map(|node| every_name(Source { node, code }));
             self.wiring.tests.push(Uses {
                 title: own_name(capture.source()).unwrap_or_default(),
-                named: named.unwrap_or_default(),
+                named: spoken.unwrap_or_default(),
+                shaped: is_shaped(capture.source()),
             });
         }
     }

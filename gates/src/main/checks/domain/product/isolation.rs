@@ -95,7 +95,7 @@ fn adapted(asked: Judged<'_>) -> Vec<Violation> {
 
 fn passed(asked: &Judged<'_>) -> Vec<(usize, String)> {
     let adapters = adapters(asked);
-    let passed = asked.unit.facts.declared.wiring.passed.iter();
+    let passed = asked.unit.facts.declared.wiring.reach.passed.iter();
     passed
         .filter(|found| adapters.contains(found.text.as_str()))
         .map(|found| (found.line, format!("`{}` is no double", found.text)))
