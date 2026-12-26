@@ -3,6 +3,7 @@
 use super::fragments::fragments;
 use super::marks::marks;
 use super::names::names;
+use super::parameters::parameters;
 use super::recognition::tests;
 use super::shapes::declarations;
 use crate::checks::domain::product::{Declared, Facts, Shape, Tests};
@@ -11,23 +12,31 @@ use tree_sitter::Node;
 
 const FORMATTER: [&str; 2] = ["rustfmt", "rustfmt_skip"];
 
-pub(super) type Source<'held> = (Node<'held>, &'held str);
+#[derive(Clone, Copy)]
+pub(super) struct Source<'held> {
+    pub node: Node<'held>,
+    pub code: &'held str,
+}
 
 pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     let fragments = fragments(text)?;
     let root = fragments[0].tree.root_node();
     let sources: Vec<Source> = descendants(root)
         .into_iter()
-        .map(|node| (node, text))
+        .map(|node| Source { node, code: text })
         .collect();
     let marked = marks(&fragments)?;
     Ok(Facts {
         declared: Declared {
             names: names(&fragments)?,
+            parameters: parameters(&fragments)?,
             ..declarations(&fragments)?
         },
         marks: marked.marks,
-        shape: shape((root, &sources)),
+        shape: shape(Rooted {
+            root,
+            sources: &sources,
+        }),
         tests: Tests {
             cases: marked.cases,
             ..tests(&sources)
@@ -35,8 +44,13 @@ pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     })
 }
 
-fn shape(asked: (Node<'_>, &[Source<'_>])) -> Shape {
-    let (root, sources) = asked;
+struct Rooted<'held> {
+    root: Node<'held>,
+    sources: &'held [Source<'held>],
+}
+
+fn shape(asked: Rooted<'_>) -> Shape {
+    let Rooted { root, sources } = asked;
     Shape {
         declares_only: children(root).into_iter().all(declares),
         silences_formatter: sources.iter().copied().any(silences),
@@ -62,7 +76,7 @@ pub(super) fn children(node: Node<'_>) -> Vec<Node<'_>> {
 }
 
 pub(super) fn text(source: Source<'_>) -> &str {
-    let (node, text) = source;
+    let Source { node, code: text } = source;
     node.utf8_text(text.as_bytes()).unwrap_or_default()
 }
 
@@ -86,18 +100,23 @@ fn declares(node: Node<'_>) -> bool {
 
 /// `rustfmt::skip` in an attribute or a macro body, or its old spelling.
 fn silences(source: Source<'_>) -> bool {
-    if source.0.kind() != "identifier" {
+    if source.node.kind() != "identifier" {
         return false;
     }
-    let next = source.0.next_sibling();
+    let next = source.node.next_sibling();
     let skipped = next.and_then(|colons| colons.next_sibling());
-    let skipped = skipped.is_some_and(|name| text((name, source.1)) == "skip");
+    let skipped = skipped.is_some_and(|name| {
+        text(Source {
+            node: name,
+            code: source.code,
+        }) == "skip"
+    });
     text(source) == FORMATTER[1] || (text(source) == FORMATTER[0] && skipped)
 }
 
 /// The path of `#[path]` or `include!`, empty when it is not a plain string.
 fn pulls(source: Source<'_>) -> Option<String> {
-    match source.0.kind() {
+    match source.node.kind() {
         "attribute_item" => named_path(text(source)),
         "macro_invocation" => included(source),
         _ => None,
@@ -112,9 +131,9 @@ fn named_path(attribute: &str) -> Option<String> {
 }
 
 fn included(source: Source<'_>) -> Option<String> {
-    let (node, code) = source;
+    let Source { node, code } = source;
     let name = node.child_by_field_name("macro")?;
-    if last_segment(text((name, code))) != "include" {
+    if last_segment(text(Source { node: name, code })) != "include" {
         return None;
     }
     let body = text(source).split_once('!')?.1.trim();

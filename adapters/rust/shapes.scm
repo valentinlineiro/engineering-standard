@@ -2,4 +2,5 @@
 ; implementation block for it; an interface is a trait.
 [(struct_item) (enum_item) (union_item)] @type
 (impl_item) @block
+(type_item) @alias
 (trait_item) @interface

@@ -20,15 +20,32 @@ fn broken(record: &Record) -> Option<Violation> {
         return None;
     }
     let Some(text) = record.after.as_ref() else {
-        return Some(finding((record, "accepted record deleted or renamed")));
+        return Some(finding(Broken {
+            record,
+            message: "accepted record deleted or renamed",
+        }));
     };
     let kept = text == &record.before;
-    let allowed = kept || retired((&before, &version(text)));
-    (!allowed).then(|| finding((record, "accepted record edited")))
+    let allowed = kept
+        || retired(Versions {
+            before: &before,
+            after: &version(text),
+        });
+    (!allowed).then(|| {
+        finding(Broken {
+            record,
+            message: "accepted record edited",
+        })
+    })
 }
 
-fn finding(found: (&Record, &str)) -> Violation {
-    let (record, message) = found;
+struct Broken<'held> {
+    record: &'held Record,
+    message: &'held str,
+}
+
+fn finding(found: Broken<'_>) -> Violation {
+    let Broken { record, message } = found;
     let found = Finding {
         path: &record.path,
         message: message.to_string(),
@@ -36,8 +53,13 @@ fn finding(found: (&Record, &str)) -> Violation {
     found.under("DOC-5")
 }
 
-fn retired(versions: (&Version, &Version)) -> bool {
-    let (before, after) = versions;
+struct Versions<'held> {
+    before: &'held Version<'held>,
+    after: &'held Version<'held>,
+}
+
+fn retired(versions: Versions<'_>) -> bool {
+    let Versions { before, after } = versions;
     let status = after.status.as_str();
     let number = status.strip_prefix(&REPLACED.to_lowercase());
     let replaced = number.is_some_and(|digits| !digits.is_empty() && is_digits(digits));

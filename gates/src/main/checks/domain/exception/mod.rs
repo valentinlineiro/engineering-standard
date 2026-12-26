@@ -1,7 +1,7 @@
 mod apply;
 mod policy;
 
-pub use apply::applied;
+pub use apply::{Applying, applied};
 pub use policy::{Policy, policy};
 
 use crate::checks::domain::coverage::assess::Window;
@@ -29,26 +29,41 @@ pub struct Waiver<'held> {
     pub reason: &'held str,
 }
 
-type Text<'held> = (usize, &'held str);
+/// A line of the file and its number.
+struct Text<'held> {
+    number: usize,
+    line: &'held str,
+}
 
 /// EXC-1: the lines that are not written as a line must be.
 pub fn malformed(register: &Register, window: &Window) -> Report {
     let found = written(register).filter_map(|text| {
+        let number = text.number;
         let fault = match fields(text) {
             None => Some("not four fields".to_string()),
-            Some(line) => fault((&line, register, window)),
+            Some(line) => fault(Stated {
+                line: &line,
+                register,
+                window,
+            }),
         };
-        fault.map(|what| (text.0, what))
+        fault.map(|what| (number, what))
     });
-    report(("EXC-1", found.collect()))
+    report(Faults {
+        rule: "EXC-1",
+        lines: found.collect(),
+    })
 }
 
 /// EXC-2: the lines whose date has passed.
 pub fn expired(register: &Register, window: &Window) -> Report {
     let lines = written(register).filter_map(fields);
-    let past = lines.filter(|line| has_passed((line, window)));
+    let past = lines.filter(|line| has_passed(Aged { line, window }));
     let found = past.map(|line| (line.number, format!("{} has passed", line.waiver.date)));
-    report(("EXC-2", found.collect()))
+    report(Faults {
+        rule: "EXC-2",
+        lines: found.collect(),
+    })
 }
 
 /// Whether a rule without a check accepts a line cannot be told.
@@ -61,12 +76,15 @@ pub fn unassessed(register: &Register) -> Option<ReadError> {
 
 fn written(register: &Register) -> impl Iterator<Item = Text<'_>> {
     let lines = register.lines.iter().enumerate();
-    let numbered = lines.map(|(index, line)| (index + 1, line.trim_end_matches('\r')));
-    numbered.filter(|text| !text.1.is_empty())
+    let numbered = lines.map(|(index, line)| Text {
+        number: index + 1,
+        line: line.trim_end_matches('\r'),
+    });
+    numbered.filter(|text| !text.line.is_empty())
 }
 
 fn fields(text: Text<'_>) -> Option<Line<'_>> {
-    let (number, line) = text;
+    let Text { number, line } = text;
     let parts: Vec<&str> = line.split('\t').collect();
     let [rule, subject, date, reason] = parts[..] else {
         return None;
@@ -79,8 +97,18 @@ fn fields(text: Text<'_>) -> Option<Line<'_>> {
     })
 }
 
-fn fault(asked: (&Line, &Register, &Window)) -> Option<String> {
-    let (line, register, window) = asked;
+struct Stated<'held> {
+    line: &'held Line<'held>,
+    register: &'held Register,
+    window: &'held Window,
+}
+
+fn fault(asked: Stated<'_>) -> Option<String> {
+    let Stated {
+        line,
+        register,
+        window,
+    } = asked;
     if line.waiver.reason.trim().is_empty() {
         return Some("no reason".to_string());
     }
@@ -88,11 +116,25 @@ fn fault(asked: (&Line, &Register, &Window)) -> Option<String> {
         let known = register.checked.contains(&line.rule);
         return known.then(|| format!("{} accepts no exception", line.rule));
     };
-    dated((line, &policy, window))
+    dated(Dated {
+        line,
+        policy: &policy,
+        window,
+    })
 }
 
-fn dated(asked: (&Line, &Policy, &Window)) -> Option<String> {
-    let (line, policy, window) = asked;
+struct Dated<'held> {
+    line: &'held Line<'held>,
+    policy: &'held Policy,
+    window: &'held Window,
+}
+
+fn dated(asked: Dated<'_>) -> Option<String> {
+    let Dated {
+        line,
+        policy,
+        window,
+    } = asked;
     let dated = line.waiver.date != NO_DATE;
     if dated && !is_date(line.waiver.date) {
         Some("the date is not YYYY-MM-DD or -".to_string())
@@ -106,13 +148,23 @@ fn dated(asked: (&Line, &Policy, &Window)) -> Option<String> {
     }
 }
 
-fn has_passed(asked: (&Line, &Window)) -> bool {
-    let (line, window) = asked;
+struct Aged<'held> {
+    line: &'held Line<'held>,
+    window: &'held Window,
+}
+
+fn has_passed(asked: Aged<'_>) -> bool {
+    let Aged { line, window } = asked;
     is_date(line.waiver.date) && line.waiver.date < window.today.as_str()
 }
 
-fn report(found: (&'static str, Vec<(usize, String)>)) -> Report {
-    let (rule, lines) = found;
+struct Faults {
+    rule: &'static str,
+    lines: Vec<(usize, String)>,
+}
+
+fn report(found: Faults) -> Report {
+    let Faults { rule, lines } = found;
     let violations = lines.into_iter().map(|(number, what)| {
         let message = format!("line {number}: {what}");
         Finding {

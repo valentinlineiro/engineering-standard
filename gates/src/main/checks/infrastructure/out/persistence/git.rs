@@ -1,6 +1,7 @@
 use super::super::process::fed;
 pub(super) use super::super::process::unreadable;
 use crate::checks::domain::shared::ReadError;
+use crate::checks::infrastructure::out::process::Feeding;
 use std::path::Path;
 use std::process::Command;
 
@@ -21,7 +22,10 @@ impl Git<'_> {
     pub fn blobs(&self, objects: &[&str]) -> Result<Vec<Vec<u8>>, ReadError> {
         let mut git = Command::new("git");
         git.arg("-C").arg(self.0).args(["cat-file", "--batch"]);
-        let output = fed((git, objects.join("\n")))?;
+        let output = fed(Feeding {
+            command: git,
+            text: objects.join("\n"),
+        })?;
         let mut rest = output.as_slice();
         let mut contents = Vec::with_capacity(objects.len());
         for _ in objects {

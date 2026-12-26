@@ -2,7 +2,7 @@
 
 use super::attributes::said;
 use super::fragments::Fragment;
-use super::queries::{Captured, captured};
+use super::queries::{Captured, Searched, captured};
 use super::syntax::{Source, text};
 use crate::checks::domain::product::{Mark, Marks};
 use crate::checks::domain::shared::ReadError;
@@ -31,7 +31,10 @@ pub(super) struct Marked {
 
 pub(super) fn marks(fragments: &[Fragment]) -> Result<Marked, ReadError> {
     let mut found = Marked::default();
-    for capture in captured((QUERY, fragments))? {
+    for capture in captured(Searched {
+        written: QUERY,
+        fragments,
+    })? {
         let mark = || mark(&capture);
         match capture.name.as_str() {
             "silenced" => found.marks.suppressions.push(mark()),
@@ -58,7 +61,7 @@ fn mark(capture: &Captured<'_>) -> Mark {
 
 /// A number other than 0 and 1 that no name holds: `held.2` is not one.
 fn is_unnamed(source: Source<'_>) -> bool {
-    let (node, _) = source;
+    let Source { node, code: _ } = source;
     !is_index(node) && !is_named(node) && !is_unit_value(text(source))
 }
 

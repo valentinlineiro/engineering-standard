@@ -1,4 +1,4 @@
-use crate::kit::{Page, Repo, conformant, messages, violation};
+use crate::kit::{Line, Page, Repo, conformant, messages, violation};
 
 fn linking(target: &str) -> Repo {
     let page = Page {
@@ -10,7 +10,11 @@ fn linking(target: &str) -> Repo {
 
 #[test]
 fn shouldReportLinkWhenTargetIsAbsent() {
-    let expected = vec![violation(("DOC-3", "docs/notes.md", "broken link gone.md"))];
+    let expected = vec![violation(Line {
+        rule: "DOC-3",
+        path: "docs/notes.md",
+        message: "broken link gone.md",
+    })];
     let result = linking("gone.md").violations();
     assert_eq!(result, expected);
 }

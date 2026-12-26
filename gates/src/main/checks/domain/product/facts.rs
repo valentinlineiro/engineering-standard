@@ -14,15 +14,45 @@ pub struct Declared {
     /// The types it declares and the blocks that add to them.
     pub parts: Vec<Part>,
     pub interfaces: Vec<Interface>,
+    /// The parameters that may break PAR-1.
+    pub parameters: Vec<Parameter>,
+}
+
+pub struct Parameter {
+    pub line: usize,
+    pub text: String,
+    pub fault: Fault,
+    /// The interface whose implementation holds the signature.
+    pub imposed: Option<String>,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Fault {
+    Boolean,
+    Optional,
+    Variadic,
+    Inline,
+    Mutated,
+    /// The only parameter, of this named type: a tuple if that is what it names.
+    Named(String),
 }
 
 /// A declaration of a type, or an implementation block for one.
 pub struct Part {
     pub name: String,
     pub line: usize,
-    /// Whether it is the declaration of the type.
-    pub declares: bool,
+    pub kind: Kind,
     pub weight: Weight,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Kind {
+    /// An implementation block.
+    Block,
+    /// The declaration of a type.
+    Type,
+    /// A type that is a tuple behind a name: an alias or a tuple struct.
+    Tuple,
 }
 
 #[derive(Clone, Copy, Default)]

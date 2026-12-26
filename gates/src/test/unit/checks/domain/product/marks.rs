@@ -1,9 +1,17 @@
 use super::product;
 use gate::checks::domain::product::marks;
 
+struct Written<'held> {
+    path: &'held str,
+    text: &'held str,
+}
+
 /// The rule and line of each mark of a unit at this path with this text.
-fn said(found: (&str, &str)) -> Vec<String> {
-    let violations = marks(&product(&[found])).violations.into_iter();
+fn said(found: Written<'_>) -> Vec<String> {
+    let Written { path, text } = found;
+    let violations = marks(&product(&[(found.path, found.text)]))
+        .violations
+        .into_iter();
     let line = |message: &str| message.split(':').next().unwrap_or_default().to_string();
     violations
         .map(|found| format!("{} {}", found.rule, line(&found.message)))
@@ -11,11 +19,17 @@ fn said(found: (&str, &str)) -> Vec<String> {
 }
 
 fn production(text: &str) -> Vec<String> {
-    said(("src/main/a.rs", text))
+    said(Written {
+        path: "src/main/a.rs",
+        text,
+    })
 }
 
 fn tested(text: &str) -> Vec<String> {
-    said(("src/test/unit/a.rs", text))
+    said(Written {
+        path: "src/test/unit/a.rs",
+        text,
+    })
 }
 
 #[test]

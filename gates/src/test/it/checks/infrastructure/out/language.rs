@@ -16,29 +16,44 @@ fn unit(text: &str) -> Unit {
     }
 }
 
-fn unformatted(found: (&str, &str)) -> Option<Vec<String>> {
-    let formatter = Rust::new(empty(found.0));
-    formatter.unformatted(&[unit(found.1)]).ok()
+struct Sample<'held> {
+    root: &'held str,
+    text: &'held str,
+}
+
+fn unformatted(found: Sample<'_>) -> Option<Vec<String>> {
+    let Sample { root, text } = found;
+    let formatter = Rust::new(empty(root));
+    formatter.unformatted(&[unit(text)]).ok()
 }
 
 #[test]
 fn shouldNameTheUnitWhenRustfmtWouldChangeIt() {
     let expected = Some(vec!["p/src/a.rs".to_string()]);
-    let result = unformatted(("changed", "fn  a(){}\n"));
+    let result = unformatted(Sample {
+        root: "changed",
+        text: "fn  a(){}\n",
+    });
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldNameNothingWhenTheUnitIsFormatted() {
     let expected = Some(Vec::new());
-    let result = unformatted(("formatted", "mod gone;\n\nfn a() {}\n"));
+    let result = unformatted(Sample {
+        root: "formatted",
+        text: "mod gone;\n\nfn a() {}\n",
+    });
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldNotAssessWhenTheUnitDoesNotParse() {
     let expected = None;
-    let result = unformatted(("unparsed", "fn {\n"));
+    let result = unformatted(Sample {
+        root: "unparsed",
+        text: "fn {\n",
+    });
     assert_eq!(result, expected);
 }
 

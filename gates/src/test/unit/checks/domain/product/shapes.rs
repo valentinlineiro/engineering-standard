@@ -13,8 +13,13 @@ fn production(text: &str) -> Vec<String> {
     said(&[("src/main/a.rs", text)])
 }
 
-fn methods(found: (&str, usize)) -> String {
-    let (head, count) = found;
+struct Block<'held> {
+    head: &'held str,
+    count: usize,
+}
+
+fn methods(found: Block<'_>) -> String {
+    let Block { head, count } = found;
     let methods: String = (0..count)
         .map(|at| format!("    pub fn m{at}0() {{}}\n"))
         .collect();
@@ -37,7 +42,11 @@ fn shouldReportTypeWhenItHasFiveFields() {
 #[test]
 fn shouldPassTypeWhenItIsWithinEveryLimit() {
     let expected: Vec<String> = Vec::new();
-    let text = "struct Held(u8, u8, u8, u8);\n".to_string() + &methods(("impl Held", 5));
+    let text = "struct Held(u8, u8, u8, u8);\n".to_string()
+        + &methods(Block {
+            head: "impl Held",
+            count: 5,
+        });
     let result = production(&(text + "impl Held {\n    fn hidden() {}\n}\n"));
     assert_eq!(result, expected);
 }
@@ -45,8 +54,11 @@ fn shouldPassTypeWhenItIsWithinEveryLimit() {
 #[test]
 fn shouldReportTypeWhenItsImplsAddSixPublicMethods() {
     let expected = vec!["CLS-1 src/main/a.rs".to_string()];
-    let own =
-        "pub struct Held<Value>(Value);\n".to_string() + &methods(("impl<Value> Held<Value>", 3));
+    let own = "pub struct Held<Value>(Value);\n".to_string()
+        + &methods(Block {
+            head: "impl<Value> Held<Value>",
+            count: 3,
+        });
     let other = "impl<Value> Show for a::Held<Value> {\n    fn one() {}\n    fn two() {}\n    fn three() {}\n}\n";
     let result = said(&[("src/main/a.rs", &own), ("src/main/b.rs", other)]);
     assert_eq!(result, expected);
@@ -64,7 +76,11 @@ fn shouldReportTypeWhenItPassesAHundredLines() {
 #[test]
 fn shouldPassTypeWhenANamesakeHoldsTheBlock() {
     let expected: Vec<String> = Vec::new();
-    let text = "struct Held;\n".to_string() + &methods(("impl Held", 3));
+    let text = "struct Held;\n".to_string()
+        + &methods(Block {
+            head: "impl Held",
+            count: 3,
+        });
     let result = said(&[("src/main/a.rs", &text), ("src/main/b.rs", &text)]);
     assert_eq!(result, expected);
 }

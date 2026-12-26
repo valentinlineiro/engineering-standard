@@ -1,9 +1,9 @@
 //! The types and interfaces a source declares, by the query of the adapter.
 
 use super::fragments::Fragment;
-use super::queries::{Captured, captured};
-use super::syntax::{children, descendants, last_segment, text};
-use crate::checks::domain::product::{Declared, Interface, Part, Weight};
+use super::queries::{Captured, Searched, captured};
+use super::syntax::{Source, children, descendants, last_segment, text};
+use crate::checks::domain::product::{Declared, Interface, Kind, Part, Weight};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
@@ -14,10 +14,14 @@ const WRAPPERS: &[&str] = &["generic_type", "reference_type"];
 
 pub(super) fn declarations(fragments: &[Fragment]) -> Result<Declared, ReadError> {
     let mut found = Declared::default();
-    for capture in captured((QUERY, fragments))? {
+    for capture in captured(Searched {
+        written: QUERY,
+        fragments,
+    })? {
         match capture.name.as_str() {
             "interface" => found.interfaces.push(interface(&capture)),
             "block" => found.parts.extend(block(&capture)),
+            "alias" => found.parts.extend(alias(&capture)),
             _ => found.parts.extend(declared(&capture)),
         }
     }
@@ -25,12 +29,12 @@ pub(super) fn declarations(fragments: &[Fragment]) -> Result<Declared, ReadError
 }
 
 fn declared(capture: &Captured<'_>) -> Option<Part> {
-    let (node, code) = capture.source();
+    let Source { node, code } = capture.source();
     let name = node.child_by_field_name("name")?;
     Some(Part {
-        name: text((name, code)).to_string(),
+        name: text(Source { node: name, code }).to_string(),
         line: capture.line(),
-        declares: true,
+        kind: kind(node),
         weight: Weight {
             fields: fields(node),
             methods: 0,
@@ -39,16 +43,36 @@ fn declared(capture: &Captured<'_>) -> Option<Part> {
     })
 }
 
+fn kind(declaration: Node<'_>) -> Kind {
+    let body = declaration.child_by_field_name("body");
+    let ordered = body.is_some_and(|body| body.kind() == "ordered_field_declaration_list");
+    let tuple = declaration.kind() == "struct_item" && ordered && fields(declaration) > 1;
+    if tuple { Kind::Tuple } else { Kind::Type }
+}
+
+/// An alias counts only when what it names is a tuple.
+fn alias(capture: &Captured<'_>) -> Option<Part> {
+    let Source { node, code } = capture.source();
+    let aliased = node.child_by_field_name("type")?;
+    let name = node.child_by_field_name("name")?;
+    (aliased.kind() == "tuple_type").then(|| Part {
+        name: text(Source { node: name, code }).to_string(),
+        line: capture.line(),
+        kind: Kind::Tuple,
+        weight: Weight::default(),
+    })
+}
+
 fn block(capture: &Captured<'_>) -> Option<Part> {
-    let (node, code) = capture.source();
+    let Source { node, code } = capture.source();
     let mut named = node.child_by_field_name("type")?;
     while WRAPPERS.contains(&named.kind()) {
         named = named.child_by_field_name("type")?;
     }
     Some(Part {
-        name: last_segment(text((named, code))).to_string(),
+        name: last_segment(text(Source { node: named, code })).to_string(),
         line: capture.line(),
-        declares: false,
+        kind: Kind::Block,
         weight: Weight {
             fields: 0,
             methods: public_methods(node),
@@ -68,10 +92,12 @@ fn public_methods(block: Node<'_>) -> usize {
 }
 
 fn interface(capture: &Captured<'_>) -> Interface {
-    let (node, code) = capture.source();
+    let Source { node, code } = capture.source();
     let name = node.child_by_field_name("name");
     Interface {
-        name: name.map_or_else(String::new, |name| text((name, code)).to_string()),
+        name: name.map_or_else(String::new, |name| {
+            text(Source { node: name, code }).to_string()
+        }),
         line: capture.line(),
         methods: members(node).len(),
     }

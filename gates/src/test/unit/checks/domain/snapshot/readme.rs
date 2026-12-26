@@ -1,4 +1,4 @@
-use crate::kit::{self, Page, Repo, conformant, messages, violation};
+use crate::kit::{self, Line, Page, Repo, conformant, messages, violation};
 
 fn readme(text: String) -> Repo {
     let page = Page {
@@ -17,40 +17,44 @@ fn shouldReportNothingWhenRepositoryConforms() {
 
 #[test]
 fn shouldReportMissingSectionWhenContributingIsAbsent() {
-    let expected = vec![violation((
-        "DOC-1",
-        "README.md",
-        "missing section Contributing",
-    ))];
+    let expected = vec![violation(Line {
+        rule: "DOC-1",
+        path: "README.md",
+        message: "missing section Contributing",
+    })];
     let result = readme(kit::README.replace("## Contributing", "## Helping")).violations();
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportLongDescriptionWhenItReaches120Characters() {
-    let expected = vec![violation((
-        "DOC-1",
-        "README.md",
-        "short description of 120 characters or more",
-    ))];
+    let expected = vec![violation(Line {
+        rule: "DOC-1",
+        path: "README.md",
+        message: "short description of 120 characters or more",
+    })];
     let result = readme(kit::README.replace("Does things.", &"a".repeat(120))).violations();
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportOwnerWhenLicenseHasOnlyAnIdentifier() {
-    let expected = vec![violation((
-        "DOC-1",
-        "README.md",
-        "License lacks an identifier or an owner",
-    ))];
+    let expected = vec![violation(Line {
+        rule: "DOC-1",
+        path: "README.md",
+        message: "License lacks an identifier or an owner",
+    })];
     let result = readme(kit::README.replace("MIT © Ada", "MIT")).violations();
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportOrderWhenLicenseIsNotLast() {
-    let expected = vec![violation(("DOC-1", "README.md", "License is not last"))];
+    let expected = vec![violation(Line {
+        rule: "DOC-1",
+        path: "README.md",
+        message: "License is not last",
+    })];
     let result = readme(format!("{}\n## Extra\n\nText.\n", kit::README)).violations();
     assert_eq!(result, expected);
 }
@@ -58,8 +62,16 @@ fn shouldReportOrderWhenLicenseIsNotLast() {
 #[test]
 fn shouldRequireInstallAndUsageWhenRepositoryHasCode() {
     let expected = vec![
-        violation(("DOC-1", "README.md", "missing section Install")),
-        violation(("DOC-1", "README.md", "missing section Usage")),
+        violation(Line {
+            rule: "DOC-1",
+            path: "README.md",
+            message: "missing section Install",
+        }),
+        violation(Line {
+            rule: "DOC-1",
+            path: "README.md",
+            message: "missing section Usage",
+        }),
     ];
     let result = conformant().with_path("app/src/main.rs").violations();
     assert_eq!(result, expected);
@@ -72,11 +84,11 @@ fn long_readme() -> String {
 
 #[test]
 fn shouldRequireTableOfContentsWhenReadmeReaches100Lines() {
-    let expected = vec![violation((
-        "DOC-1",
-        "README.md",
-        "missing table of contents",
-    ))];
+    let expected = vec![violation(Line {
+        rule: "DOC-1",
+        path: "README.md",
+        message: "missing table of contents",
+    })];
     let result = readme(long_readme()).violations();
     assert_eq!(result, expected);
 }

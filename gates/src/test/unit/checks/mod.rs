@@ -1,3 +1,3 @@
 mod application;
-mod domain;
+pub(crate) mod domain;
 mod infrastructure;

@@ -1,5 +1,5 @@
 use super::changes::Changes;
-use super::check_files::{check_files, group};
+use super::check_files::check_files;
 use super::clock::Clock;
 use super::language::Language;
 use super::repository::Repository;
@@ -7,7 +7,7 @@ use super::rulebook::{Asked, Rulebook};
 use crate::checks::domain::change::Change;
 use crate::checks::domain::contents::binaries;
 use crate::checks::domain::coverage::assess::{Evidence, Line, Ran, assess};
-use crate::checks::domain::exception::applied;
+use crate::checks::domain::exception::{Applying, applied};
 use crate::checks::domain::shared::ReadError;
 
 const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9"];
@@ -44,7 +44,11 @@ impl RunPhase {
         Ok(assess(Evidence {
             phase: asked.phase.clone(),
             book,
-            ran: applied((exceptions, self.ran(asked), &window)),
+            ran: applied(Applying {
+                lines: exceptions,
+                ran: self.ran(asked),
+                window: &window,
+            }),
             window,
         }))
     }
@@ -56,9 +60,18 @@ impl RunPhase {
         let documentation = snapshot.map(|found| found.check());
         let immutable = change.clone().map(Change::check);
         let mut ran = vec![
-            group((DOCUMENTATION, documentation)),
-            group((CHANGE, immutable)),
-            group((CONTROL, change.map(Change::escalations))),
+            Ran {
+                rules: DOCUMENTATION,
+                outcome: documentation,
+            },
+            Ran {
+                rules: CHANGE,
+                outcome: immutable,
+            },
+            Ran {
+                rules: CONTROL,
+                outcome: change.map(Change::escalations),
+            },
             self.contents(),
         ];
         ran.extend(check_files(&self.sources.code));
@@ -67,7 +80,10 @@ impl RunPhase {
 
     fn contents(&self) -> Ran {
         let files = self.sources.code.repository.tracked();
-        group((CONTENTS, files.map(|files| binaries(&files))))
+        Ran {
+            rules: CONTENTS,
+            outcome: files.map(|files| binaries(&files)),
+        }
     }
 
     fn change(&self, asked: &Asked) -> Result<Change, ReadError> {

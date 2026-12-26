@@ -1,4 +1,4 @@
-use crate::kit::{Page, Repo, conformant, messages, violation};
+use crate::kit::{Line, Page, Repo, conformant, messages, violation};
 
 fn notes(words: usize) -> Repo {
     let page = Page {
@@ -10,11 +10,11 @@ fn notes(words: usize) -> Repo {
 
 #[test]
 fn shouldReportLengthWhenDocumentHas2001Words() {
-    let expected = vec![violation((
-        "DOC-9",
-        "docs/notes.md",
-        "2001 words, over 2000",
-    ))];
+    let expected = vec![violation(Line {
+        rule: "DOC-9",
+        path: "docs/notes.md",
+        message: "2001 words, over 2000",
+    })];
     let result = notes(2001).violations();
     assert_eq!(result, expected);
 }

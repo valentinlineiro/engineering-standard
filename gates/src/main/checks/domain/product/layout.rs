@@ -13,23 +13,41 @@ const RESERVED: [&str; 7] = [
     "shared",
 ];
 
+pub struct Scanned<'held> {
+    pub units: &'held [Unit],
+    pub strays: &'held [Stray],
+}
+
 /// LAY-1: a source unit under `src/` that no layout path holds, and whatever
 /// would take code out of its sight.
-pub fn layout(found: (&[Unit], &[Stray])) -> Report {
-    let (units, strays) = found;
+pub fn layout(found: Scanned<'_>) -> Report {
+    let Scanned { units, strays } = found;
     let judged = units.iter().filter(|unit| unit.name().starts_with("src/"));
     let outside = judged.filter(|unit| !unit.facts.shape.declares_only && !is_placed(unit.name()));
-    let outside = outside.map(|unit| violation((&unit.path, "outside the layout")));
-    let strays = strays
-        .iter()
-        .map(|stray| violation((&stray.path, stray.fault)));
+    let outside = outside.map(|unit| {
+        violation(Misplaced {
+            path: &unit.path,
+            message: "outside the layout",
+        })
+    });
+    let strays = strays.iter().map(|stray| {
+        violation(Misplaced {
+            path: &stray.path,
+            message: stray.fault,
+        })
+    });
     Report {
         violations: outside.chain(strays).chain(pulled(units)).collect(),
     }
 }
 
-fn violation(found: (&str, &str)) -> Violation {
-    let (path, message) = found;
+struct Misplaced<'held> {
+    path: &'held str,
+    message: &'held str,
+}
+
+fn violation(found: Misplaced<'_>) -> Violation {
+    let Misplaced { path, message } = found;
     let message = message.to_string();
     Finding { path, message }.under("LAY-1")
 }
@@ -40,18 +58,31 @@ fn pulled(units: &[Unit]) -> Vec<Violation> {
     let mut found = Vec::new();
     for unit in units {
         let strange = unit.facts.shape.pulls.iter().filter(|target| {
-            let target = resolved((&unit.path, target));
+            let target = resolved(Pulled {
+                from: &unit.path,
+                target,
+            });
             !target.is_some_and(|path| known.contains(path.as_str()))
         });
         let message = "takes code from a file that is no unit";
-        found.extend(strange.map(|_| violation((&unit.path, message))));
+        found.extend(strange.map(|_| {
+            violation(Misplaced {
+                path: &unit.path,
+                message,
+            })
+        }));
     }
     found
 }
 
+struct Pulled<'held> {
+    from: &'held str,
+    target: &'held str,
+}
+
 /// The path a unit names, from the folder it sits in.
-fn resolved(asked: (&str, &str)) -> Option<String> {
-    let (from, target) = asked;
+fn resolved(asked: Pulled<'_>) -> Option<String> {
+    let Pulled { from, target } = asked;
     if target.is_empty() {
         return None;
     }
@@ -74,11 +105,21 @@ fn is_placed(name: &str) -> bool {
     let patterns = PATTERNS.lines().filter(|line| !line.starts_with('#'));
     patterns
         .map(|pattern| pattern.split('/').collect::<Vec<_>>())
-        .any(|pattern| matches((&pattern, &segments)))
+        .any(|pattern| {
+            matches(Segments {
+                pattern: &pattern,
+                segments: &segments,
+            })
+        })
 }
 
-fn matches(asked: (&[&str], &[&str])) -> bool {
-    let (pattern, segments) = asked;
+struct Segments<'held> {
+    pattern: &'held [&'held str],
+    segments: &'held [&'held str],
+}
+
+fn matches(asked: Segments<'_>) -> bool {
+    let Segments { pattern, segments } = asked;
     let Some((wanted, pattern)) = pattern.split_first() else {
         return segments.is_empty();
     };
@@ -93,5 +134,5 @@ fn matches(asked: (&[&str], &[&str])) -> bool {
         "<name>" => !RESERVED.contains(segment),
         literal => literal == *segment,
     };
-    fits && matches((pattern, segments))
+    fits && matches(Segments { pattern, segments })
 }

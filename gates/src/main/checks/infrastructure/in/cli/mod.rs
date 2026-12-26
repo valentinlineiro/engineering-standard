@@ -24,20 +24,28 @@ pub fn serve(checks: Checks) -> ExitCode {
     let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
     match words.as_slice() {
         ["docs"] => answer(mapper::outcome(checks.documentation.run())),
-        other => answer(dispatched((&checks, other))),
+        other => answer(dispatched(Command {
+            checks: &checks,
+            words: other,
+        })),
     }
 }
 
-fn dispatched(asked: (&Checks, &[&str])) -> mapper::Outcome {
-    let (checks, words) = asked;
+struct Command<'held> {
+    checks: &'held Checks,
+    words: &'held [&'held str],
+}
+
+fn dispatched(asked: Command<'_>) -> mapper::Outcome {
+    let Command { checks, words } = asked;
     match assessment::asked(words) {
         Some(run) => assessment::printed(checks.phase.run(&run)),
         None => compared(asked),
     }
 }
 
-fn compared(asked: (&Checks, &[&str])) -> mapper::Outcome {
-    let (checks, words) = asked;
+fn compared(asked: Command<'_>) -> mapper::Outcome {
+    let Command { checks, words } = asked;
     match words {
         ["change", "--base", base] => mapper::outcome(checks.change.run(base)),
         ["control", "--base", base] => mapper::outcome(checks.control.run(base)),

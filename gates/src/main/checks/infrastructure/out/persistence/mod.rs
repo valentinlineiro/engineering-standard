@@ -5,6 +5,7 @@ pub mod markdown;
 mod standard;
 pub mod tables;
 
+use contents::Wanted;
 pub use history::GitHistory;
 pub use standard::GitStandard;
 
@@ -30,7 +31,10 @@ impl GitRepository {
 impl Repository for GitRepository {
     fn snapshot(&self) -> Result<Snapshot, ReadError> {
         let wanted = |path: &str| is_document(path) || path == JOURNEYS;
-        let (paths, texts) = contents::texts((&self.root, wanted))?;
+        let (paths, texts) = contents::texts(Wanted {
+            root: &self.root,
+            wanted,
+        })?;
         let (journeys, documents): (Vec<_>, Vec<_>) = texts
             .into_iter()
             .partition(|source| source.path == JOURNEYS);

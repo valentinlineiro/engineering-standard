@@ -13,9 +13,20 @@ pub(super) struct Fragment {
     pub byte: usize,
 }
 
+/// Code to parse, and where it starts in the source.
+struct Body<'held> {
+    code: &'held str,
+    row: usize,
+    byte: usize,
+}
+
 /// The whole source first.
 pub(super) fn fragments(code: &str) -> Result<Vec<Fragment>, ReadError> {
-    let mut found = vec![parsed((code, (0, 0)))?];
+    let mut found = vec![parsed(Body {
+        code,
+        row: 0,
+        byte: 0,
+    })?];
     let mut at = 0;
     while let Some(outer) = found.get(at) {
         let inner = macros(outer)?;
@@ -25,8 +36,8 @@ pub(super) fn fragments(code: &str) -> Result<Vec<Fragment>, ReadError> {
     Ok(found)
 }
 
-fn parsed(asked: (&str, (usize, usize))) -> Result<Fragment, ReadError> {
-    let (code, (row, byte)) = asked;
+fn parsed(asked: Body<'_>) -> Result<Fragment, ReadError> {
+    let Body { code, row, byte } = asked;
     let failed = |message: &str| ReadError {
         message: message.to_string(),
     };
@@ -49,12 +60,12 @@ fn macros(fragment: &Fragment) -> Result<Vec<Fragment>, ReadError> {
     let bodies = nodes.filter(|node| is_body(*node));
     let inner = bodies.filter_map(|body| {
         let between = body.start_byte() + 1..body.end_byte().saturating_sub(1);
-        let start = (
+        let (row, byte) = (
             fragment.row + body.start_position().row,
             fragment.byte + between.start,
         );
         let code = fragment.code.get(between)?;
-        Some(parsed((code, start)))
+        Some(parsed(Body { code, row, byte }))
     });
     inner.collect()
 }

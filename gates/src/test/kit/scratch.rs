@@ -24,11 +24,26 @@ pub fn history(fixture: &str) -> PathBuf {
     );
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).expect("scratch folder");
-    git((&root, &["init", "-q"]));
-    commit((&source.join("before"), &root));
-    git((&root, &["tag", "base"]));
-    git((&root, &["rm", "-rq", "."]));
-    commit((&source.join("after"), &root));
+    git(Run {
+        root: &root,
+        arguments: &["init", "-q"],
+    });
+    commit(Copied {
+        from: &source.join("before"),
+        to: &root,
+    });
+    git(Run {
+        root: &root,
+        arguments: &["tag", "base"],
+    });
+    git(Run {
+        root: &root,
+        arguments: &["rm", "-rq", "."],
+    });
+    commit(Copied {
+        from: &source.join("after"),
+        to: &root,
+    });
     root
 }
 
@@ -37,7 +52,10 @@ pub fn empty(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("gate-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).expect("scratch folder");
-    git((&root, &["init", "-q"]));
+    git(Run {
+        root: &root,
+        arguments: &["init", "-q"],
+    });
     root
 }
 
@@ -46,31 +64,57 @@ pub fn submodule(fixture: &str) -> PathBuf {
     let root = history(fixture);
     let hidden = "[submodule \"sub\"]\n\tpath = rules/sub\n\turl = ./sub\n\tignore = all\n";
     fs::write(root.join(".gitmodules"), hidden).expect("modules file");
-    git((&root, &["add", ".gitmodules"]));
+    git(Run {
+        root: &root,
+        arguments: &["add", ".gitmodules"],
+    });
     let link = "160000,1111111111111111111111111111111111111111,rules/sub";
-    git((&root, &["update-index", "--add", "--cacheinfo", link]));
-    git((&root, &["commit", "-qm", "submodule"]));
+    git(Run {
+        root: &root,
+        arguments: &["update-index", "--add", "--cacheinfo", link],
+    });
+    git(Run {
+        root: &root,
+        arguments: &["commit", "-qm", "submodule"],
+    });
     root
 }
 
-type Copy<'held> = (&'held Path, &'held Path);
-type Run<'held> = (&'held Path, &'held [&'held str]);
-
-fn commit(copy: Copy) {
-    let (from, root) = copy;
-    mirror((from, root));
-    git((root, &["add", "-A"]));
-    git((root, &["commit", "-qm", "state"]));
+struct Copied<'held> {
+    from: &'held Path,
+    to: &'held Path,
 }
 
-fn mirror(copy: Copy) {
-    let (from, to) = copy;
+/// The arguments of a git command and where it runs.
+pub struct Run<'held> {
+    pub root: &'held Path,
+    pub arguments: &'held [&'held str],
+}
+
+fn commit(copy: Copied) {
+    let Copied { from, to: root } = copy;
+    mirror(Copied { from, to: root });
+    git(Run {
+        root,
+        arguments: &["add", "-A"],
+    });
+    git(Run {
+        root,
+        arguments: &["commit", "-qm", "state"],
+    });
+}
+
+fn mirror(copy: Copied) {
+    let Copied { from, to } = copy;
     fs::create_dir_all(to).expect("folder");
     for entry in fs::read_dir(from).expect("fixture folder") {
         let path = entry.expect("fixture entry").path();
         let target = to.join(path.file_name().expect("name"));
         if path.is_dir() {
-            mirror((&path, &target));
+            mirror(Copied {
+                from: &path,
+                to: &target,
+            });
         } else {
             fs::copy(&path, &target).expect("copy");
         }
@@ -78,7 +122,7 @@ fn mirror(copy: Copy) {
 }
 
 pub fn git(run: Run) {
-    let (root, arguments) = run;
+    let Run { root, arguments } = run;
     let mut command = Command::new("git");
     command.arg("-C").arg(root).args(IDENTITY).args(arguments);
     assert!(command.status().expect("git runs").success());

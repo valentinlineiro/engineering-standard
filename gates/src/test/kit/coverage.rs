@@ -17,10 +17,16 @@ pub fn moved(id: &str) -> Rule {
     }
 }
 
-pub fn entry(listed: (&str, &str)) -> Entry {
+pub struct Listed<'held> {
+    pub id: &'held str,
+    pub until: &'held str,
+}
+
+pub fn entry(listed: Listed<'_>) -> Entry {
+    let Listed { id, until } = listed;
     Entry {
-        id: listed.0.to_string(),
-        until: listed.1.to_string(),
+        id: id.to_string(),
+        until: until.to_string(),
     }
 }
 
@@ -75,6 +81,25 @@ pub fn found(evidence: Evidence) -> Vec<(Status, String)> {
     lines.map(|line: Line| (line.status, line.detail)).collect()
 }
 
-pub fn only(line: (Status, &str)) -> Vec<(Status, String)> {
-    vec![(line.0, line.1.to_string())]
+pub struct Said<'held> {
+    pub status: Status,
+    pub detail: &'held str,
+}
+
+pub fn only(line: Said<'_>) -> Vec<(Status, String)> {
+    let Said { status, detail } = line;
+    vec![(status, detail.to_string())]
+}
+
+pub struct Checked<'held> {
+    pub id: &'held str,
+    pub check: Ran,
+}
+
+pub fn with_check(check: Checked<'_>) -> Evidence {
+    let Checked { id, check } = check;
+    Evidence {
+        ran: vec![check],
+        ..evidence(book(vec![rule(id)]))
+    }
 }

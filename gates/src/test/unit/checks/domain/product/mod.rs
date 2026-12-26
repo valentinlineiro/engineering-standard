@@ -2,6 +2,7 @@ mod format;
 mod layout;
 mod marks;
 mod naming;
+mod parameters;
 mod placement;
 mod shapes;
 mod titles;
@@ -15,19 +16,29 @@ use gate::checks::infrastructure::out::language::Rust;
 pub const CODE: &str = "pub fn a() {}\n";
 pub const TEST: &str = "#[test]\nfn shouldAWhenB() {}\n";
 
-pub fn file(found: (&str, &str)) -> Tracked {
+pub struct Staged<'held> {
+    pub path: &'held str,
+    pub text: &'held str,
+}
+
+pub fn file(found: Staged<'_>) -> Tracked {
     Tracked {
-        path: found.0.to_string(),
+        path: found.path.to_string(),
         blob: "0123".to_string(),
         link: false,
-        bytes: found.1.as_bytes().to_vec(),
+        bytes: found.text.as_bytes().to_vec(),
     }
 }
 
 /// The units of a product at the root that holds these files.
 pub fn product(files: &[(&str, &str)]) -> Vec<Unit> {
-    let manifest = file(("Cargo.toml", "edition = \"2024\"\n"));
-    let others = files.iter().map(|found| file(*found));
+    let manifest = file(Staged {
+        path: "Cargo.toml",
+        text: "edition = \"2024\"\n",
+    });
+    let others = files
+        .iter()
+        .map(|&(path, text)| file(Staged { path, text }));
     let tracked: Vec<Tracked> = std::iter::once(manifest).chain(others).collect();
     let found = units(&tracked).expect("units").units.into_iter();
     let language = Rust::new(std::path::PathBuf::new());
@@ -47,7 +58,10 @@ pub fn paths(report: Report) -> Vec<String> {
 }
 
 fn found(files: &[(&str, &str)]) -> Option<Vec<String>> {
-    let tracked: Vec<Tracked> = files.iter().map(|found| file(*found)).collect();
+    let tracked: Vec<Tracked> = files
+        .iter()
+        .map(|&(path, text)| file(Staged { path, text }))
+        .collect();
     let units = units(&tracked).ok()?;
     Some(
         units
@@ -119,9 +133,18 @@ fn shouldKeepTheOuterRootWhenAManifestSitsUnderSrc() {
 fn shouldInheritTheEditionWhenTheWorkspaceNamesIt() {
     let expected = Some("2021".to_string());
     let tracked = [
-        file(("Cargo.toml", "[workspace.package]\nedition = '2021'\n")),
-        file(("p/Cargo.toml", "[package]\nedition.workspace = true\n")),
-        file(("p/src/main/main.rs", CODE)),
+        file(Staged {
+            path: "Cargo.toml",
+            text: "[workspace.package]\nedition = '2021'\n",
+        }),
+        file(Staged {
+            path: "p/Cargo.toml",
+            text: "[package]\nedition.workspace = true\n",
+        }),
+        file(Staged {
+            path: "p/src/main/main.rs",
+            text: CODE,
+        }),
     ];
     let mut found = units(&tracked).expect("units").units;
     let result = found.remove(0).source.edition;

@@ -1,5 +1,6 @@
 pub mod assess;
 mod pending;
+mod verdict;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Rule {

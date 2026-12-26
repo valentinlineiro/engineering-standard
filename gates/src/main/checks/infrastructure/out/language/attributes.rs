@@ -15,15 +15,29 @@ pub(super) fn said(written: &str) -> Said {
     let plain = written.replace("r#", "");
     let words = words(&plain);
     Said {
-        relaxes: asks((&words, relaxes)),
-        skips: asks((&words, ignores)),
-        case: case((&plain, &words)),
+        relaxes: asks(Question {
+            words: &words,
+            says: relaxes,
+        }),
+        skips: asks(Question {
+            words: &words,
+            says: ignores,
+        }),
+        case: case(Attribute {
+            written: &plain,
+            words: &words,
+        }),
     }
 }
 
+struct Question<'held> {
+    words: &'held [&'held str],
+    says: Says,
+}
+
 /// The attribute says it, or a `cfg_attr` adds it.
-fn asks(asked: (&[&str], Says)) -> bool {
-    let (words, says) = asked;
+fn asks(asked: Question<'_>) -> bool {
+    let Question { words, says } = asked;
     let added = words.first() == Some(&"cfg_attr");
     says(words) || (added && (1..words.len()).any(|at| says(&words[at..])))
 }
@@ -45,9 +59,14 @@ fn ignores(words: &[&str]) -> bool {
     }
 }
 
+struct Attribute<'held> {
+    written: &'held str,
+    words: &'held [&'held str],
+}
+
 /// `case::name` of rstest, or the `; "name"` of test_case.
-fn case(asked: (&str, &[&str])) -> Option<String> {
-    let (written, words) = asked;
+fn case(asked: Attribute<'_>) -> Option<String> {
+    let Attribute { written, words } = asked;
     if written.starts_with("case::") {
         return words.get(1).map(|name| name.to_string());
     }

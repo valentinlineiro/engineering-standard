@@ -38,32 +38,53 @@ pub(super) fn tracked(root: &Path) -> Result<Vec<Tracked>, ReadError> {
 
 type Listed = (Vec<String>, Vec<Source>);
 
+pub(super) struct Wanted<'held> {
+    pub(super) root: &'held Path,
+    pub(super) wanted: fn(&str) -> bool,
+}
+
 /// Every staged path, and the text of those the check reads.
-pub(super) fn texts(asked: (&Path, fn(&str) -> bool)) -> Result<Listed, ReadError> {
-    let (root, wanted) = asked;
+pub(super) fn texts(asked: Wanted<'_>) -> Result<Listed, ReadError> {
+    let Wanted { root, wanted } = asked;
     let listed = staged(root)?;
     let entries = listed.split_terminator('\0').filter_map(entry);
     let mut entries: Vec<Entry> = entries.collect();
     entries.dedup_by_key(|found| found.path);
     let paths = entries.iter().map(|found| found.path.to_string());
     let read = entries.iter().filter(|found| wanted(found.path));
-    let sources = sources((root, read.collect()))?;
+    let sources = sources(Staged {
+        root,
+        files: read.collect(),
+    })?;
     Ok((paths.collect(), sources))
 }
 
-fn sources(asked: (&Path, Vec<&Entry>)) -> Result<Vec<Source>, ReadError> {
-    let (root, files) = asked;
+struct Staged<'held> {
+    root: &'held Path,
+    files: Vec<&'held Entry<'held>>,
+}
+
+fn sources(asked: Staged<'_>) -> Result<Vec<Source>, ReadError> {
+    let Staged { root, files } = asked;
     if let Some(link) = files.iter().find(|file| !REGULAR.contains(&file.mode)) {
         return Err(unreadable(format!("{}: symbolic link", link.path)));
     }
     let blobs: Vec<&str> = files.iter().map(|file| file.blob).collect();
     let contents = Git(root).blobs(&blobs)?;
-    let read = files.into_iter().zip(contents).map(source);
+    let read = files
+        .into_iter()
+        .zip(contents)
+        .map(|(file, bytes)| source(Read { file, bytes }));
     read.collect()
 }
 
-fn source(found: (&Entry, Vec<u8>)) -> Result<Source, ReadError> {
-    let (file, bytes) = found;
+struct Read<'held> {
+    file: &'held Entry<'held>,
+    bytes: Vec<u8>,
+}
+
+fn source(found: Read<'_>) -> Result<Source, ReadError> {
+    let Read { file, bytes } = found;
     let path = file.path.to_string();
     let text = String::from_utf8(bytes);
     let text = text.map_err(|error| unreadable(format!("{path}: {error}")))?;
@@ -80,7 +101,9 @@ pub(super) fn exceptions(root: &Path) -> Result<Vec<String>, ReadError> {
     let found: Vec<Entry> = entries.filter(|found| is_exceptions(found.path)).collect();
     match found.as_slice() {
         [] => Ok(Vec::new()),
-        [file] if file.path == EXCEPTIONS && REGULAR.contains(&file.mode) => lines((root, file)),
+        [file] if file.path == EXCEPTIONS && REGULAR.contains(&file.mode) => {
+            lines(Kept { root, file })
+        }
         _ => Err(unreadable("exceptions: not a plain file")),
     }
 }
@@ -101,8 +124,13 @@ fn is_exceptions(path: &str) -> bool {
     path.split('/').next() == Some(EXCEPTIONS)
 }
 
-fn lines(asked: (&Path, &Entry)) -> Result<Vec<String>, ReadError> {
-    let (root, file) = asked;
+struct Kept<'held> {
+    root: &'held Path,
+    file: &'held Entry<'held>,
+}
+
+fn lines(asked: Kept<'_>) -> Result<Vec<String>, ReadError> {
+    let Kept { root, file } = asked;
     let text = Git(root).output(&["cat-file", "blob", file.blob])?;
     Ok(normalized(&text).lines().map(str::to_string).collect())
 }

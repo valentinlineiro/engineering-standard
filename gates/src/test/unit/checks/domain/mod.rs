@@ -2,5 +2,5 @@ mod change;
 mod contents;
 mod coverage;
 mod exception;
-mod product;
+pub(crate) mod product;
 mod snapshot;

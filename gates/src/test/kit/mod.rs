@@ -1,4 +1,5 @@
 pub mod coverage;
+pub mod naming;
 
 use gate::checks::domain::snapshot::{Parts, Snapshot, Violation};
 use gate::checks::infrastructure::out::persistence::markdown::{Source, parse};
@@ -30,7 +31,9 @@ impl Repo {
             ("docs/development.md", DEVELOPMENT),
         ];
         let parts = Parts {
-            documents: pages.map(document).to_vec(),
+            documents: pages
+                .map(|(path, text)| document(Written { path, text }))
+                .to_vec(),
             paths: pages.map(|page| page.0.to_string()).to_vec(),
             journeys: vec!["J-1 A thing is done".to_string()],
         };
@@ -40,7 +43,10 @@ impl Repo {
     pub fn with(mut self, page: Page) -> Self {
         self.parts.documents.retain(|kept| kept.path != page.path);
         self.parts.paths.push(page.path.to_string());
-        self.parts.documents.push(document((page.path, &page.text)));
+        self.parts.documents.push(document(Written {
+            path: page.path,
+            text: &page.text,
+        }));
         self
     }
 
@@ -64,22 +70,30 @@ impl Repo {
     }
 }
 
-type Named<'held> = (&'held str, &'held str);
-pub type Line<'held> = (&'static str, &'held str, &'held str);
+struct Written<'held> {
+    path: &'held str,
+    text: &'held str,
+}
 
-fn document(page: Named) -> gate::checks::domain::snapshot::Document {
+pub struct Line<'held> {
+    pub rule: &'static str,
+    pub path: &'held str,
+    pub message: &'held str,
+}
+
+fn document(page: Written<'_>) -> gate::checks::domain::snapshot::Document {
     let source = Source {
-        path: page.0.to_string(),
-        text: page.1.to_string(),
+        path: page.path.to_string(),
+        text: page.text.to_string(),
     };
     parse(source)
 }
 
 pub fn violation(line: Line) -> Violation {
     Violation {
-        rule: line.0,
-        path: line.1.to_string(),
-        message: line.2.to_string(),
+        rule: line.rule,
+        path: line.path.to_string(),
+        message: line.message.to_string(),
         subject: String::new(),
     }
 }

@@ -2,7 +2,7 @@ use super::BINARY;
 use crate::doubles::clock::FixedClock;
 use gate::checks::application::clock::Clock;
 use gate::checks::domain::coverage::assess::Ran;
-use gate::checks::domain::exception::applied;
+use gate::checks::domain::exception::{Applying, applied};
 use gate::checks::domain::shared::{ReadError, Report, Violation};
 
 fn found(subject: &str) -> Violation {
@@ -30,10 +30,20 @@ fn excepting(subject: &str) -> String {
     ["SEC-14", subject, "-", "needed"].join("\t")
 }
 
+struct Applied<'held> {
+    rule: &'held str,
+    lines: Vec<String>,
+    ran: Vec<Ran>,
+}
+
 /// The messages left under a rule once the lines are applied.
-fn left(asked: (&str, Vec<String>, Vec<Ran>)) -> Vec<String> {
-    let (rule, lines, ran) = asked;
-    let after = applied((Ok(lines), ran, &FixedClock.window()));
+fn left(asked: Applied<'_>) -> Vec<String> {
+    let Applied { rule, lines, ran } = asked;
+    let after = applied(Applying {
+        lines: Ok(lines),
+        ran,
+        window: &FixedClock.window(),
+    });
     let reports = after.into_iter().filter_map(|ran| ran.outcome.ok());
     let violations = reports.flat_map(|report| report.violations);
     let kept = violations.filter(|violation| violation.rule == rule);
@@ -43,7 +53,11 @@ fn left(asked: (&str, Vec<String>, Vec<Ran>)) -> Vec<String> {
 #[test]
 fn shouldDropFindingWhenLineNamesItsRuleAndSubject() {
     let expected: Vec<String> = Vec::new();
-    let result = left(("SEC-14", vec![excepting(BINARY)], one_binary()));
+    let result = left(Applied {
+        rule: "SEC-14",
+        lines: vec![excepting(BINARY)],
+        ran: one_binary(),
+    });
     assert_eq!(result, expected);
 }
 
@@ -51,7 +65,11 @@ fn shouldDropFindingWhenLineNamesItsRuleAndSubject() {
 fn shouldKeepFindingWhenLineIsExpired() {
     let expected = vec!["not text".to_string()];
     let line = ["SEC-14", BINARY, "2026-12-31", "needed"].join("\t");
-    let result = left(("SEC-14", vec![line], one_binary()));
+    let result = left(Applied {
+        rule: "SEC-14",
+        lines: vec![line],
+        ran: one_binary(),
+    });
     assert_eq!(result, expected);
 }
 
@@ -59,7 +77,11 @@ fn shouldKeepFindingWhenLineIsExpired() {
 fn shouldKeepFindingWhenSubjectDiffers() {
     let expected = vec!["not text".to_string()];
     let other = "b.bin 0123456789012345678901234567890123456789";
-    let result = left(("SEC-14", vec![excepting(other)], one_binary()));
+    let result = left(Applied {
+        rule: "SEC-14",
+        lines: vec![excepting(other)],
+        ran: one_binary(),
+    });
     assert_eq!(result, expected);
 }
 
@@ -69,7 +91,11 @@ fn shouldReportUnusedLineWhenNoFindingMatches() {
     let clean = contents(Ok(Report {
         violations: Vec::new(),
     }));
-    let result = left(("EXC-3", vec![excepting(BINARY)], clean));
+    let result = left(Applied {
+        rule: "EXC-3",
+        lines: vec![excepting(BINARY)],
+        ran: clean,
+    });
     assert_eq!(result, expected);
 }
 
@@ -77,7 +103,11 @@ fn shouldReportUnusedLineWhenNoFindingMatches() {
 fn shouldReportSecondLineWhenTwoAreIdentical() {
     let expected = vec!["line 2: excepts nothing".to_string()];
     let lines = vec![excepting(BINARY), excepting(BINARY)];
-    let result = left(("EXC-3", lines, one_binary()));
+    let result = left(Applied {
+        rule: "EXC-3",
+        lines,
+        ran: one_binary(),
+    });
     assert_eq!(result, expected);
 }
 
@@ -87,14 +117,22 @@ fn shouldNotReportUnusedWhenItsRuleCouldNotRun() {
     let unread = contents(Err(ReadError {
         message: "boom".to_string(),
     }));
-    let result = left(("EXC-3", vec![excepting(BINARY)], unread));
+    let result = left(Applied {
+        rule: "EXC-3",
+        lines: vec![excepting(BINARY)],
+        ran: unread,
+    });
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldFailExc1WhenLineIsMalformed() {
     let expected = vec!["line 1: not four fields".to_string()];
-    let result = left(("EXC-1", vec!["SEC-14".to_string()], one_binary()));
+    let result = left(Applied {
+        rule: "EXC-1",
+        lines: vec!["SEC-14".to_string()],
+        ran: one_binary(),
+    });
     assert_eq!(result, expected);
 }
 
@@ -104,7 +142,11 @@ fn shouldNotAssessEveryExceptionRuleWhenTheFileCannotBeRead() {
     let unread = Err(ReadError {
         message: "boom".to_string(),
     });
-    let after = applied((unread, Vec::new(), &FixedClock.window()));
+    let after = applied(Applying {
+        lines: unread,
+        ran: Vec::new(),
+        window: &FixedClock.window(),
+    });
     let failed = after.into_iter().filter(|ran| ran.outcome.is_err());
     let result: Vec<&str> = failed.flat_map(|ran| ran.rules.to_vec()).collect();
     assert_eq!(result, expected);

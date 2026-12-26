@@ -13,15 +13,28 @@ pub fn marks(units: &[Unit]) -> Report {
 
 fn judged(unit: &Unit) -> Vec<Violation> {
     let found = applying(unit).into_iter();
-    let judged = found.flat_map(|(rule, fault, marks)| {
-        let marks = marks.iter();
-        marks.map(move |mark| violation(((rule, &unit.path), (mark, fault))))
+    let judged = found.flat_map(|applied| {
+        let marks = applied.marks.iter();
+        marks.map(move |mark| {
+            violation(Broken {
+                rule: applied.rule,
+                path: &unit.path,
+                mark,
+                fault: applied.fault,
+            })
+        })
     });
     judged.collect()
 }
 
-/// Each rule with what it says and the marks of the unit that it judges.
-fn applying(unit: &Unit) -> Vec<(&'static str, &'static str, &[Mark])> {
+/// A rule, what it says and the marks of the unit that it judges.
+struct Applied<'held> {
+    rule: &'static str,
+    fault: &'static str,
+    marks: &'held [Mark],
+}
+
+fn applying(unit: &Unit) -> Vec<Applied<'_>> {
     let facts = &unit.facts;
     let tests = &facts.tests;
     let tested = unit.name().starts_with(TESTS) || !tests.titles.is_empty() || tests.documented;
@@ -32,15 +45,28 @@ fn applying(unit: &Unit) -> Vec<(&'static str, &'static str, &[Mark])> {
     } else {
         &[]
     };
+    let applied = |rule, fault, marks| Applied { rule, fault, marks };
     vec![
-        ("SUP-1", "suppresses a check", &facts.marks.suppressions),
-        ("TST-8", "skips a test", skips),
-        ("MAG-1", "has no name", literals),
+        applied("SUP-1", "suppresses a check", &facts.marks.suppressions[..]),
+        applied("TST-8", "skips a test", skips),
+        applied("MAG-1", "has no name", literals),
     ]
 }
 
-fn violation(found: ((&'static str, &str), (&Mark, &str))) -> Violation {
-    let ((rule, path), (mark, fault)) = found;
+struct Broken<'held> {
+    rule: &'static str,
+    path: &'held str,
+    mark: &'held Mark,
+    fault: &'static str,
+}
+
+fn violation(found: Broken<'_>) -> Violation {
+    let Broken {
+        rule,
+        path,
+        mark,
+        fault,
+    } = found;
     let first = mark.text.lines().next().unwrap_or_default();
     let message = format!("line {}: `{first}` {fault}", mark.line);
     Finding { path, message }.under(rule)
