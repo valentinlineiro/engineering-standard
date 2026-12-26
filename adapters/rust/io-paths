@@ -1,8 +1,17 @@
 # The paths that do I/O (UT-3), one a line: a path or anything under it.
 std::fs
-std::net
+std::net::TcpListener
+std::net::TcpStream
+std::net::ToSocketAddrs
+std::net::UdpSocket
 std::os::unix::net
 std::process::Command
+async_std::fs
+async_std::net
+bollard
+git2
+tempfile
+walkdir
 tokio::fs
 tokio::net
 tokio::process

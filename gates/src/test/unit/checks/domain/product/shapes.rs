@@ -124,7 +124,7 @@ fn shouldPassTypeWhenItsNamesakeIsUnderAnotherCondition() {
 }
 
 #[test]
-fn shouldPassTypeWhenTheBlocksImplementGenericTraits() {
+fn shouldPassTypeWhenTheBlocksImplementATraitForEveryType() {
     let expected = 0;
     let result =
         production(&(three("impl<Value> One for Value") + &three("impl<Value> Two for Value")))

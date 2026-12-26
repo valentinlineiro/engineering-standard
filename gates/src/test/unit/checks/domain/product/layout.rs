@@ -93,6 +93,7 @@ fn shouldReportUnitWhenACommentHidesItsCode() {
 
 #[test]
 fn shouldReportUnitWhenItPullsCodeFromAFileThatIsNoUnit() {
+    // Once for the macro that is no declaration, once per file it pulls.
     let expected = vec!["src/lib.rs".to_string(); 3];
     let result = outside(&[(
         "src/lib.rs",

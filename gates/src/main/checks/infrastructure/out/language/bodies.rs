@@ -4,6 +4,16 @@ use super::syntax::{Source, children, last_segment, text};
 use tree_sitter::Node;
 
 const EQUALITY: &str = "assert_eq";
+/// What reads only part of an outcome.
+const PARTIAL: [&str; 5] = [
+    "contains",
+    "starts_with",
+    "ends_with",
+    "is_some_and",
+    "is_ok_and",
+];
+/// Blocks, where statements would hide.
+const BLOCKS: [&str; 2] = ["block", "unsafe_block"];
 /// What reads the outcome of what stands first under it.
 const READS: [&str; 7] = [
     "try_expression",
@@ -28,9 +38,14 @@ pub(super) fn is_shaped(function: Source<'_>) -> bool {
     };
     let expected = bound(Source { node: first, code });
     let result = bound(Source { node: second, code });
-    let named = expected.is_some_and(|held| held.name == "expected")
-        && result.is_some_and(|held| called(Named { held, code }));
+    let named =
+        expected.is_some_and(stated) && result.is_some_and(|held| called(Named { held, code }));
     named && is_equality(Source { node: last, code })
+}
+
+/// Whether it binds `expected` to a value written as one.
+fn stated(held: Binding<'_>) -> bool {
+    held.name == "expected" && !BLOCKS.contains(&held.value.kind())
 }
 
 struct Named<'held> {
@@ -66,13 +81,31 @@ fn bound(statement: Source<'_>) -> Option<Binding<'_>> {
 fn is_call(value: Source<'_>) -> bool {
     let Source { mut node, code } = value;
     while let Some(read) = read(node) {
+        if is_partial(Source { node, code }) {
+            return false;
+        }
         node = read;
     }
     match node.kind() {
-        "call_expression" | "struct_expression" => true,
+        "call_expression" => !is_of_closure(node),
+        "struct_expression" => true,
         "identifier" | "scoped_identifier" => is_type(text(Source { node, code })),
         _ => false,
     }
+}
+
+fn is_partial(read: Source<'_>) -> bool {
+    let Source { node, code } = read;
+    let called = node.child_by_field_name("function");
+    let method = called.and_then(|called| called.child_by_field_name("field"));
+    method.is_some_and(|node| PARTIAL.contains(&text(Source { node, code })))
+}
+
+fn is_of_closure(call: Node<'_>) -> bool {
+    let called = call.child_by_field_name("function");
+    let held = called.filter(|node| node.kind() == "parenthesized_expression");
+    let inner = held.and_then(|node| node.named_child(0));
+    inner.is_some_and(|node| node.kind() == "closure_expression")
 }
 
 /// What the node reads, when all it does is read.

@@ -60,7 +60,7 @@ fn shouldReportBodyWhenAContractStandsBesideAFunction() {
 }
 
 #[test]
-fn shouldReportBodyWhenAContractStandsBesideADefaultMethod() {
+fn shouldReportBodyWhenAContractHoldsADefaultMethod() {
     let expected = 1;
     let result = found(&[(
         "src/main/a/application/port.rs",

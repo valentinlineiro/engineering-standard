@@ -77,13 +77,13 @@ fn unknown(path: &str) -> Violation {
     violation(Misplaced { path, message })
 }
 
-struct Pulled<'held> {
-    from: &'held str,
-    target: &'held str,
+pub(super) struct Pulled<'held> {
+    pub(super) from: &'held str,
+    pub(super) target: &'held str,
 }
 
 /// The path a unit names, from the folder it sits in.
-fn resolved(asked: Pulled<'_>) -> Option<String> {
+pub(super) fn resolved(asked: Pulled<'_>) -> Option<String> {
     let Pulled { from, target } = asked;
     if target.is_empty() {
         return None;

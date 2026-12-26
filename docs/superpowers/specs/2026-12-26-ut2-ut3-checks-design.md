@@ -24,7 +24,7 @@ The measure stays. It is read as:
 
 - **I/O:** a path listed in `adapters/rust/io-paths`: `std::fs`, `std::net`, `std::process::Command` and the clients of databases and containers.
 - **Closure:** the unit that holds the test and every unit it names, by `use` or by a full path, and theirs in turn. A unit is a file.
-- A path starts at the crate (`crate::`), at the package by its manifest name, or at `super::`. `crate::` in a test is `src/test/`.
+- A path starts at the crate (`crate::`), at the package by its manifest name, or at `super::`. `crate::` in a test is its level, `src/test/<level>/`, then `src/test/`.
 - A unit test whose closure holds I/O fails, naming the unit that does it.
 
 ## What gates/ must change
@@ -40,3 +40,13 @@ Integration tests; LAY-3; a second language; following calls inside a unit.
 
 ## Gaps that stay
 A function of `test/kit/` can loop over inputs behind one call. Paths are read as written, so an alias or a macro can hide I/O, and so can a `pub use` in a `mod.rs` whose child is not itself named.
+
+## After review
+Fixed, each with a test that failed first:
+- UT-3 follows imports into paths, globs, `r#` names, a leading `::`, `super` in an inline module, `#[path]`, the unit crate's root, a `[lib]` name and another product of the repository. `pub(in …)` is no dependency.
+- `std::net` is narrowed to its socket types; five crates join the list.
+- UT-2 rejects a block as `expected`, a called closure, and an outcome read by `contains`, `starts_with`, `ends_with`, `is_some_and` or `is_ok_and`.
+
+More gaps that stay:
+- UT-2: a constructor over several calls (`Vec::from([..])`, a struct literal) holds several cases; `expected` may call anything; `is_ok` and local matches pass as equality; a unit struct or `Some(..)` passes as a call; `"a".parse()` and `format!` fail.
+- UT-3: a method that does I/O (`Path::exists`) is unseen; a local module named like a listed crate counts as I/O.

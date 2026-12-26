@@ -11,6 +11,7 @@ mod naming;
 mod parameters;
 mod placement;
 mod reach;
+mod resolution;
 mod shapes;
 mod titles;
 

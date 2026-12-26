@@ -17,6 +17,7 @@ mod naming;
 mod parameters;
 mod placement;
 mod reach;
+mod resolution;
 mod shapes;
 mod titles;
 mod wiring;
@@ -87,6 +88,8 @@ pub struct Package {
     /// The path of its manifest.
     pub path: String,
     pub name: String,
+    /// The name its library is imported by.
+    pub library: String,
 }
 
 pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {

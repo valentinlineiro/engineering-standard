@@ -101,3 +101,32 @@ fn shouldAcceptBodyWhenItHoldsCommentsAndReversedOperands() {
         body("// why\nlet expected = 1;\nlet mut result = found();\nassert_eq!(expected, result,)");
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldRejectBodyWhenTheCallIsOfAClosure() {
+    let expected = vec![false];
+    let result = shaped("(|| { check(); run() })()");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldRejectBodyWhenOutcomeIsSearched() {
+    let expected = vec![false];
+    let result = shaped("run().contains(\"x\")");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldRejectBodyWhenOutcomeIsJudged() {
+    let expected = vec![false];
+    let result = shaped("run().is_some_and(|held| held < 2)");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldRejectBodyWhenExpectedIsABlock() {
+    let expected = vec![false];
+    let result =
+        body("let expected = { set(); 1 };\nlet result = run();\nassert_eq!(result, expected);");
+    assert_eq!(result, expected);
+}

@@ -1,6 +1,6 @@
 use crate::kit::reach::{Written, found, through};
 
-const TEST: &str = "src/test/unit/a.rs";
+pub const TEST: &str = "src/test/unit/a.rs";
 const IO: &str = "use std::fs;\n";
 
 #[test]
@@ -97,7 +97,7 @@ fn shouldReportTestWhenAParentModuleDoesIo() {
         },
         Written {
             path: "src/test/unit/b/mod.rs",
-            text: "mod c;\nuse std::net;\n",
+            text: "mod c;\nuse std::fs;\n",
         },
     ]);
     assert_eq!(result, expected);
@@ -130,5 +130,45 @@ fn shouldPassTestWhenItIsAnIntegrationTest() {
         path: "src/test/it/a.rs",
         text: "use std::fs;\n#[test]\nfn shouldAWhenB() {}\n",
     }]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportTestWhenTheLibraryHasItsOwnName() {
+    let expected = through("src/main/b.rs");
+    let result = found(&[
+        Written {
+            path: TEST,
+            text: "use infra::b::go;\n#[test]\nfn shouldAWhenB() {}\n",
+        },
+        Written {
+            path: "other/Cargo.toml",
+            text: "[package]\nname = \"wrapped\"\n[lib]\nname = \"infra\"\n",
+        },
+        Written {
+            path: "other/src/main/b.rs",
+            text: "use std::fs;\n",
+        },
+    ]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportTestWhenAPulledFileDoesIo() {
+    let expected = through("src/test/kit/scratch.rs");
+    let result = found(&[
+        Written {
+            path: TEST,
+            text: "use crate::scratch::empty;\n#[test]\nfn shouldAWhenB() {}\n",
+        },
+        Written {
+            path: "src/test/unit/main.rs",
+            text: "#[path = \"../kit/scratch.rs\"]\nmod scratch;\n",
+        },
+        Written {
+            path: "src/test/kit/scratch.rs",
+            text: "use std::fs;\n",
+        },
+    ]);
     assert_eq!(result, expected);
 }

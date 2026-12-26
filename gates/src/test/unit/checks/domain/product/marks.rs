@@ -116,7 +116,6 @@ fn shouldPassSkipWhenItIsAnIteratorMethod() {
     assert_eq!(result, expected);
 }
 
-/// How many marks each of these production sources gets.
 #[test]
 fn shouldReportSuppressionWhenItIsRaw() {
     let expected = vec![1];

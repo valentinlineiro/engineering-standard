@@ -41,3 +41,26 @@ pub fn found(files: &[Written<'_>]) -> Vec<String> {
 pub fn through(unit: &str) -> Vec<String> {
     vec![format!("reaches I/O through {unit}")]
 }
+
+/// A unit test holding one import, and the unit that does I/O.
+pub struct Linked<'held> {
+    pub from: &'held str,
+    pub import: &'held str,
+    pub at: &'held str,
+}
+
+/// What UT-3 says when the unit at `at` does I/O.
+pub fn linked(found_as: Linked<'_>) -> Vec<String> {
+    let Linked { from, import, at } = found_as;
+    let test = format!("{import}\n#[test]\nfn shouldAWhenB() {{}}\n");
+    found(&[
+        Written {
+            path: from,
+            text: &test,
+        },
+        Written {
+            path: at,
+            text: "use std::fs;\n",
+        },
+    ])
+}

@@ -21,7 +21,7 @@ fn shouldReportFileWhenOnlyItsContainerIsRiff() {
 }
 
 #[test]
-fn shouldReportFileWhenItOnlyResemblesJet() {
+fn shouldReportFileWhenItIsAJetThatResemblesTrueType() {
     let expected = 1;
     let result = reported(Held {
         path: "a",

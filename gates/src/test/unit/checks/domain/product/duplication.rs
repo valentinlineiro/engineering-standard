@@ -103,14 +103,12 @@ fn shouldNameBothPlacesWhenCopyIsInAnotherUnit() {
 
 #[test]
 fn shouldBoundFindingsWhenRowsAreAllEqual() {
-    let expected = true;
+    let expected = 2;
     let result = twice(Runs {
         first: &"x(1);\n".repeat(80),
         second: "",
     })
-    .len()
-    .checked_sub(1)
-    .is_some_and(|extra| extra < 2);
+    .len();
     assert_eq!(result, expected);
 }
 
