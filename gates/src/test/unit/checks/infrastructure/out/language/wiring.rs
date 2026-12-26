@@ -79,3 +79,44 @@ fn shouldListWhatATestNamesWhenItHasABody() {
         .collect();
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldFollowBindingsWhenTheNameIsReusedOrChained() {
+    let written = [
+        "fn a() {\n    let held = Git;\n    run(held);\n}\nfn b() {\n    let held = Held;\n    run(held);\n}\n",
+        "fn a() {\n    let held = Held;\n    run(held);\n}\nfn b() {\n    let held = Git;\n    run(Held);\n}\n",
+        "fn a() {\n    let held = Git;\n    let other = held;\n    run(other);\n}\n",
+        "fn a() {\n    let (held, size) = (Git, 1);\n    run(held);\n}\n",
+    ];
+    let expected = vec![true, false, true, true];
+    let result: Vec<bool> = written
+        .iter()
+        .map(|text| passed(text).contains(&"Git".to_string()))
+        .collect();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldLeaveNameWhenItsResultIsWrappedOrItIsWanted() {
+    let written = [
+        "fn a() {\n    let result = Some(Git::new().get());\n}\n",
+        "fn a() {\n    list.map(|x| Git::new().get(x));\n}\n",
+        "fn a() {\n    let expected = Ok(Git);\n}\n",
+        "fn a() {\n    run(Git::new().get::<u8>());\n}\n",
+    ];
+    let expected = vec![false; written.len()];
+    let result: Vec<bool> = written
+        .iter()
+        .map(|text| passed(text).contains(&"Git".to_string()))
+        .collect();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldListContractWhenAFieldIsCallableAndSeenOutsideTheUnit() {
+    let expected = vec!["A", "C"];
+    let result = contracts(
+        "pub union A {\n    judge: fn(),\n}\npub(self) trait B {}\npub struct C {\n    judge: Option<Box<dyn Fn()>>,\n}\npub struct D {\n    kind: PhantomData<fn() -> u8>,\n}\n",
+    );
+    assert_eq!(result, expected);
+}

@@ -7,6 +7,9 @@ use std::collections::BTreeSet;
 const UNIT_TESTS: &str = "src/test/unit/";
 const APPLICATION: &str = "application";
 const FAKES: &str = "/fakes/";
+const OUTER: &str = "infrastructure";
+/// Where `out` stands in the path of a unit of a module.
+const OUT: usize = 4;
 
 /// UT-1: a unit test works on doubles, and calls its use case itself.
 pub fn isolation(units: &[Unit]) -> Report {
@@ -45,14 +48,37 @@ fn contracts<'held>(asked: &Judged<'held>) -> BTreeSet<&'held str> {
 /// What implements one of them in production and is no fake.
 fn adapters<'held>(asked: &Judged<'held>) -> BTreeSet<&'held str> {
     let contracts = contracts(asked);
-    let real = asked.units.iter().filter(|other| {
-        let production = other.name().starts_with("src/main/");
-        other.root == asked.unit.root && production && !other.path.contains(FAKES)
-    });
+    let declared = declared(asked);
+    let real = production(asked).filter(|other| !is_fake(other));
     real.flat_map(|other| &other.facts.declared.wiring.implementations)
         .filter(|found| contracts.contains(found.contract.as_str()))
         .map(|found| found.adapter.as_str())
+        .filter(|adapter| declared.contains(adapter))
         .collect()
+}
+
+/// The types the product declares: a wrapper of the language is none.
+fn declared<'held>(asked: &Judged<'held>) -> BTreeSet<&'held str> {
+    let parts = production(asked).flat_map(|other| &other.facts.declared.types.parts);
+    parts
+        .filter(|part| part.kind.declares())
+        .map(|part| part.name.as_str())
+        .collect()
+}
+
+fn production<'held>(asked: &Judged<'held>) -> impl Iterator<Item = &'held Unit> {
+    let root = &asked.unit.root;
+    asked
+        .units
+        .iter()
+        .filter(move |other| other.root == *root && other.name().starts_with("src/main/"))
+}
+
+/// A class in a `fakes/` folder of an outbound role.
+fn is_fake(unit: &Unit) -> bool {
+    layer(unit) == OUTER
+        && unit.name().split('/').nth(OUT) == Some("out")
+        && unit.path.contains(FAKES)
 }
 
 /// Adapters passed on, and doubles written outside `doubles/`.

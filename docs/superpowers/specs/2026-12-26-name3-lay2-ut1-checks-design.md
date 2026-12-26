@@ -45,3 +45,12 @@ LAY-3, UT-2, UT-3; a second language; type inference.
 
 ## Gaps that stay
 An adapter built by a function in `kit/` and passed on is not seen. Names are matched as written, so an import alias hides them. Traits and fields made by a macro are not read.
+
+## After review
+- A `let` is followed within its block and in order, however long the chain. What receives a method call is not passed, `clone` excepted, and neither is what only `Some`, `Ok` or `Err` wraps.
+- An adapter is a type the product declares, and a fake counts only under `infrastructure/out/<role>/fakes/`.
+- A `PhantomData` holds no function, and `pub(self)` is private. A private function field still makes a public type a contract, so a use case cannot hold one.
+- **Not seen:** an adapter passed as the receiver of a call that returns it (`Git::new().boxed()`), assigned after its `let`, or standing for a function type contract; a function type behind an alias, or a closure in a `const` beside a contract.
+- **Seen wrongly:** contracts and adapters match by name in the whole product, so two modules with the same name collide, as do an enum variant named like an adapter and a trait of the language named like a domain one. A use case imported under another name reads as not called, and naming it anywhere counts as calling it.
+- **NAME-3:** a name imposed from outside fails too, and so do `IPv4` and `IDs` as traits.
+- The formatter takes minutes on calls nested about a thousand deep. That is FMT-1 and was so before.

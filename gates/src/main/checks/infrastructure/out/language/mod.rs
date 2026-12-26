@@ -9,6 +9,7 @@ mod marks;
 mod measures;
 mod names;
 mod parameters;
+mod passing;
 mod queries;
 mod recognition;
 mod scopes;
