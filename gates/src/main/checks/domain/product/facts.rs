@@ -77,6 +77,8 @@ pub struct Marks {
     pub skips: Vec<Mark>,
     /// Numbers other than -1, 0 and 1 outside a named constant.
     pub literals: Vec<Mark>,
+    /// Control flow in a test body, and state a module keeps and changes.
+    pub logic: Vec<Mark>,
 }
 
 pub struct Mark {

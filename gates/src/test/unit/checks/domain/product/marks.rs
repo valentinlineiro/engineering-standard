@@ -174,3 +174,56 @@ fn shouldPassTransmuteWhenTheCompilerChecksIt() {
     ]);
     assert_eq!(result, expected);
 }
+
+/// The marks of a unit test whose only test has this body.
+fn body(text: &str) -> Vec<String> {
+    tested(&format!("#[test]\nfn shouldAWhenB() {{\n{text}\n}}\n"))
+}
+
+#[test]
+fn shouldReportFlowWhenAUnitTestLoops() {
+    let written = [
+        "for i in 0..1 {}",
+        "while false {}",
+        "loop {}",
+        "if true {}",
+        "match 1 { _ => () }",
+        "let Some(found) = None::<u8> else { return };",
+        "let kept = || if true { 1 } else { 0 };",
+    ];
+    let expected = vec!["UT-4 line 3".to_string(); written.len()];
+    let result: Vec<String> = written.iter().flat_map(|text| body(text)).collect();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportStateWhenAUnitTestHoldsIt() {
+    let written = [
+        "static mut COUNT: u8 = 0;\n",
+        "static SEEN: std::sync::Mutex<u8> = std::sync::Mutex::new(0);\n",
+        "static SEEN: AtomicUsize = AtomicUsize::new(0);\n",
+        "thread_local! {\n    static SEEN: u8 = 0;\n}\n",
+        "mod held {\n    static SEEN: OnceLock<u8> = OnceLock::new();\n}\n",
+    ];
+    let expected = vec![1; written.len()];
+    let result: Vec<usize> = written.iter().map(|text| tested(text).len()).collect();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassFlowWhenItIsAnIntegrationTest() {
+    let expected: Vec<String> = Vec::new();
+    let result = said(Written {
+        path: "src/test/it/a.rs",
+        text: "#[test]\nfn shouldAWhenB() {\n    for i in 0..1 {}\n}\n",
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassFlowWhenItIsOutsideATestBody() {
+    let expected: Vec<String> = Vec::new();
+    let result =
+        tested("static NAMES: [&str; 1] = [\"a\"];\nfn walk() {\n    for i in 0..1 {}\n}\n");
+    assert_eq!(result, expected);
+}

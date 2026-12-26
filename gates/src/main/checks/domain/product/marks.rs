@@ -3,8 +3,9 @@ use crate::checks::domain::shared::{Finding, Report, Violation};
 
 const PRODUCTION: &str = "src/main/";
 const TESTS: &str = "src/test/";
+const UNIT_TESTS: &str = "src/test/unit/";
 
-/// SUP-1, TST-8 and MAG-1.
+/// SUP-1, TST-8, MAG-1 and UT-4.
 pub fn marks(units: &[Unit]) -> Report {
     Report {
         violations: units.iter().flat_map(judged).collect(),
@@ -45,11 +46,18 @@ fn applying(unit: &Unit) -> Vec<Applied<'_>> {
     } else {
         &[]
     };
+    let unit_test = unit.name().starts_with(UNIT_TESTS);
+    let logic = if unit_test {
+        &facts.marks.logic[..]
+    } else {
+        &[]
+    };
     let applied = |rule, fault, marks| Applied { rule, fault, marks };
     vec![
         applied("SUP-1", "suppresses a check", &facts.marks.suppressions[..]),
         applied("TST-8", "skips a test", skips),
         applied("MAG-1", "has no name", literals),
+        applied("UT-4", "is logic in a unit test", logic),
     ]
 }
 

@@ -3,6 +3,7 @@
 use super::doctests::documented;
 use super::syntax::{Source, children, last_segment, text};
 use crate::checks::domain::product::Tests;
+use tree_sitter::Node;
 
 const ATTRIBUTES: &str = include_str!("../../../../../../../adapters/rust/test-attributes");
 const MACROS: &str = include_str!("../../../../../../../adapters/rust/test-macros");
@@ -61,6 +62,19 @@ fn is_test_macro(source: Source<'_>) -> bool {
             name: last_segment(text(Source { node: name, code })),
         })
     })
+}
+
+/// Whether one of the attributes above the function makes it a test.
+pub(super) fn is_test_function(function: Source<'_>) -> bool {
+    let Source { node, code } = function;
+    let above = std::iter::successors(node.prev_named_sibling(), Node::prev_named_sibling);
+    let mut attributes = above.take_while(|at| {
+        matches!(
+            at.kind(),
+            "attribute_item" | "line_comment" | "block_comment"
+        )
+    });
+    attributes.any(|at| at.kind() == "attribute_item" && is_test(Source { node: at, code }))
 }
 
 /// `#[test]`, or `cfg_attr` that adds it: the condition alone adds nothing.

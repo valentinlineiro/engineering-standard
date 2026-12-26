@@ -13,7 +13,7 @@ const PLACEMENT: &[&str] = &["TST-2"];
 const TITLES: &[&str] = &["TST-3"];
 const FORMAT: &[&str] = &["FMT-1"];
 const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
-const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1"];
+const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1", "UT-4"];
 const SHAPES: &[&str] = &["CLS-1", "INT-1"];
 const PARAMETERS: &[&str] = &["PAR-1"];
 

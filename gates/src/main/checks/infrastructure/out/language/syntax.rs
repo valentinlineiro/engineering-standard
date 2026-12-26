@@ -1,12 +1,13 @@
 //! What a syntax tree of Rust says to the checks.
 
 use super::fragments::fragments;
+use super::logic::logic;
 use super::marks::marks;
 use super::names::names;
 use super::parameters::parameters;
 use super::recognition::tests;
 use super::shapes::declarations;
-use crate::checks::domain::product::{Declared, Facts, Shape, Tests};
+use crate::checks::domain::product::{Declared, Facts, Marks, Shape, Tests};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
@@ -32,7 +33,10 @@ pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
             parameters: parameters(&fragments)?,
             ..declarations(&fragments)?
         },
-        marks: marked.marks,
+        marks: Marks {
+            logic: logic(&fragments)?,
+            ..marked.marks
+        },
         shape: shape(Rooted {
             root,
             sources: &sources,

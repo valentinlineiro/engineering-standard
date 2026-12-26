@@ -140,3 +140,17 @@ fn shouldFailPar1WhenFixtureIsPar1Fail() {
     let result = judged("PAR-1.fail");
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldPassUt4WhenFixtureIsUt4Pass() {
+    let expected = vec![Status::Pass];
+    let result = judged("UT-4.pass");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFailUt4WhenFixtureIsUt4Fail() {
+    let expected = vec![Status::Fail];
+    let result = judged("UT-4.fail");
+    assert_eq!(result, expected);
+}
