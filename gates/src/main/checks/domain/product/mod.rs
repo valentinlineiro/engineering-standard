@@ -1,5 +1,6 @@
 //! The source units of each product, as the Rust adapter recognises them.
 
+mod complexity;
 mod facts;
 mod format;
 mod language;
@@ -13,6 +14,7 @@ mod placement;
 mod shapes;
 mod titles;
 
+pub use complexity::complexity;
 pub use facts::{
     Declared, Facts, Fault, Interface, Kind, Mark, Marks, Name, Parameter, Part, Place, Role,
     Shape, Tests, Weight,
