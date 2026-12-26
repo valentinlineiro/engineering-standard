@@ -7,6 +7,7 @@ mod marks;
 mod names;
 mod queries;
 mod recognition;
+mod shapes;
 mod syntax;
 
 use super::process::fed;

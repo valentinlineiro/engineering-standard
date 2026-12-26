@@ -169,3 +169,31 @@ fn shouldFailTst3WhenFixtureIsTst3Fail() {
     let result = judged("TST-3.fail");
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldPassCls1WhenFixtureIsCls1Pass() {
+    let expected = vec![Status::Pass];
+    let result = judged("CLS-1.pass");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFailCls1WhenFixtureIsCls1Fail() {
+    let expected = vec![Status::Fail];
+    let result = judged("CLS-1.fail");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassInt1WhenFixtureIsInt1Pass() {
+    let expected = vec![Status::Pass];
+    let result = judged("INT-1.pass");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFailInt1WhenFixtureIsInt1Fail() {
+    let expected = vec![Status::Fail];
+    let result = judged("INT-1.fail");
+    assert_eq!(result, expected);
+}

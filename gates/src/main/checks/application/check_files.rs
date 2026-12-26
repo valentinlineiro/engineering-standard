@@ -3,7 +3,7 @@ use super::run_phase::Code;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::product::{
-    Products, Unit, format, layout, marks, naming, placement, titles, units,
+    Products, Unit, format, layout, marks, naming, placement, shapes, titles, units,
 };
 use crate::checks::domain::shared::{ReadError, Report};
 
@@ -13,6 +13,7 @@ const TITLES: &[&str] = &["TST-3"];
 const FORMAT: &[&str] = &["FMT-1"];
 const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
 const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1"];
+const SHAPES: &[&str] = &["CLS-1", "INT-1"];
 
 /// The rules judged on the source units of each product.
 pub(super) fn check_files(code: &Code) -> Vec<Ran> {
@@ -33,6 +34,7 @@ pub(super) fn check_files(code: &Code) -> Vec<Ran> {
         group((FORMAT, formatted((language, &read)))),
         group((NAMES, judged(naming))),
         group((MARKS, judged(|found| marks(&found.units)))),
+        group((SHAPES, judged(|found| shapes(&found.units)))),
     ]
 }
 

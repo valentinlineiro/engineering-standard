@@ -1,0 +1,79 @@
+use super::product;
+use gate::checks::domain::product::shapes;
+
+/// The rule and path of each finding on these units.
+fn said(files: &[(&str, &str)]) -> Vec<String> {
+    let violations = shapes(&product(files)).violations.into_iter();
+    violations
+        .map(|found| format!("{} {}", found.rule, found.path))
+        .collect()
+}
+
+fn production(text: &str) -> Vec<String> {
+    said(&[("src/main/a.rs", text)])
+}
+
+fn methods(found: (&str, usize)) -> String {
+    let (head, count) = found;
+    let methods: String = (0..count)
+        .map(|at| format!("    pub fn m{at}0() {{}}\n"))
+        .collect();
+    format!("{head} {{\n{methods}}}\n")
+}
+
+#[test]
+fn shouldReportTypeWhenItHasFiveFields() {
+    let written = [
+        "struct Held { a0: u8, b0: u8, c0: u8, d0: u8, e0: u8 }\n",
+        "struct Held(u8, u8, u8, u8, u8);\n",
+        "enum Held { One { a0: u8, b0: u8, c0: u8, d0: u8, e0: u8 } }\n",
+        "lazy! {\n    struct Held(u8, u8, u8, u8, u8);\n}\n",
+    ];
+    let expected = vec![1; written.len()];
+    let result: Vec<usize> = written.iter().map(|text| production(text).len()).collect();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassTypeWhenItIsWithinEveryLimit() {
+    let expected: Vec<String> = Vec::new();
+    let text = "struct Held(u8, u8, u8, u8);\n".to_string() + &methods(("impl Held", 5));
+    let result = production(&(text + "impl Held {\n    fn hidden() {}\n}\n"));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportTypeWhenItsImplsAddSixPublicMethods() {
+    let expected = vec!["CLS-1 src/main/a.rs".to_string()];
+    let own =
+        "pub struct Held<Value>(Value);\n".to_string() + &methods(("impl<Value> Held<Value>", 3));
+    let other = "impl<Value> Show for a::Held<Value> {\n    fn one() {}\n    fn two() {}\n    fn three() {}\n}\n";
+    let result = said(&[("src/main/a.rs", &own), ("src/main/b.rs", other)]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportTypeWhenItPassesAHundredLines() {
+    let expected = vec!["CLS-1 src/main/a.rs".to_string()];
+    let body = "        one();\n".repeat(97);
+    let text = format!("struct Held;\nimpl Held {{\n    fn run() {{\n{body}    }}\n}}\n");
+    let result = production(&text);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassTypeWhenANamesakeHoldsTheBlock() {
+    let expected: Vec<String> = Vec::new();
+    let text = "struct Held;\n".to_string() + &methods(("impl Held", 3));
+    let result = said(&[("src/main/a.rs", &text), ("src/main/b.rs", &text)]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportInterfaceWhenItHasSixMethods() {
+    let expected = vec!["INT-1 src/main/a.rs".to_string()];
+    let six = "trait Held {\n    fn a0(); fn b0(); fn c0(); fn d0(); fn e0();\n    fn f0() {}\n}\n";
+    let five = "trait Kept {\n    type Item;\n    const LIMIT: u8;\n    fn a0(); fn b0(); fn c0(); fn d0(); fn e0();\n}\n";
+    let result = production(&format!("{six}{five}"));
+    assert_eq!(result, expected);
+}

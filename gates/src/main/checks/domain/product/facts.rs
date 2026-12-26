@@ -11,6 +11,32 @@ pub struct Facts {
 pub struct Declared {
     /// Every name the source declares.
     pub names: Vec<Name>,
+    /// The types it declares and the blocks that add to them.
+    pub parts: Vec<Part>,
+    pub interfaces: Vec<Interface>,
+}
+
+/// A declaration of a type, or an implementation block for one.
+pub struct Part {
+    pub name: String,
+    pub line: usize,
+    /// Whether it is the declaration of the type.
+    pub declares: bool,
+    pub weight: Weight,
+}
+
+#[derive(Clone, Copy, Default)]
+pub struct Weight {
+    pub fields: usize,
+    /// Public methods, those of an implemented interface included.
+    pub methods: usize,
+    pub lines: usize,
+}
+
+pub struct Interface {
+    pub name: String,
+    pub line: usize,
+    pub methods: usize,
 }
 
 #[derive(Default)]

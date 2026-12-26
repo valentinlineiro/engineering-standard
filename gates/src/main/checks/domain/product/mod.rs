@@ -8,14 +8,16 @@ mod manifest;
 mod marks;
 mod naming;
 mod placement;
+mod shapes;
 mod titles;
 
-pub use facts::{Declared, Facts, Mark, Marks, Name, Role, Shape, Tests};
+pub use facts::{Declared, Facts, Interface, Mark, Marks, Name, Part, Role, Shape, Tests, Weight};
 pub use format::format;
 pub use layout::layout;
 pub use marks::marks;
 pub use naming::naming;
 pub use placement::placement;
+pub use shapes::shapes;
 pub use titles::titles;
 
 use crate::checks::domain::contents::Tracked;

@@ -4,6 +4,7 @@ use super::fragments::fragments;
 use super::marks::marks;
 use super::names::names;
 use super::recognition::tests;
+use super::shapes::declarations;
 use crate::checks::domain::product::{Declared, Facts, Shape, Tests};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
@@ -23,6 +24,7 @@ pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     Ok(Facts {
         declared: Declared {
             names: names(&fragments)?,
+            ..declarations(&fragments)?
         },
         marks: marked.marks,
         shape: shape((root, &sources)),

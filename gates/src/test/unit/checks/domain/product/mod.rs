@@ -3,6 +3,7 @@ mod layout;
 mod marks;
 mod naming;
 mod placement;
+mod shapes;
 mod titles;
 
 use gate::checks::application::language::Language;
