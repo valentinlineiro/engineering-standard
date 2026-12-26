@@ -3,11 +3,12 @@
 use super::fragments::{Fragment, fragments};
 use super::logic::logic;
 use super::marks::{Marked, marks};
+use super::measures::functions;
 use super::names::names;
 use super::parameters::parameters;
 use super::recognition::tests;
 use super::shapes::declarations;
-use crate::checks::domain::product::{Declared, Facts, Shape, Tests};
+use crate::checks::domain::product::{Declared, Facts, Measured, Shape, Tests};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
@@ -26,6 +27,9 @@ pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     let sources = &sourced(Source { node, code });
     let marked = marked(&fragments)?;
     Ok(Facts {
+        measured: Measured {
+            functions: functions(&fragments)?,
+        },
         declared: declared(Read {
             text,
             fragments: &fragments,

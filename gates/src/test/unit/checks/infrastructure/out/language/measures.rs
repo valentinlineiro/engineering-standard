@@ -1,0 +1,102 @@
+use gate::checks::application::language::Language;
+use gate::checks::domain::product::{Function, Imposer};
+use gate::checks::infrastructure::out::language::Rust;
+
+fn functions(text: &str) -> Vec<Function> {
+    let language = Rust::new(std::path::PathBuf::new());
+    language.facts(text).expect("facts").measured.functions
+}
+
+/// Lines, complexity, nesting and parameters of each function.
+fn sizes(text: &str) -> Vec<(usize, usize, usize, usize)> {
+    let found = functions(text).into_iter().map(|found| found.size);
+    found
+        .map(|size| (size.lines, size.complexity, size.nesting, size.parameters))
+        .collect()
+}
+
+fn imposers(text: &str) -> Vec<String> {
+    let found = functions(text).into_iter().map(|found| found.imposer);
+    found
+        .map(|imposer| match imposer {
+            Some(Imposer::Trait(name)) => format!("trait {name}"),
+            Some(Imposer::Callee(name)) => format!("call {name}"),
+            None => "none".to_string(),
+        })
+        .collect()
+}
+
+#[test]
+fn shouldMeasureEveryLineWhenFunctionHoldsCommentsAndBlanks() {
+    let expected = vec![(5, 1, 0, 1)];
+    let result = sizes("fn a(x: u8) {\n    // said\n\n    x;\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureDecisionsWhenConditionsAreChained() {
+    let expected = vec![(1, 5, 1, 0)];
+    let result = sizes("fn a() { if b && c {} else if d || e {} }\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureArmsAndGuardsWhenFunctionMatches() {
+    let expected = vec![(1, 4, 1, 0)];
+    let result = sizes("fn a() { match x { 1 => {} 2 if y => {} _ => {} } }\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureDepthWhenConstructsAreNested() {
+    let expected = vec![(1, 4, 3, 0)];
+    let result = sizes("fn a() { for b in c { if d { while e {} } } }\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureDecisionWhenLetHasElse() {
+    let expected = vec![(1, 2, 0, 0)];
+    let result = sizes("fn a() { let Some(x) = y else { return }; }\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureNoDecisionWhenErrorIsPropagated() {
+    let expected = vec![(1, 1, 0, 0)];
+    let result = sizes("fn a() { b()?; c()?; d()?; }\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureClosureApartWhenItDecides() {
+    let expected = vec![(1, 1, 1, 0), (1, 2, 0, 1)];
+    let result = sizes("fn a() { let f = |x| if x { 1 } else { 2 }; }\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureParametersWhenReceiverIsWritten() {
+    let text = "impl A {\n    fn b(&self, x: u8) {}\n    fn c(self: Box<Self>, x: u8) {}\n}\n\
+                fn d() { let f = |a, _| 1; }\n";
+    let expected = vec![1, 1, 0, 2];
+    let found = sizes(text).into_iter();
+    let result: Vec<usize> = found.map(|size| size.3).collect();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureCodeWhenMacroCallHoldsIt() {
+    let expected = vec![(1, 2, 1, 0)];
+    let result = sizes("fn a() { vec![if b { 1 } else { 2 }]; }\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldNameImposerWhenSignatureMayComeFromOutside() {
+    let text = "impl fmt::Display for A {\n    fn fmt(&self, f: &mut F) {}\n}\n\
+                fn b() {\n    v.sort_by(|a, b| a);\n    let f = |a, b| a;\n}\n";
+    let expected = vec!["trait Display", "none", "call sort_by", "none"];
+    let result = imposers(text);
+    assert_eq!(result, expected);
+}

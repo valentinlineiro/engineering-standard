@@ -5,12 +5,14 @@ mod doctests;
 mod fragments;
 mod logic;
 mod marks;
+mod measures;
 mod names;
 mod parameters;
 mod queries;
 mod recognition;
 mod scopes;
 mod shapes;
+mod signatures;
 mod syntax;
 mod written;
 

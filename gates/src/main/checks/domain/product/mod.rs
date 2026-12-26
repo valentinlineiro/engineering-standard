@@ -6,6 +6,7 @@ mod language;
 mod layout;
 mod manifest;
 mod marks;
+mod measured;
 mod naming;
 mod parameters;
 mod placement;
@@ -19,6 +20,7 @@ pub use facts::{
 pub use format::{Formatting, format};
 pub use layout::{Scanned, layout};
 pub use marks::marks;
+pub use measured::{Function, Imposer, Measured, Size};
 pub use naming::naming;
 pub use parameters::parameters;
 pub use placement::placement;

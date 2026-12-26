@@ -1,3 +1,5 @@
+use super::Measured;
+
 /// What the adapter of a language reads in the source of a unit.
 #[derive(Default)]
 pub struct Facts {
@@ -5,6 +7,7 @@ pub struct Facts {
     pub marks: Marks,
     pub shape: Shape,
     pub tests: Tests,
+    pub measured: Measured,
 }
 
 #[derive(Default)]
