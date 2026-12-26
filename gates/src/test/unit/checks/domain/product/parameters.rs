@@ -14,47 +14,129 @@ fn counted(written: &[&str]) -> Vec<usize> {
 }
 
 #[test]
-fn shouldReportParameterWhenItIsBoolean() {
-    let written = [
-        "fn held(on: bool) {}\n",
-        "fn held(on: &bool) {}\n",
-        "struct Held;\nimpl Held {\n    fn new(on: bool) {}\n}\n",
-        "lazy! {\n    fn held(on: bool) {}\n}\n",
-        "fn held() {\n    let kept = |on: bool| on;\n}\n",
-        "trait Held {\n    fn set(on: bool);\n}\n",
-    ];
-    let expected = vec![1; written.len()];
-    let result = counted(&written);
+fn shouldReportParameterWhenABooleanIsTakenPlain() {
+    let expected = vec![1];
+    let result = counted(&["fn held(on: bool) {}\n"]);
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldReportParameterWhenItIsOptional() {
-    let written = [
-        "fn held(found: Option<u8>) {}\n",
-        "fn held(found: &Option<u8>) {}\n",
-        "fn held(found: std::option::Option<u8>) {}\n",
-        "extern \"C\" {\n    fn held(format: u8, ...);\n}\n",
-    ];
-    let expected = vec![1; written.len()];
-    let result = counted(&written);
+fn shouldReportParameterWhenABooleanIsBorrowed() {
+    let expected = vec![1];
+    let result = counted(&["fn held(on: &bool) {}\n"]);
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldReportParameterWhenItIsAnInlineTuple() {
-    let written = [
-        "fn held(found: (u8, u8)) {}\n",
-        "fn held(found: &(u8, u8)) {}\n",
-        "fn held((left, right): (u8, u8)) {}\n",
-        "impl Held {\n    fn set(&self, found: (u8, u8)) {}\n}\n",
-        "impl Held {\n    fn set(self: Box<Self>, found: (u8, u8)) {}\n}\n",
-        "type Pair = (u8, u8);\ntype Two = Pair;\nfn held(found: Two) {}\n",
-        "type Held<'kept> = &'kept (u8, u8);\nfn held(found: Held<'_>) {}\n",
-        "struct Point(u8, u8);\nimpl Point {\n    fn join(found: Self) {}\n}\n",
-    ];
-    let expected = vec![1; written.len()];
-    let result = counted(&written);
+fn shouldReportParameterWhenABooleanIsInAConstructor() {
+    let expected = vec![1];
+    let result = counted(&["struct Held;\nimpl Held {\n    fn new(on: bool) {}\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenABooleanIsInAMacro() {
+    let expected = vec![1];
+    let result = counted(&["lazy! {\n    fn held(on: bool) {}\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenABooleanIsInAClosure() {
+    let expected = vec![1];
+    let result = counted(&["fn held() {\n    let kept = |on: bool| on;\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenABooleanIsInATrait() {
+    let expected = vec![1];
+    let result = counted(&["trait Held {\n    fn set(on: bool);\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenAnOptionIsTaken() {
+    let expected = vec![1];
+    let result = counted(&["fn held(found: Option<u8>) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenAnOptionIsBorrowed() {
+    let expected = vec![1];
+    let result = counted(&["fn held(found: &Option<u8>) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenAnOptionIsWrittenInFull() {
+    let expected = vec![1];
+    let result = counted(&["fn held(found: std::option::Option<u8>) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenTheSignatureIsVariadic() {
+    let expected = vec![1];
+    let result = counted(&["extern \"C\" {\n    fn held(format: u8, ...);\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenATupleIsWritten() {
+    let expected = vec![1];
+    let result = counted(&["fn held(found: (u8, u8)) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenATupleIsBorrowedAsIs() {
+    let expected = vec![1];
+    let result = counted(&["fn held(found: &(u8, u8)) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenATupleIsDestructured() {
+    let expected = vec![1];
+    let result = counted(&["fn held((left, right): (u8, u8)) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenATupleIsBesideAReceiver() {
+    let expected = vec![1];
+    let result = counted(&["impl Held {\n    fn set(&self, found: (u8, u8)) {}\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenATupleIsBesideABoxedReceiver() {
+    let expected = vec![1];
+    let result = counted(&["impl Held {\n    fn set(self: Box<Self>, found: (u8, u8)) {}\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenATupleIsBehindTwoAliases() {
+    let expected = vec![1];
+    let result = counted(&["type Pair = (u8, u8);\ntype Two = Pair;\nfn held(found: Two) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenATupleIsBehindABorrowingAlias() {
+    let expected = vec![1];
+    let result = counted(&["type Held<'kept> = &'kept (u8, u8);\nfn held(found: Held<'_>) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenATupleIsReachedThroughSelf() {
+    let expected = vec![1];
+    let result =
+        counted(&["struct Point(u8, u8);\nimpl Point {\n    fn join(found: Self) {}\n}\n"]);
     assert_eq!(result, expected);
 }
 
@@ -70,47 +152,129 @@ fn shouldReportParameterWhenItIsAnAliasOfATuple() {
 }
 
 #[test]
-fn shouldPassParameterWhenItsTypeIsAnObject() {
-    let written = [
-        "struct Found {\n    left: u8,\n}\nfn held(found: Found) {}\n",
-        "struct Found(u8);\nfn held(found: &Found) {}\n",
-        "fn held(found: &[(u8, u8)]) {}\n",
-        "fn held(found: ()) {}\n",
-        "fn held(cause: &(dyn std::error::Error + Send)) {}\n",
-        "type Kept = (dyn Send + Sync);\nfn held(found: &Kept) {}\n",
-        "type One = Two;\ntype Two = One;\nfn held(found: One) {}\n",
-        "fn held(visit: impl Fn(&mut u8)) {}\n",
-        "fn held(visit: fn(&mut Vec<u8>)) {}\n",
-        "fn held(kept: PhantomData<&mut u8>) {}\n",
-    ];
-    let expected = vec![0; written.len()];
-    let result = counted(&written);
+fn shouldPassParameterWhenItIsANamedStruct() {
+    let expected = vec![0];
+    let result = counted(&["struct Found {\n    left: u8,\n}\nfn held(found: Found) {}\n"]);
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldReportParameterWhenItIsMutable() {
-    let written = [
-        "fn held(found: &mut Vec<u8>) {}\n",
-        "fn held(mut found: u8) {}\n",
-        "fn held(Found { mut left }: Found) {}\n",
-    ];
-    let expected = vec![1; written.len()];
-    let result = counted(&written);
+fn shouldPassParameterWhenItIsATupleStruct() {
+    let expected = vec![0];
+    let result = counted(&["struct Found(u8);\nfn held(found: &Found) {}\n"]);
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldPassReceiverWhenItIsMutable() {
-    let written = [
-        "impl Held {\n    fn set(&mut self) {}\n}\n",
-        "impl Held {\n    fn poll(self: Pin<&mut Self>) {}\n}\n",
-        "impl Held {\n    fn typed(self: &mut Self) {}\n}\n",
-        "impl Held {\n    fn boxed(mut self: Box<Self>) {}\n}\n",
-        "impl Held {\n    fn with(mut self) -> Self {\n        self\n    }\n}\n",
-    ];
-    let expected = vec![0; written.len()];
-    let result = counted(&written);
+fn shouldPassParameterWhenItIsASliceOfTuples() {
+    let expected = vec![0];
+    let result = counted(&["fn held(found: &[(u8, u8)]) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassParameterWhenItIsTheUnitValue() {
+    let expected = vec![0];
+    let result = counted(&["fn held(found: ()) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassParameterWhenItIsABorrowedTraitObject() {
+    let expected = vec![0];
+    let result = counted(&["fn held(cause: &(dyn std::error::Error + Send)) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassParameterWhenItIsAnAliasOfTraits() {
+    let expected = vec![0];
+    let result = counted(&["type Kept = (dyn Send + Sync);\nfn held(found: &Kept) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassParameterWhenItIsACyclicAlias() {
+    let expected = vec![0];
+    let result = counted(&["type One = Two;\ntype Two = One;\nfn held(found: One) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassParameterWhenItIsAnImplementedClosure() {
+    let expected = vec![0];
+    let result = counted(&["fn held(visit: impl Fn(&mut u8)) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassParameterWhenItIsAFunctionPointer() {
+    let expected = vec![0];
+    let result = counted(&["fn held(visit: fn(&mut Vec<u8>)) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassParameterWhenItIsAPhantom() {
+    let expected = vec![0];
+    let result = counted(&["fn held(kept: PhantomData<&mut u8>) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenItIsBorrowedMutably() {
+    let expected = vec![1];
+    let result = counted(&["fn held(found: &mut Vec<u8>) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenItIsBoundMutably() {
+    let expected = vec![1];
+    let result = counted(&["fn held(mut found: u8) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParameterWhenItIsDestructuredMutably() {
+    let expected = vec![1];
+    let result = counted(&["fn held(Found { mut left }: Found) {}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassReceiverWhenItIsBorrowedMutably() {
+    let expected = vec![0];
+    let result = counted(&["impl Held {\n    fn set(&mut self) {}\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassReceiverWhenItIsPinned() {
+    let expected = vec![0];
+    let result = counted(&["impl Held {\n    fn poll(self: Pin<&mut Self>) {}\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassReceiverWhenItIsTypedMutably() {
+    let expected = vec![0];
+    let result = counted(&["impl Held {\n    fn typed(self: &mut Self) {}\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassReceiverWhenItIsBoxedMutably() {
+    let expected = vec![0];
+    let result = counted(&["impl Held {\n    fn boxed(mut self: Box<Self>) {}\n}\n"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassReceiverWhenItIsTakenMutably() {
+    let expected = vec![0];
+    let result =
+        counted(&["impl Held {\n    fn with(mut self) -> Self {\n        self\n    }\n}\n"]);
     assert_eq!(result, expected);
 }
 

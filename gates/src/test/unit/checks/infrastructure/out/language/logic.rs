@@ -1,38 +1,128 @@
 use crate::kit::marks::{Written, body, said, tested};
 
 #[test]
-fn shouldReportFlowWhenAUnitTestLoops() {
-    let written = [
-        "for i in 0..1 {}",
-        "while false {}",
-        "loop {}",
-        "if true {}",
-        "match 1 { _ => () }",
-        "let Some(found) = None::<u8> else { return };",
-        "let kept = || if true { 1 } else { 0 };",
-        "assert_eq!(if true { 1 } else { 2 }, 1);",
-        "let kept = vec![match 1 { _ => 2 }];",
-        "assert!({ for i in 0..3 {} true });",
-        "assert!(vec![loop {}].is_empty());",
-    ];
-    let expected = vec!["UT-4 line 3".to_string(); written.len()];
-    let result: Vec<String> = written.iter().flat_map(|text| body(text)).collect();
+fn shouldReportFlowWhenAForLoops() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("for i in 0..1 {}");
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldReportStateWhenAUnitTestHoldsIt() {
-    let written = [
-        "static mut COUNT: u8 = 0;\n",
-        "static SEEN: std::sync::Mutex<u8> = std::sync::Mutex::new(0);\n",
-        "static SEEN: AtomicUsize = AtomicUsize::new(0);\n",
-        "static ONCE: std::sync::Once = std::sync::Once::new();\n",
-        "std::thread_local! {\n    static SEEN: u8 = 0;\n}\n",
-        "thread_local! {\n    static SEEN: u8 = 0;\n}\n",
-        "mod held {\n    static SEEN: OnceLock<u8> = OnceLock::new();\n}\n",
-    ];
-    let expected = vec![1; written.len()];
-    let result: Vec<usize> = written.iter().map(|text| tested(text).len()).collect();
+fn shouldReportFlowWhenAWhileLoops() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("while false {}");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFlowWhenALoopRuns() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("loop {}");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFlowWhenAnIfBranches() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("if true {}");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFlowWhenAMatchBranches() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("match 1 { _ => () }");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFlowWhenALetElseBranches() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("let Some(found) = None::<u8> else { return };");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFlowWhenAClosureBranches() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("let kept = || if true { 1 } else { 0 };");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFlowWhenAnOperandBranches() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("assert_eq!(if true { 1 } else { 2 }, 1);");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFlowWhenAListHoldsAMatch() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("let kept = vec![match 1 { _ => 2 }];");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFlowWhenAnAssertionLoops() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("assert!({ for i in 0..3 {} true });");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFlowWhenAnAssertedListLoops() {
+    let expected = vec!["UT-4 line 3".to_string()];
+    let result = body("assert!(vec![loop {}].is_empty());");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportStateWhenItIsAMutableStatic() {
+    let expected = 1;
+    let result = tested("static mut COUNT: u8 = 0;\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportStateWhenItIsALock() {
+    let expected = 1;
+    let result = tested("static SEEN: std::sync::Mutex<u8> = std::sync::Mutex::new(0);\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportStateWhenItIsAnAtomic() {
+    let expected = 1;
+    let result = tested("static SEEN: AtomicUsize = AtomicUsize::new(0);\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportStateWhenItIsASingleRun() {
+    let expected = 1;
+    let result = tested("static ONCE: std::sync::Once = std::sync::Once::new();\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportStateWhenItIsThreadLocalByPath() {
+    let expected = 1;
+    let result = tested("std::thread_local! {\n    static SEEN: u8 = 0;\n}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportStateWhenItIsThreadLocal() {
+    let expected = 1;
+    let result = tested("thread_local! {\n    static SEEN: u8 = 0;\n}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportStateWhenItIsInsideAModule() {
+    let expected = 1;
+    let result = tested("mod held {\n    static SEEN: OnceLock<u8> = OnceLock::new();\n}\n").len();
     assert_eq!(result, expected);
 }
 

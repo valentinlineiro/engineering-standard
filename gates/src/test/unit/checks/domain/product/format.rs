@@ -59,20 +59,22 @@ fn shouldReportUnitWhenItSilencesTheFormatter() {
 }
 
 #[test]
-fn shouldReportUnitWhenTheFormatterIsSilencedOutOfSight() {
-    let expected = vec![vec!["formatting suppressed".to_string()]; 2];
-    let result: Vec<Vec<String>> = [
-        "#[cfg_attr(\n    all(),\n    rustfmt::skip\n)]\nfn a(){}\n",
-        "fn a() {\n    match 1 { #[rustfmt::skip] _ => () }\n}\n",
-    ]
-    .iter()
-    .map(|text| {
-        faults(Formatted {
-            text,
-            unformatted: &[],
-        })
-    })
-    .collect();
+fn shouldReportUnitWhenTheFormatterIsSilencedByCondition() {
+    let expected = vec!["formatting suppressed".to_string()];
+    let result = faults(Formatted {
+        text: "#[cfg_attr(\n    all(),\n    rustfmt::skip\n)]\nfn a(){}\n",
+        unformatted: &[],
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportUnitWhenTheFormatterIsSilencedOnAMatchArm() {
+    let expected = vec!["formatting suppressed".to_string()];
+    let result = faults(Formatted {
+        text: "fn a() {\n    match 1 { #[rustfmt::skip] _ => () }\n}\n",
+        unformatted: &[],
+    });
     assert_eq!(result, expected);
 }
 

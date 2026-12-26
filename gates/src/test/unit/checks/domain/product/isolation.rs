@@ -33,24 +33,30 @@ fn mirrored(text: &str) -> usize {
 }
 
 #[test]
-fn shouldReportAdapterWhenItIsAnArgumentOfAUnitTest() {
-    let texts = [
-        "fn set() {\n    run(Box::new(Git));\n}\n",
-        "fn set() {\n    let held = Git {};\n    run(held);\n}\n",
-    ];
-    let expected = vec![1; texts.len()];
-    let result: Vec<usize> = texts.iter().map(|text| unit(text)).collect();
+fn shouldReportAdapterWhenItIsBuiltInAnArgument() {
+    let expected = 1;
+    let result = unit("fn set() {\n    run(Box::new(Git));\n}\n");
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldPassAdapterWhenItIsAFakeOrOnlyCalled() {
-    let texts = [
-        "fn set() {\n    run(Box::new(Held));\n}\n",
-        "fn set() {\n    let held = Git;\n    held.facts();\n}\n",
-    ];
-    let expected = vec![0; texts.len()];
-    let result: Vec<usize> = texts.iter().map(|text| unit(text)).collect();
+fn shouldReportAdapterWhenItIsBoundToAnArgument() {
+    let expected = 1;
+    let result = unit("fn set() {\n    let held = Git {};\n    run(held);\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassAdapterWhenItIsAFake() {
+    let expected = 0;
+    let result = unit("fn set() {\n    run(Box::new(Held));\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassAdapterWhenItIsOnlyCalled() {
+    let expected = 0;
+    let result = unit("fn set() {\n    let held = Git;\n    held.facts();\n}\n");
     assert_eq!(result, expected);
 }
 
@@ -70,14 +76,15 @@ fn shouldReportDoubleWhenItIsImplementedOutsideDoubles() {
 
 #[test]
 fn shouldReportTestWhenItDoesNotCallItsUseCase() {
-    let expected = vec![1, 0];
-    let result: Vec<usize> = [
-        "#[test]\nfn shouldAWhenB() {\n    run();\n}\n",
-        "#[test]\nfn shouldAWhenB() {\n    Run.set();\n}\n",
-    ]
-    .iter()
-    .map(|text| mirrored(text))
-    .collect();
+    let expected = 1;
+    let result = mirrored("#[test]\nfn shouldAWhenB() {\n    run();\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassTestWhenItCallsItsUseCase() {
+    let expected = 0;
+    let result = mirrored("#[test]\nfn shouldAWhenB() {\n    Run.set();\n}\n");
     assert_eq!(result, expected);
 }
 

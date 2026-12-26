@@ -114,18 +114,54 @@ fn shouldReportPackageWhenItsNameIsMisc() {
 }
 
 #[test]
-fn shouldReportNamesWhenAMacroBodyDeclaresThemInAnyForm() {
-    let written = [
-        "fn set() {\n    assert!([0].iter().any(|x| *x == 0));\n}\n",
-        "macro_rules! made {\n    () => {\n        let (total, q) = (1, 2);\n    };\n}\n",
-        "macro_rules! made {\n    () => {\n        fn set(q: u8) {}\n    };\n}\n",
-        "lazy! {\n    for q in [1] {}\n}\n",
-        "lazy! {\n    struct Held<'z>(&'z u8);\n}\n",
-        "lazy! {\n    mod utils {}\n}\n",
-        "lazy! {\n    mod held {\n        struct DateHelper;\n    }\n}\n",
-    ];
-    let expected = vec![1; written.len()];
-    let result: Vec<usize> = written.iter().map(|text| judged(text).len()).collect();
+fn shouldReportNameWhenAMacroArgumentBindsIt() {
+    let expected = 1;
+    let result = judged("fn set() {\n    assert!([0].iter().any(|x| *x == 0));\n}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNameWhenAMacroRuleBindsAPattern() {
+    let expected = 1;
+    let result =
+        judged("macro_rules! made {\n    () => {\n        let (total, q) = (1, 2);\n    };\n}\n")
+            .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNameWhenAMacroRuleTakesAParameter() {
+    let expected = 1;
+    let result =
+        judged("macro_rules! made {\n    () => {\n        fn set(q: u8) {}\n    };\n}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNameWhenAMacroLoopBindsIt() {
+    let expected = 1;
+    let result = judged("lazy! {\n    for q in [1] {}\n}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNameWhenAMacroDeclaresALifetime() {
+    let expected = 1;
+    let result = judged("lazy! {\n    struct Held<'z>(&'z u8);\n}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNameWhenAMacroDeclaresADrawer() {
+    let expected = 1;
+    let result = judged("lazy! {\n    mod utils {}\n}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNameWhenAMacroModuleDeclaresADrawer() {
+    let expected = 1;
+    let result = judged("lazy! {\n    mod held {\n        struct DateHelper;\n    }\n}\n").len();
     assert_eq!(result, expected);
 }
 

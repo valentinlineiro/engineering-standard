@@ -97,37 +97,133 @@ fn shouldNameTheBlobWhenFileIsReported() {
 
 /// Each of these opens like a media format and is none.
 #[test]
-fn shouldReportFileWhenItOnlyResemblesMedia() {
-    let lookalikes: [&[u8]; 6] = [
-        b"\x00\x01\x00\x00Standard Jet DB\0",
-        b"OTTO\x7fELF\0",
-        b"\x00\x00\x01\x00\x7fELF\0",
-        b"ID3\x7fELF\0",
-        b"aaaaftypELF\0",
-        b"BM\x7fELF\x02\x01\x01\0",
-    ];
-    let expected = vec![1; 6];
-    let result: Vec<usize> = lookalikes
-        .iter()
-        .map(|bytes| reported(Held { path: "a", bytes }).len())
-        .collect();
+fn shouldReportFileWhenItOnlyResemblesJet() {
+    let expected = 1;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"\x00\x01\x00\x00Standard Jet DB\0",
+    })
+    .len();
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldReportNothingWhenFileIsAnotherMediaFormat() {
-    let media: [&[u8]; 6] = [
-        b"\x1aE\xdf\xa3\0",
-        b"\xff\xf3\x90\0",
-        b"BM\x36\0\0\0\0\0\0\0\x36\0",
-        b"II*\0\x08\0\0\0",
-        b"MM\0*\0\0\0\x08",
-        b"RIFF\0\0\0\0AVI \0",
-    ];
-    let expected = vec![0; 6];
-    let result: Vec<usize> = media
-        .iter()
-        .map(|bytes| reported(Held { path: "a", bytes }).len())
-        .collect();
+fn shouldReportFileWhenItOnlyResemblesOpenType() {
+    let expected = 1;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"OTTO\x7fELF\0",
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFileWhenItOnlyResemblesIcon() {
+    let expected = 1;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"\x00\x00\x01\x00\x7fELF\0",
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFileWhenItOnlyResemblesId3() {
+    let expected = 1;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"ID3\x7fELF\0",
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFileWhenItOnlyResemblesMp4() {
+    let expected = 1;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"aaaaftypELF\0",
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportFileWhenItOnlyResemblesBitmap() {
+    let expected = 1;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"BM\x7fELF\x02\x01\x01\0",
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenFileIsMatroska() {
+    let expected = 0;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"\x1aE\xdf\xa3\0",
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenFileIsMpegAudio() {
+    let expected = 0;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"\xff\xf3\x90\0",
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenFileIsBitmapWithAHeader() {
+    let expected = 0;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"BM\x36\0\0\0\0\0\0\0\x36\0",
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenFileIsLittleEndianTiff() {
+    let expected = 0;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"II*\0\x08\0\0\0",
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenFileIsBigEndianTiff() {
+    let expected = 0;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"MM\0*\0\0\0\x08",
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenFileIsAvi() {
+    let expected = 0;
+    let result = reported(Held {
+        path: "a",
+        bytes: b"RIFF\0\0\0\0AVI \0",
+    })
+    .len();
     assert_eq!(result, expected);
 }

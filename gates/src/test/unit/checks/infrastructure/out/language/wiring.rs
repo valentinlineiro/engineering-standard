@@ -56,18 +56,33 @@ fn shouldListImplementationWhenABlockImplementsATrait() {
 }
 
 #[test]
-fn shouldListNameWhenItIsAnArgumentOrBoundToOne() {
-    let written = [
-        "fn set() {\n    run(Box::new(Git::new()));\n}\n",
-        "fn set() {\n    let held = Git {};\n    run(held);\n}\n",
-        "fn set() {\n    check!(run(Git));\n}\n",
-        "fn set() {\n    let held = Git::new();\n    run(held.clone());\n}\n",
-    ];
-    let expected = vec![true; written.len()];
-    let result: Vec<bool> = written
-        .iter()
-        .map(|text| passed(text).contains(&"Git".to_string()))
-        .collect();
+fn shouldListNameWhenItIsBuiltInAnArgument() {
+    let expected = true;
+    let result =
+        passed("fn set() {\n    run(Box::new(Git::new()));\n}\n").contains(&"Git".to_string());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldListNameWhenItIsBoundToAnArgument() {
+    let expected = true;
+    let result = passed("fn set() {\n    let held = Git {};\n    run(held);\n}\n")
+        .contains(&"Git".to_string());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldListNameWhenItIsInAMacroArgument() {
+    let expected = true;
+    let result = passed("fn set() {\n    check!(run(Git));\n}\n").contains(&"Git".to_string());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldListNameWhenItIsClonedIntoAnArgument() {
+    let expected = true;
+    let result = passed("fn set() {\n    let held = Git::new();\n    run(held.clone());\n}\n")
+        .contains(&"Git".to_string());
     assert_eq!(result, expected);
 }
 
@@ -91,34 +106,64 @@ fn shouldListWhatATestNamesWhenItHasABody() {
 }
 
 #[test]
-fn shouldFollowBindingsWhenTheNameIsReusedOrChained() {
-    let written = [
-        "fn a() {\n    let held = Git;\n    run(held);\n}\nfn b() {\n    let held = Held;\n    run(held);\n}\n",
-        "fn a() {\n    let held = Held;\n    run(held);\n}\nfn b() {\n    let held = Git;\n    run(Held);\n}\n",
-        "fn a() {\n    let held = Git;\n    let other = held;\n    run(other);\n}\n",
-        "fn a() {\n    let (held, size) = (Git, 1);\n    run(held);\n}\n",
-    ];
-    let expected = vec![true, false, true, true];
-    let result: Vec<bool> = written
-        .iter()
-        .map(|text| passed(text).contains(&"Git".to_string()))
-        .collect();
+fn shouldListNameWhenItsOwnBlockBindsIt() {
+    let expected = true;
+    let result = passed("fn a() {\n    let held = Git;\n    run(held);\n}\nfn b() {\n    let held = Held;\n    run(held);\n}\n").contains(&"Git".to_string());
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldLeaveNameWhenItsResultIsWrappedOrItIsWanted() {
-    let written = [
-        "fn a() {\n    let result = Some(Git::new().get());\n}\n",
-        "fn a() {\n    list.map(|x| Git::new().get(x));\n}\n",
-        "fn a() {\n    let expected = Ok(Git);\n}\n",
-        "fn a() {\n    run(Git::new().get::<u8>());\n}\n",
-    ];
-    let expected = vec![false; written.len()];
-    let result: Vec<bool> = written
-        .iter()
-        .map(|text| passed(text).contains(&"Git".to_string()))
-        .collect();
+fn shouldLeaveNameWhenAnotherBlockBindsIt() {
+    let expected = false;
+    let result = passed("fn a() {\n    let held = Held;\n    run(held);\n}\nfn b() {\n    let held = Git;\n    run(Held);\n}\n").contains(&"Git".to_string());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldListNameWhenItsBindingIsChained() {
+    let expected = true;
+    let result =
+        passed("fn a() {\n    let held = Git;\n    let other = held;\n    run(other);\n}\n")
+            .contains(&"Git".to_string());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldListNameWhenATupleBindsIt() {
+    let expected = true;
+    let result = passed("fn a() {\n    let (held, size) = (Git, 1);\n    run(held);\n}\n")
+        .contains(&"Git".to_string());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldLeaveNameWhenItsResultIsWrapped() {
+    let expected = false;
+    let result = passed("fn a() {\n    let result = Some(Git::new().get());\n}\n")
+        .contains(&"Git".to_string());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldLeaveNameWhenAClosureReadsItsResult() {
+    let expected = false;
+    let result =
+        passed("fn a() {\n    list.map(|x| Git::new().get(x));\n}\n").contains(&"Git".to_string());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldLeaveNameWhenItIsOnlyWrappedAndKept() {
+    let expected = false;
+    let result = passed("fn a() {\n    let expected = Ok(Git);\n}\n").contains(&"Git".to_string());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldLeaveNameWhenATurbofishReadsItsResult() {
+    let expected = false;
+    let result =
+        passed("fn a() {\n    run(Git::new().get::<u8>());\n}\n").contains(&"Git".to_string());
     assert_eq!(result, expected);
 }
 

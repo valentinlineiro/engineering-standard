@@ -48,18 +48,23 @@ fn shouldPassTestWhenItHasNoName() {
 }
 
 #[test]
-fn shouldReportTitleWhenACaseNamesItWrong() {
-    let written = [
+fn shouldReportTitleWhenACaseIsNamedInSnakeCase() {
+    let expected = 1;
+    let result = paths(titles(&product(&[(
+        "src/test/unit/a.rs",
         "#[rstest]\n#[case::snake_name(1)]\nfn shouldAWhenB(held: u8) {}\n",
+    )])))
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportTitleWhenACaseIsDescribedInWords() {
+    let expected = 1;
+    let result = paths(titles(&product(&[(
+        "src/test/unit/a.rs",
         "#[test_case(1 ; \"plain words\")]\nfn shouldAWhenB(held: u8) {}\n",
-    ];
-    let expected = vec![1, 1];
-    let result: Vec<usize> = written
-        .iter()
-        .map(|text| {
-            let units = product(&[("src/test/unit/a.rs", text)]);
-            paths(titles(&units)).len()
-        })
-        .collect();
+    )])))
+    .len();
     assert_eq!(result, expected);
 }
