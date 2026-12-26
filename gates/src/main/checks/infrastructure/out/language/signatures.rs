@@ -12,6 +12,9 @@ const OTHERS: &[&str] = &[
     "line_comment",
     "block_comment",
 ];
+/// What may stand between a closure and the call that takes it.
+const WRAPPERS: &[&str] = &["reference_expression", "parenthesized_expression", "block"];
+const METHODS: &[&str] = &["function_item", "function_signature_item"];
 const DELIMITERS: &[&str] = &["(", ")", ",", "|"];
 
 pub(super) fn parameters(function: Node<'_>) -> usize {
@@ -38,14 +41,15 @@ pub(super) fn implemented_trait(function: Source<'_>) -> Option<String> {
     let block = node.parent()?.parent()?;
     let written = block.child_by_field_name("trait")?;
     let base = written.child_by_field_name("type").unwrap_or(written);
-    let declares = node.kind() == "function_item" && block.kind() == "impl_item";
+    let declares = METHODS.contains(&node.kind()) && block.kind() == "impl_item";
     declares.then(|| last_segment(text(Source { node: base, code })).to_string())
 }
 
 /// The name of what the closure is a direct argument of.
 fn callee(closure: Source<'_>) -> Option<String> {
     let Source { node, code } = closure;
-    let arguments = node.parent()?;
+    let mut above = std::iter::successors(node.parent(), Node::parent);
+    let arguments = above.find(|parent| !WRAPPERS.contains(&parent.kind()))?;
     let call = arguments.parent()?;
     let given = arguments.kind() == "arguments" && call.kind() == "call_expression";
     let called = call.child_by_field_name("function").filter(|_| given)?;

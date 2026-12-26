@@ -101,3 +101,15 @@ fn shouldBoundFindingsWhenRowsAreAllEqual() {
     );
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldPassCopyWhenLifetimesCountOnce() {
+    let expected = 0;
+    let statements: String = (0..11).map(|at| format!("g{at}::<'a>(b);")).collect();
+    let result = twice(Runs {
+        first: &statements,
+        second: &statements,
+    })
+    .len();
+    assert_eq!(result, expected);
+}

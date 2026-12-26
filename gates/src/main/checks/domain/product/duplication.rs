@@ -1,6 +1,7 @@
 use super::{Token, Unit};
 use crate::checks::domain::shared::{Finding, Report, Violation};
 use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
 
 const TOKENS: usize = 100;
 
@@ -32,7 +33,7 @@ struct Copied {
 struct Search<'held> {
     tree: &'held Tree<'held>,
     /// The first place of each window of tokens.
-    seen: HashMap<Vec<&'held str>, Spot>,
+    seen: HashMap<u64, Spot>,
     found: Vec<Copied>,
     /// Where the next run of the unit may start.
     free: usize,
@@ -104,14 +105,17 @@ impl Search<'_> {
 
     fn visit(&mut self, later: Spot) {
         let window = &self.tree.tokens(later.unit)[later.at..later.at + TOKENS];
-        let words = window.iter().map(|token| token.text.as_str()).collect();
-        let earlier = *self.seen.entry(words).or_insert(later);
+        let mut hasher = DefaultHasher::new();
+        window.iter().for_each(|token| token.text.hash(&mut hasher));
+        let earlier = *self.seen.entry(hasher.finish()).or_insert(later);
         let apart = earlier.unit != later.unit || earlier.at + TOKENS <= later.at;
         if later.at >= self.free && apart {
             let pair = Pair { later, earlier };
             let length = self.tree.length(pair);
-            self.free = later.at + length;
-            self.found.push(Copied { pair, length });
+            if length >= TOKENS {
+                self.free = later.at + length;
+                self.found.push(Copied { pair, length });
+            }
         }
     }
 }

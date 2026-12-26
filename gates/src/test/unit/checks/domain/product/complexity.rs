@@ -83,3 +83,41 @@ fn shouldReportFunctionWhenItIsATest() {
     let result = said(&[("src/test/unit/a.rs", "fn a(b: u8, c: u8) {}\n")]);
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldReportClosureWhenRepoDeclaresWhatTakesIt() {
+    let expected = 3;
+    let written = [
+        "struct Held<F>(F);\nfn a() { Held(|b, c| 1); }\n",
+        "enum E<F> { V(F) }\nfn a() { E::V(|b, c| 1); }\n",
+        "fn a() { let run = |d| d; run(|b, c| 1); }\n",
+    ];
+    let result: usize = written.iter().map(|text| one(text).len()).sum();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParametersWhenAnotherProductDeclaresTheSignature() {
+    let expected = 2;
+    let declared = "pub trait Own { fn go(&self, a: u8); }\npub fn apply(f: u8) {}\n";
+    let taken = "impl a::Own for X {\n    fn go(&self, a: u8, b: u8) {}\n}\n\
+                 fn x() { a::apply(|a, b| a); }\n";
+    let result = said(&[
+        ("a/Cargo.toml", "edition = \"2024\"\n"),
+        ("a/src/main/a.rs", declared),
+        ("b/Cargo.toml", "edition = \"2024\"\n"),
+        ("b/src/main/b.rs", taken),
+    ]);
+    assert_eq!(result.len(), expected);
+}
+
+#[test]
+fn shouldPassParametersWhenClosureIsBorrowedOrWrapped() {
+    let expected = Vec::<String>::new();
+    let result = one(
+        "fn a() {\n    v.sort_by(&mut |b, c| 1);\n    v.sort_by(&|b, c| 1);\n    \
+                      v.sort_by((|b, c| 1));\n    v.sort_by({ |b, c| 1 });\n}\n\
+                      impl fmt::Own for D {\n    fn go(a: u8, b: u8);\n}\n",
+    );
+    assert_eq!(result, expected);
+}

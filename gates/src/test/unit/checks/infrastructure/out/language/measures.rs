@@ -100,3 +100,23 @@ fn shouldNameImposerWhenSignatureMayComeFromOutside() {
     let result = imposers(text);
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldMeasureClosureWhenMacroCallTakesSeveralArguments() {
+    let expected = vec![1, 0, 2];
+    let written = [
+        "fn a() { m!(\"s\", |x, y| x); }\n",
+        "fn a() { m!(b, |x, y| x, 1); }\n",
+    ];
+    let count = |text: &str| sizes(text).iter().filter(|size| size.3 == 2).count();
+    let both = "fn a() { m![b, |x, y| { x }, |z, w| { z }]; }\n";
+    let result: Vec<usize> = [count(written[0]), count("fn a() {}\n"), count(both)].to_vec();
+    assert_eq!((result, count(written[1])), (expected, 1));
+}
+
+#[test]
+fn shouldMeasureFunctionWhenMacroNamesIt() {
+    let expected = vec![(1, 1, 0, 2)];
+    let result = sizes("macro_rules! m {\n    () => { fn $n(a: u8, b: u8) {} };\n}\n");
+    assert_eq!(result, expected);
+}

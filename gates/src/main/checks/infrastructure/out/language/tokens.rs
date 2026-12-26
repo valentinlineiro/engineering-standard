@@ -29,7 +29,8 @@ pub(super) fn tokens(root: Source<'_>) -> Vec<Token> {
 fn written(source: Source<'_>) -> Option<Token> {
     let node = source.node;
     let value = value(node);
-    let leaf = node.child_count() == 0 && node.end_byte() > node.start_byte();
+    let atom = node.child_count() == 0 || node.kind() == "lifetime";
+    let leaf = atom && node.end_byte() > node.start_byte();
     let said = value.or_else(|| leaf.then(|| text(source)))?;
     Some(Token {
         text: said.to_string(),

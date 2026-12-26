@@ -1,9 +1,11 @@
 //! The source, and what each macro in it is given: a macro body is not parsed
 //! as code, so it is parsed again on its own.
 
+use super::arguments::{Argument, arguments};
 use super::recognition::is_in_test;
 use super::syntax::{Source, descendants};
 use crate::checks::domain::shared::ReadError;
+use std::ops::Range;
 use tree_sitter::{Node, Parser, Tree};
 
 pub(super) struct Fragment {
@@ -66,26 +68,71 @@ fn parsed(asked: Body<'_>) -> Result<Fragment, ReadError> {
 fn macros(fragment: &Fragment) -> Result<Vec<Fragment>, ReadError> {
     let nodes = descendants(fragment.tree.root_node()).into_iter();
     let bodies = nodes.filter(|node| is_body(*node));
-    let inner = bodies.filter_map(|node| opened(Opened { node, fragment }));
-    inner.collect()
+    let inner = bodies.map(|node| read(Opened { node, fragment }));
+    let inner: Result<Vec<_>, _> = inner.collect();
+    Ok(inner?.into_iter().flatten().collect())
 }
 
+#[derive(Clone, Copy)]
 struct Opened<'held> {
     node: Node<'held>,
     fragment: &'held Fragment,
 }
 
-fn opened(body: Opened<'_>) -> Option<Result<Fragment, ReadError>> {
-    let Opened { node, fragment } = body;
-    let between = node.start_byte() + 1..node.end_byte().saturating_sub(1);
-    let at = Start {
-        row: fragment.at.row + node.start_position().row,
-        byte: fragment.at.byte + between.start,
-    };
+/// Bytes of a fragment to parse on their own.
+struct Cut<'held> {
+    bytes: Range<usize>,
+    row: usize,
+    body: &'held Opened<'held>,
+}
+
+/// The body as a whole, or each argument of a call that does not parse whole.
+fn read(body: Opened<'_>) -> Result<Vec<Fragment>, ReadError> {
+    let node = body.node;
+    let whole = cut(Cut {
+        bytes: node.start_byte() + 1..node.end_byte().saturating_sub(1),
+        row: node.start_position().row,
+        body: &body,
+    })?;
+    let call = !body.fragment.code[node.start_byte()..].starts_with('{');
+    let broken = whole.iter().any(|found| found.tree.root_node().has_error());
+    let arguments = arguments(node);
+    if call && broken && arguments.len() > 1 {
+        return apart(Apart { arguments, body });
+    }
+    Ok(whole.into_iter().collect())
+}
+
+struct Apart<'held> {
+    arguments: Vec<Argument>,
+    body: Opened<'held>,
+}
+
+fn apart(asked: Apart<'_>) -> Result<Vec<Fragment>, ReadError> {
+    let Apart { arguments, body } = asked;
+    let cuts = arguments.into_iter().map(|argument| {
+        cut(Cut {
+            bytes: argument.bytes,
+            row: argument.row,
+            body: &body,
+        })
+    });
+    let found: Result<Vec<_>, _> = cuts.collect();
+    Ok(found?.into_iter().flatten().collect())
+}
+
+fn cut(asked: Cut<'_>) -> Result<Option<Fragment>, ReadError> {
+    let Cut { bytes, row, body } = asked;
+    let Opened { node, fragment } = *body;
     let code = &fragment.code;
+    let at = Start {
+        row: fragment.at.row + row,
+        byte: fragment.at.byte + bytes.start,
+    };
     let tested = fragment.tested || is_in_test(Source { node, code });
-    let code = code.get(between)?;
-    Some(parsed(Body { code, at, tested }))
+    let code = code.get(bytes);
+    let parsed = code.map(|code| parsed(Body { code, at, tested }));
+    parsed.transpose()
 }
 
 /// The outermost tokens of a macro: what an attribute takes is no code.

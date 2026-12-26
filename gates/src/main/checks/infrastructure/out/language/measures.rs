@@ -10,21 +10,33 @@ use std::ops::Range;
 
 const QUERY: &str = include_str!("../../../../../../../adapters/rust/measures.scm");
 
-/// A function and the bytes of the source it covers.
-struct Placed<'held> {
+/// What a capture is to the sweep; at one place, functions open first.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Kind {
+    Function,
+    Closure,
+    Nest,
+    Decision,
+}
+
+struct Event {
     span: Range<usize>,
-    capture: &'held Captured<'held>,
+    kind: Kind,
+    /// The function it is, by its order.
+    function: usize,
 }
 
-/// Where the constructs that nest and the decisions stand, in source bytes.
-struct Constructs {
-    nests: Vec<Range<usize>>,
-    decisions: Vec<usize>,
+#[derive(Clone, Copy, Default)]
+struct Tally {
+    decisions: usize,
+    nesting: usize,
 }
 
-struct Body<'held> {
-    placed: &'held [Placed<'held>],
-    constructs: Constructs,
+/// The functions and constructs open around the place reached.
+#[derive(Default)]
+struct Sweep {
+    open: Vec<Event>,
+    tallies: Vec<Tally>,
 }
 
 pub(super) fn functions(fragments: &[Fragment]) -> Result<Vec<Function>, ReadError> {
@@ -32,12 +44,23 @@ pub(super) fn functions(fragments: &[Fragment]) -> Result<Vec<Function>, ReadErr
         written: QUERY,
         fragments,
     })?;
-    let body = Body {
-        placed: &placed(&found),
-        constructs: constructs(&found),
+    let mut functions: Vec<&Captured> = found.iter().filter(|one| is_function(one)).collect();
+    functions.sort_by_key(|capture| span(capture).start);
+    let mut sweep = Sweep {
+        open: Vec::new(),
+        tallies: vec![Tally::default(); functions.len()],
     };
-    let measured = body.placed.iter().map(|function| body.measured(function));
+    let constructs = found.iter().flat_map(events);
+    let mut ordered: Vec<Event> = opened(&functions).chain(constructs).collect();
+    ordered.sort_by_key(|event| (event.span.start, event.kind));
+    ordered.into_iter().for_each(|event| sweep.reach(event));
+    let measured = functions.into_iter().zip(sweep.tallies);
+    let measured = measured.map(|(capture, tally)| function(Measure { capture, tally }));
     Ok(measured.collect())
+}
+
+fn is_function(capture: &Captured<'_>) -> bool {
+    matches!(capture.name.as_str(), "function" | "closure")
 }
 
 fn span(capture: &Captured<'_>) -> Range<usize> {
@@ -45,33 +68,34 @@ fn span(capture: &Captured<'_>) -> Range<usize> {
     at + capture.node.start_byte()..at + capture.node.end_byte()
 }
 
-fn placed<'held>(found: &'held [Captured<'held>]) -> Vec<Placed<'held>> {
-    let functions = found
-        .iter()
-        .filter(|capture| matches!(capture.name.as_str(), "function" | "closure"));
-    let placed = functions.map(|capture| Placed {
-        span: span(capture),
-        capture,
-    });
-    let mut placed: Vec<Placed> = placed.collect();
-    placed.sort_by_key(|function| function.span.start);
-    placed
+fn opened<'held>(functions: &'held [&Captured<'_>]) -> impl Iterator<Item = Event> + 'held {
+    let numbered = functions.iter().enumerate();
+    numbered.map(|(function, capture)| {
+        let named = capture.name == "function";
+        Event {
+            span: span(capture),
+            kind: if named { Kind::Function } else { Kind::Closure },
+            function,
+        }
+    })
 }
 
-fn constructs(found: &[Captured<'_>]) -> Constructs {
-    let named = |names: &'static [&'static str]| {
-        let wanted = found.iter();
-        wanted.filter(move |capture| names.contains(&capture.name.as_str()))
-    };
-    let nests = named(&["branch", "nest"])
-        .filter(|capture| !is_else_if(capture))
-        .map(span);
-    let arms = named(&["arm"]).filter(|capture| is_later_arm(capture));
-    let decisions = named(&["branch", "decision"]).chain(arms);
-    Constructs {
-        nests: nests.collect(),
-        decisions: decisions.map(|capture| span(capture).start).collect(),
-    }
+/// What a construct adds: a level, a decision, or both.
+fn events(capture: &Captured<'_>) -> impl Iterator<Item = Event> {
+    let name = capture.name.as_str();
+    let nests = matches!(name, "branch" | "nest") && !is_else_if(capture);
+    let arm = name == "arm" && is_later_arm(capture);
+    let decides = matches!(name, "branch" | "decision") || arm;
+    let kinds = [
+        nests.then_some(Kind::Nest),
+        decides.then_some(Kind::Decision),
+    ];
+    let span = span(capture);
+    kinds.into_iter().flatten().map(move |kind| Event {
+        span: span.clone(),
+        kind,
+        function: 0,
+    })
 }
 
 fn is_else_if(capture: &Captured<'_>) -> bool {
@@ -86,56 +110,71 @@ fn is_later_arm(capture: &Captured<'_>) -> bool {
     above.any(|node| node.kind() == "match_arm")
 }
 
-impl Body<'_> {
-    fn measured(&self, function: &Placed<'_>) -> Function {
-        let capture = function.capture;
-        let source = capture.source();
-        let Source { node, code } = source;
-        let name = node.child_by_field_name("name");
-        Function {
-            line: capture.line(),
-            name: name.map(|name| text(Source { node: name, code }).to_string()),
-            size: Size {
-                lines: node.end_position().row - node.start_position().row + 1,
-                complexity: self.complexity(function),
-                nesting: name.map_or(0, |_| self.nesting(function)),
-                parameters: parameters(node),
-            },
-            imposer: imposer(source),
+impl Sweep {
+    fn reach(&mut self, event: Event) {
+        while self
+            .open
+            .last()
+            .is_some_and(|last| last.span.end <= event.span.start)
+        {
+            self.open.pop();
+        }
+        match event.kind {
+            Kind::Decision => self.decide(),
+            Kind::Nest => self.nest(),
+            Kind::Function | Kind::Closure => {}
+        }
+        if event.kind != Kind::Decision {
+            self.open.push(event);
         }
     }
 
-    /// One, plus the decisions no inner function holds.
-    fn complexity(&self, function: &Placed<'_>) -> usize {
-        let decisions = self.constructs.decisions.iter();
-        let own = decisions.filter(|at| {
-            let around = self.placed.iter().rev();
-            let mut around = around.filter(|other| other.span.contains(*at));
-            around
-                .next()
-                .is_some_and(|inner| inner.span == function.span)
-        });
-        1 + own.count()
+    /// The innermost function takes the decision.
+    fn decide(&mut self) {
+        let mut around = self.open.iter().rev();
+        let inner = around.find(|open| open.kind != Kind::Nest);
+        if let Some(function) = inner.map(|open| open.function) {
+            self.tallies[function].decisions += 1;
+        }
     }
 
-    /// The most constructs around one another, under no inner named function.
-    fn nesting(&self, function: &Placed<'_>) -> usize {
-        let nests = self.constructs.nests.iter();
-        let own = nests.filter(|nest| self.named_around(nest.start) == Some(&function.span));
-        let depths = own.map(|nest| {
-            let around =
-                self.constructs.nests.iter().filter(|outer| {
-                    outer.contains(&nest.start) && outer.start >= function.span.start
-                });
-            around.count()
-        });
-        depths.max().unwrap_or_default()
+    /// The level counts for the named function around, closures or not.
+    fn nest(&mut self) {
+        let around = self.open.iter().rev();
+        let mut depth = 1;
+        for open in around {
+            match open.kind {
+                Kind::Nest => depth += 1,
+                Kind::Function => {
+                    let tally = &mut self.tallies[open.function];
+                    tally.nesting = tally.nesting.max(depth);
+                    return;
+                }
+                Kind::Closure | Kind::Decision => {}
+            }
+        }
     }
+}
 
-    fn named_around(&self, at: usize) -> Option<&Range<usize>> {
-        let named = self.placed.iter().rev();
-        let mut around =
-            named.filter(|other| other.capture.name == "function" && other.span.contains(&at));
-        around.next().map(|found| &found.span)
+struct Measure<'held> {
+    capture: &'held Captured<'held>,
+    tally: Tally,
+}
+
+fn function(measured: Measure<'_>) -> Function {
+    let Measure { capture, tally } = measured;
+    let source = capture.source();
+    let Source { node, code } = source;
+    let name = node.child_by_field_name("name");
+    Function {
+        line: capture.line(),
+        name: name.map(|name| text(Source { node: name, code }).to_string()),
+        size: Size {
+            lines: node.end_position().row - node.start_position().row + 1,
+            complexity: 1 + tally.decisions,
+            nesting: tally.nesting,
+            parameters: parameters(node),
+        },
+        imposer: imposer(source),
     }
 }

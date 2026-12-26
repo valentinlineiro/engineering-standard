@@ -16,6 +16,7 @@ const OPENINGS: &[&[u8]] = &[
     b"GIF89a",
     b"II*\0",
     b"MM\0*",
+    // TrueType and OpenType: fewer than 256 tables.
     b"\0\x01\0\0\0",
     b"OTTO\0",
     b"wOFF",
@@ -91,7 +92,6 @@ const MEDIA: &[&[Mark]] = &[
             bytes: b"\0",
         },
     ],
-    // TrueType and OpenType: fewer than 256 tables.
     // MP4 and its kin: a first box shorter than 256 bytes.
     &[
         Mark {

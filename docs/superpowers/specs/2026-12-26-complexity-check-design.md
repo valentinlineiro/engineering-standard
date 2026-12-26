@@ -35,3 +35,12 @@ Cognitive complexity; renamed or reordered copies; duplication in documents or c
 
 ## Sources
 SonarQube's duplication block (100 tokens), PMD CPD, and the sources of the Clippy lints named above, read on 2026-12-26.
+
+## After review
+- A macro call with several arguments that does not parse whole is read argument by argument. A function inside a `$( .. )*` repetition of `macro_rules!` may still go unmeasured.
+- "The repo declares" means any declared name or trait, in any of its products. An import alias, a raw identifier or a trait made by a macro still passes as outside.
+- A closure may be borrowed, parenthesised or in a block and still be imposed.
+- A repo method that implements an outside trait (`new`, `fold`, `cmp`) removes the exemption for every call of that name.
+- A repeated run is compared with the first place its tokens appear, so one copy can hide another until it is fixed.
+- A table of 100 or more literal values reads as a copy of itself. Moving it out of the code is the way out.
+- Signatures that the compiler or a C library imposes (procedural macros, `extern`) are judged, and nesting in a closure outside every named function is not.

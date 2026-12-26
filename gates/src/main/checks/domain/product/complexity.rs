@@ -7,11 +7,11 @@ const COMPLEXITY: usize = 10;
 const NESTING: usize = 2;
 const PARAMETERS: usize = 1;
 
-/// The traits and functions a product declares.
+/// The traits and the names the repo declares.
 #[derive(Default)]
 struct Names<'held> {
-    traits: HashSet<(&'held str, &'held str)>,
-    functions: HashSet<(&'held str, &'held str)>,
+    traits: HashSet<&'held str>,
+    all: HashSet<&'held str>,
 }
 
 struct Judged<'held> {
@@ -34,13 +34,13 @@ pub fn complexity(units: &[Unit]) -> Report {
 fn names(units: &[Unit]) -> Names<'_> {
     let mut names = Names::default();
     for unit in units {
-        let root = unit.root.as_str();
-        let interfaces = unit.facts.declared.interfaces.iter();
-        let traits = interfaces.map(|interface| (root, interface.name.as_str()));
-        names.traits.extend(traits);
-        let functions = unit.facts.form.measured.functions.iter();
-        let named = functions.filter_map(|function| function.name.as_deref());
-        names.functions.extend(named.map(|name| (root, name)));
+        let declared = &unit.facts.declared;
+        let traits = declared.interfaces.iter();
+        names
+            .traits
+            .extend(traits.map(|interface| interface.name.as_str()));
+        let all = declared.names.iter().map(|name| name.text.as_str());
+        names.all.extend(all);
     }
     names
 }
@@ -49,7 +49,7 @@ impl Names<'_> {
     fn violations(&self, judged: Judged<'_>) -> Vec<Violation> {
         let Judged { unit, function } = judged;
         let size = &function.size;
-        let many = size.parameters > PARAMETERS && !self.is_imposed(Judged { unit, function });
+        let many = size.parameters > PARAMETERS && !self.is_imposed(function);
         let faults = [
             (size.lines > LINES).then(|| format!("is {} lines", size.lines)),
             (size.complexity > COMPLEXITY).then(|| format!("has complexity {}", size.complexity)),
@@ -64,12 +64,11 @@ impl Names<'_> {
         found.map(|finding| finding.under("CC-1")).collect()
     }
 
-    /// By a trait or a function the product does not declare.
-    fn is_imposed(&self, judged: Judged<'_>) -> bool {
-        let root = judged.unit.root.as_str();
-        match &judged.function.imposer {
-            Some(Imposer::Trait(name)) => !self.traits.contains(&(root, name.as_str())),
-            Some(Imposer::Callee(name)) => !self.functions.contains(&(root, name.as_str())),
+    /// By a trait or a call to a name the repo does not declare.
+    fn is_imposed(&self, function: &Function) -> bool {
+        match &function.imposer {
+            Some(Imposer::Trait(name)) => !self.traits.contains(name.as_str()),
+            Some(Imposer::Callee(name)) => !self.all.contains(name.as_str()),
             None => false,
         }
     }
