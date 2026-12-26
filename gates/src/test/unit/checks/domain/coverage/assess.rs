@@ -133,10 +133,9 @@ fn shouldEscalateOnceWhenSeveralControlPathsChanged() {
         status: Status::Escalate,
         detail: "a.md: bad (and 1 more)",
     });
-    let broken = vec![violation("CTL-1"), violation("CTL-1")];
     let result = found(with_check(Checked {
         id: "CTL-1",
-        check: ran(broken),
+        check: ran(vec![violation("CTL-1"), violation("CTL-1")]),
     }));
     assert_eq!(result, expected);
 }

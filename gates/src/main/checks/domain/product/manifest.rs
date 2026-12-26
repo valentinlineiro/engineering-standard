@@ -48,14 +48,33 @@ pub(super) fn edition(asked: Editing<'_>) -> Option<String> {
 
 pub(super) fn package(manifest: &Tracked) -> Option<Package> {
     let text = String::from_utf8_lossy(&manifest.bytes);
-    let section = text.split_once("[package]")?.1;
-    let own = section.split("\n[").next().unwrap_or_default();
-    let mut lines = own.lines().map(str::trim);
-    let line = lines.find(|line| line.starts_with("name"))?;
+    let own = |section| {
+        named(Sectioned {
+            text: &text,
+            section,
+        })
+    };
+    let name = own("[package]")?;
+    let library = own("[lib]").unwrap_or_else(|| name.replace('-', "_"));
     Some(Package {
         path: manifest.path.clone(),
-        name: quoted(line)?,
+        name,
+        library,
     })
+}
+
+struct Sectioned<'held> {
+    text: &'held str,
+    section: &'held str,
+}
+
+/// The `name` written in a section of a manifest.
+fn named(found: Sectioned<'_>) -> Option<String> {
+    let Sectioned { text, section } = found;
+    let after = text.split_once(section)?.1;
+    let own = after.split("\n[").next().unwrap_or_default();
+    let mut lines = own.lines().map(str::trim);
+    quoted(lines.find(|line| line.starts_with("name"))?)
 }
 
 fn folder(manifest: &Tracked) -> &str {

@@ -1,6 +1,7 @@
 use crate::doubles::changes::UnreadableChanges;
 use crate::doubles::clock::FixedClock;
-use crate::doubles::language::SilentLanguage;
+use crate::doubles::formatter::SilentFormatter;
+use crate::doubles::parser::SilentParser;
 use crate::doubles::repository::EmptyRepository;
 use crate::doubles::rulebook::{OneRulebook, UnreadableRulebook};
 use gate::checks::application::rulebook::{Asked, Rulebook};
@@ -13,7 +14,8 @@ fn sources(rulebook: Box<dyn Rulebook>) -> Sources {
     Sources {
         code: Code {
             repository: Box::new(EmptyRepository),
-            language: Box::new(SilentLanguage),
+            parser: Box::new(SilentParser),
+            formatter: Box::new(SilentFormatter),
         },
         changes: Box::new(UnreadableChanges),
         rulebook,

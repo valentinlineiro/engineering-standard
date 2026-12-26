@@ -1,6 +1,5 @@
-use super::git::unreadable;
 use crate::checks::domain::coverage::{Entry, PHASES, Rule};
-use crate::checks::domain::shared::{ReadError, is_date, is_digits};
+use crate::checks::domain::shared::{ReadError, is_date, is_digits, unreadable};
 use std::collections::HashSet;
 
 const HEADER: [&str; 3] = ["id", "class", "phase"];

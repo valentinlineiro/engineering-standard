@@ -1,5 +1,6 @@
 //! The source units of each product, as the Rust adapter recognises them.
 
+mod body;
 mod complexity;
 mod contracts;
 mod duplication;
@@ -15,10 +16,13 @@ mod measured;
 mod naming;
 mod parameters;
 mod placement;
+mod reach;
+mod resolution;
 mod shapes;
 mod titles;
 mod wiring;
 
+pub use body::bodies;
 pub use complexity::complexity;
 pub use contracts::contracts;
 pub use duplication::duplication;
@@ -35,9 +39,10 @@ pub use measured::{Function, Imposer, Measured, Size, Token};
 pub use naming::naming;
 pub use parameters::parameters;
 pub use placement::placement;
+pub use reach::reach;
 pub use shapes::shapes;
 pub use titles::titles;
-pub use wiring::{Implementation, Offered, Uses, Wiring};
+pub use wiring::{Implementation, Offered, Reach, Uses, Wiring};
 
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::shared::{ReadError, is_fixture};
@@ -83,6 +88,8 @@ pub struct Package {
     /// The path of its manifest.
     pub path: String,
     pub name: String,
+    /// The name its library is imported by.
+    pub library: String,
 }
 
 pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {

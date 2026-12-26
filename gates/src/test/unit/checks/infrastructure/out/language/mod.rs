@@ -1,3 +1,9 @@
+mod bodies;
+mod fragments;
 mod logic;
+mod marks;
 mod measures;
+mod parameters;
+mod paths;
+mod shapes;
 mod wiring;

@@ -1,6 +1,10 @@
+pub mod bodies;
 pub mod coverage;
 pub mod marks;
 pub mod naming;
+pub mod parameters;
+pub mod reach;
+pub mod shapes;
 
 use gate::checks::domain::snapshot::{Parts, Snapshot, Violation};
 use gate::checks::infrastructure::out::persistence::markdown::{Source, parse};

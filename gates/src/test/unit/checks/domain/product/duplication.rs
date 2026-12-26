@@ -25,43 +25,52 @@ fn twice(runs: Runs<'_>) -> Vec<String> {
 }
 
 #[test]
-fn shouldReportCopyWhenItHoldsAHundredTokens() {
-    let expected = (0, 1);
-    let (short, long) = (run(99), run(100));
-    let result = (
-        twice(Runs {
-            first: &short,
-            second: &short,
-        })
-        .len(),
-        twice(Runs {
-            first: &long,
-            second: &long,
-        })
-        .len(),
-    );
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportCopyWhenOnlyValuesDiffer() {
-    let expected = 1;
-    let written = |value: &str| format!("x!({} b = {value};);", run(96));
+fn shouldPassCopyWhenItHoldsNinetyNineTokens() {
+    let expected = 0;
     let result = twice(Runs {
-        first: &written("\"one\""),
-        second: &written("2.5"),
+        first: &run(99),
+        second: &run(99),
     })
     .len();
     assert_eq!(result, expected);
 }
 
 #[test]
+fn shouldReportCopyWhenItHoldsAHundredTokens() {
+    let expected = 1;
+    let result = twice(Runs {
+        first: &run(100),
+        second: &run(100),
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+fn valued(value: &str) -> String {
+    format!("x!({} b = {value};);", run(96))
+}
+
+#[test]
+fn shouldReportCopyWhenOnlyValuesDiffer() {
+    let expected = 1;
+    let result = twice(Runs {
+        first: &valued("\"one\""),
+        second: &valued("2.5"),
+    })
+    .len();
+    assert_eq!(result, expected);
+}
+
+fn named(name: &str) -> String {
+    format!("{}{name};{}", run(60), run(60).replace('a', "c"))
+}
+
+#[test]
 fn shouldPassCopyWhenNamesDiffer() {
     let expected = 0;
-    let written = |name: &str| format!("{}{name};{}", run(60), run(60).replace('a', "c"));
     let result = twice(Runs {
-        first: &written("one"),
-        second: &written("two"),
+        first: &named("one"),
+        second: &named("two"),
     })
     .len();
     assert_eq!(result, expected);
@@ -70,45 +79,49 @@ fn shouldPassCopyWhenNamesDiffer() {
 #[test]
 fn shouldReportCopyWhenCommentsAndLayoutDiffer() {
     let expected = 1;
-    let other = run(120).replace(';', "; // said\n");
     let result = twice(Runs {
         first: &run(120),
-        second: &other,
+        second: &run(120).replace(';', "; // said\n"),
     })
     .len();
     assert_eq!(result, expected);
 }
 
+fn framed(name: &str) -> String {
+    format!("fn {name}() {{\n{}\n}}\n", run(120))
+}
+
 #[test]
 fn shouldNameBothPlacesWhenCopyIsInAnotherUnit() {
     let expected = vec!["line 1: 124 tokens repeat src/main/a.rs line 1".to_string()];
-    let text = format!("fn one() {{\n{}\n}}\n", run(120));
-    let other = text.replace("one", "two");
-    let result = said(&[("src/main/a.rs", &text), ("src/main/b.rs", &other)]);
+    let result = said(&[
+        ("src/main/a.rs", &framed("one")),
+        ("src/main/b.rs", &framed("two")),
+    ]);
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldBoundFindingsWhenRowsAreAllEqual() {
-    let expected = true;
-    let rows = "x(1);\n".repeat(80);
-    let result = (1..=2).contains(
-        &twice(Runs {
-            first: &rows,
-            second: "",
-        })
-        .len(),
-    );
+    let expected = 2;
+    let result = twice(Runs {
+        first: &"x(1);\n".repeat(80),
+        second: "",
+    })
+    .len();
     assert_eq!(result, expected);
+}
+
+fn lifetimes() -> String {
+    (0..11).map(|at| format!("g{at}::<'a>(b);")).collect()
 }
 
 #[test]
 fn shouldPassCopyWhenLifetimesCountOnce() {
     let expected = 0;
-    let statements: String = (0..11).map(|at| format!("g{at}::<'a>(b);")).collect();
     let result = twice(Runs {
-        first: &statements,
-        second: &statements,
+        first: &lifetimes(),
+        second: &lifetimes(),
     })
     .len();
     assert_eq!(result, expected);

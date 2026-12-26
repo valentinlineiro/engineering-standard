@@ -1,9 +1,9 @@
 //! What git holds staged, never the working copy: the two can differ.
 
-use super::git::{Git, normalized, unreadable};
+use super::git::{Git, normalized};
 use super::markdown::Source;
 use crate::checks::domain::contents::Tracked;
-use crate::checks::domain::shared::ReadError;
+use crate::checks::domain::shared::{ReadError, unreadable};
 use std::path::Path;
 
 const EXCEPTIONS: &str = "exceptions";

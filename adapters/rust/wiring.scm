@@ -4,3 +4,5 @@
 (impl_item trait: (_)) @implementation
 (arguments) @arguments
 (let_declaration value: (_)) @binding
+(use_declaration argument: (_) @use)
+[(scoped_identifier) (scoped_type_identifier)] @path

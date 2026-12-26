@@ -1,6 +1,5 @@
 use super::super::process::fed;
-pub(super) use super::super::process::unreadable;
-use crate::checks::domain::shared::ReadError;
+use crate::checks::domain::shared::{ReadError, unreadable};
 use crate::checks::infrastructure::out::process::Feeding;
 use std::path::Path;
 use std::process::Command;

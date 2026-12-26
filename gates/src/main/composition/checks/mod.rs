@@ -4,6 +4,7 @@ use crate::checks::application::check_documentation::CheckDocumentation;
 use crate::checks::application::run_phase::{Code, RunPhase, Sources};
 use crate::checks::infrastructure::r#in::cli::{self, Checks};
 use crate::checks::infrastructure::out::clock::SystemClock;
+use crate::checks::infrastructure::out::formatter::Rustfmt;
 use crate::checks::infrastructure::out::language::Rust;
 use crate::checks::infrastructure::out::persistence::{
     GitHistory, GitRepository, GitStandard, top_level,
@@ -25,7 +26,8 @@ fn run_phase(root: PathBuf) -> RunPhase {
     RunPhase::new(Sources {
         code: Code {
             repository: Box::new(GitRepository::new(root.clone())),
-            language: Box::new(Rust::new(root.clone())),
+            parser: Box::new(Rust),
+            formatter: Box::new(Rustfmt::new(root.clone())),
         },
         changes: Box::new(GitHistory::new(root.clone())),
         rulebook: Box::new(GitStandard::new(root.clone())),

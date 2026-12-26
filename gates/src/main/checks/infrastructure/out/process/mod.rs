@@ -1,4 +1,4 @@
-use crate::checks::domain::shared::ReadError;
+use crate::checks::domain::shared::{ReadError, unreadable};
 use std::io::Write;
 use std::process::{Command, Stdio};
 
@@ -22,10 +22,4 @@ pub(super) fn fed(asked: Feeding) -> Result<Vec<u8>, ReadError> {
     }
     written.map_err(unreadable)?;
     Ok(output.stdout)
-}
-
-pub(super) fn unreadable(cause: impl ToString) -> ReadError {
-    ReadError {
-        message: cause.to_string(),
-    }
 }

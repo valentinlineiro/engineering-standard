@@ -16,56 +16,77 @@ fn long(lines: usize) -> String {
 }
 
 #[test]
+fn shouldPassLengthWhenFunctionHasTwentyLines() {
+    let expected = Vec::<String>::new();
+    let result = one(&long(20));
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn shouldReportLengthWhenFunctionPassesTwentyLines() {
-    let expected = (
-        Vec::<String>::new(),
-        vec!["line 1: is 21 lines".to_string()],
-    );
-    let result = (one(&long(20)), one(&long(21)));
+    let expected = vec!["line 1: is 21 lines".to_string()];
+    let result = one(&long(21));
+    assert_eq!(result, expected);
+}
+
+fn decided(count: usize) -> String {
+    format!("fn a() {{ b({}); }}\n", "c && ".repeat(count) + "d")
+}
+
+#[test]
+fn shouldPassComplexityWhenItIsTen() {
+    let expected = Vec::<String>::new();
+    let result = one(&decided(9));
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportComplexityWhenItPassesTen() {
-    let decided = |count: usize| format!("fn a() {{ b({}); }}\n", "c && ".repeat(count) + "d");
-    let expected = (
-        Vec::<String>::new(),
-        vec!["line 1: has complexity 11".to_string()],
-    );
-    let result = (one(&decided(9)), one(&decided(10)));
+    let expected = vec!["line 1: has complexity 11".to_string()];
+    let result = one(&decided(10));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassNestingWhenItIsTwo() {
+    let expected = Vec::<String>::new();
+    let result = one("fn a() { if b { if c {} } else if d { if e {} } }\n");
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportNestingWhenItPassesTwo() {
-    let expected = (
-        Vec::<String>::new(),
-        vec!["line 1: nests 3 deep".to_string()],
-    );
-    let two = "fn a() { if b { if c {} } else if d { if e {} } }\n";
-    let three = "fn a() { if b { each(|| if c { if d {} }) } }\n";
-    let result = (one(two), one(three));
+    let expected = vec!["line 1: nests 3 deep".to_string()];
+    let result = one("fn a() { if b { each(|| if c { if d {} }) } }\n");
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldReportParametersWhenThereAreTwo() {
-    let expected = vec!["line 1: takes 2 parameters".to_string(); 4];
-    let written = [
-        "fn a(b: u8, c: u8) {}\n",
-        "fn a() { let f = |b, c| 1; }\n",
-        "trait A {\n    fn b(&self);\n}\nimpl A for C { fn b(&self, d: u8, e: u8) {} }\n",
-        "fn sort_by() {}\nfn a() { v.sort_by(|b, c| 1); }\n",
-    ];
-    let found = written.iter().map(|text| one(text));
-    let result: Vec<String> = found
-        .flatten()
-        .map(|found| {
-            found
-                .replace("line 4", "line 1")
-                .replace("line 2", "line 1")
-        })
-        .collect();
+fn shouldReportParametersWhenAFunctionTakesTwo() {
+    let expected = vec!["line 1: takes 2 parameters".to_string()];
+    let result = one("fn a(b: u8, c: u8) {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParametersWhenAClosureTakesTwo() {
+    let expected = vec!["line 1: takes 2 parameters".to_string()];
+    let result = one("fn a() { let f = |b, c| 1; }\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParametersWhenAMethodOfAnOwnTraitTakesTwo() {
+    let expected = vec!["line 4: takes 2 parameters".to_string()];
+    let result =
+        one("trait A {\n    fn b(&self);\n}\nimpl A for C { fn b(&self, d: u8, e: u8) {} }\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportParametersWhenTheRepoDeclaresWhatTakesTheClosure() {
+    let expected = vec!["line 2: takes 2 parameters".to_string()];
+    let result = one("fn sort_by() {}\nfn a() { v.sort_by(|b, c| 1); }\n");
     assert_eq!(result, expected);
 }
 
@@ -85,30 +106,44 @@ fn shouldReportFunctionWhenItIsATest() {
 }
 
 #[test]
-fn shouldReportClosureWhenRepoDeclaresWhatTakesIt() {
-    let expected = 3;
-    let written = [
-        "struct Held<F>(F);\nfn a() { Held(|b, c| 1); }\n",
-        "enum E<F> { V(F) }\nfn a() { E::V(|b, c| 1); }\n",
-        "fn a() { let run = |d| d; run(|b, c| 1); }\n",
-    ];
-    let result: usize = written.iter().map(|text| one(text).len()).sum();
+fn shouldReportClosureWhenATupleStructTakesIt() {
+    let expected = 1;
+    let result = one("struct Held<F>(F);\nfn a() { Held(|b, c| 1); }\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportClosureWhenAVariantTakesIt() {
+    let expected = 1;
+    let result = one("enum E<F> { V(F) }\nfn a() { E::V(|b, c| 1); }\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportClosureWhenALocalTakesIt() {
+    let expected = 1;
+    let result = one("fn a() { let run = |d| d; run(|b, c| 1); }\n").len();
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportParametersWhenAnotherProductDeclaresTheSignature() {
     let expected = 2;
-    let declared = "pub trait Own { fn go(&self, a: u8); }\npub fn apply(f: u8) {}\n";
-    let taken = "impl a::Own for X {\n    fn go(&self, a: u8, b: u8) {}\n}\n\
-                 fn x() { a::apply(|a, b| a); }\n";
     let result = said(&[
         ("a/Cargo.toml", "edition = \"2024\"\n"),
-        ("a/src/main/a.rs", declared),
+        (
+            "a/src/main/a.rs",
+            "pub trait Own { fn go(&self, a: u8); }\npub fn apply(f: u8) {}\n",
+        ),
         ("b/Cargo.toml", "edition = \"2024\"\n"),
-        ("b/src/main/b.rs", taken),
-    ]);
-    assert_eq!(result.len(), expected);
+        (
+            "b/src/main/b.rs",
+            "impl a::Own for X {\n    fn go(&self, a: u8, b: u8) {}\n}\n\
+                 fn x() { a::apply(|a, b| a); }\n",
+        ),
+    ])
+    .len();
+    assert_eq!(result, expected);
 }
 
 #[test]

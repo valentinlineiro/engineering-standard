@@ -38,3 +38,8 @@ pub fn tested(text: &str) -> Vec<String> {
 pub fn body(text: &str) -> Vec<String> {
     tested(&format!("#[test]\nfn shouldAWhenB() {{\n{text}\n}}\n"))
 }
+
+/// How many marks each of these production units has.
+pub fn counted(written: &[&str]) -> Vec<usize> {
+    written.iter().map(|text| production(text).len()).collect()
+}

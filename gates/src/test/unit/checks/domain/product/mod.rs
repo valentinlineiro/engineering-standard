@@ -1,3 +1,4 @@
+mod body;
 mod complexity;
 mod contracts;
 mod duplication;
@@ -9,10 +10,12 @@ mod marks;
 mod naming;
 mod parameters;
 mod placement;
+mod reach;
+mod resolution;
 mod shapes;
 mod titles;
 
-use gate::checks::application::language::Language;
+use gate::checks::application::parser::Parser;
 use gate::checks::domain::contents::Tracked;
 use gate::checks::domain::product::{Unit, units};
 use gate::checks::domain::shared::Report;
@@ -46,7 +49,7 @@ pub fn product(files: &[(&str, &str)]) -> Vec<Unit> {
         .map(|&(path, text)| file(Staged { path, text }));
     let tracked: Vec<Tracked> = std::iter::once(manifest).chain(others).collect();
     let found = units(&tracked).expect("units").units.into_iter();
-    let language = Rust::new(std::path::PathBuf::new());
+    let language = Rust;
     let read = found.map(|unit| {
         let facts = language.facts(&unit.source.text).expect("facts");
         Unit { facts, ..unit }
@@ -134,10 +137,8 @@ fn shouldKeepTheOuterRootWhenAManifestSitsUnderSrc() {
     assert_eq!(result, expected);
 }
 
-#[test]
-fn shouldInheritTheEditionWhenTheWorkspaceNamesIt() {
-    let expected = Some("2021".to_string());
-    let tracked = [
+fn workspace() -> [Tracked; 3] {
+    [
         file(Staged {
             path: "Cargo.toml",
             text: "[workspace.package]\nedition = '2021'\n",
@@ -150,8 +151,17 @@ fn shouldInheritTheEditionWhenTheWorkspaceNamesIt() {
             path: "p/src/main/main.rs",
             text: CODE,
         }),
-    ];
-    let mut found = units(&tracked).expect("units").units;
-    let result = found.remove(0).source.edition;
+    ]
+}
+
+#[test]
+fn shouldInheritTheEditionWhenTheWorkspaceNamesIt() {
+    let expected = Some("2021".to_string());
+    let result = units(&workspace())
+        .expect("units")
+        .units
+        .into_iter()
+        .next()
+        .and_then(|unit| unit.source.edition);
     assert_eq!(result, expected);
 }

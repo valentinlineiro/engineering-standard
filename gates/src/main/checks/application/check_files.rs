@@ -1,10 +1,11 @@
-use super::language::Language;
+use super::formatter::Formatter;
+use super::parser::Parser;
 use super::run_phase::Code;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::product::{
-    Formatting, Products, Scanned, Unit, complexity, contracts, duplication, encoding, format,
-    isolation, layout, marks, naming, parameters, placement, shapes, titles, units,
+    Formatting, Products, Scanned, Unit, bodies, complexity, contracts, duplication, encoding,
+    format, isolation, layout, marks, naming, parameters, placement, reach, shapes, titles, units,
 };
 use crate::checks::domain::shared::{ReadError, Report};
 
@@ -16,6 +17,8 @@ const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
 const ENCODED: &[&str] = &["NAME-3"];
 const CONTRACTS: &[&str] = &["LAY-2"];
 const ISOLATION: &[&str] = &["UT-1"];
+const BODIES: &[&str] = &["UT-2"];
+const REACH: &[&str] = &["UT-3"];
 const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1", "UT-4"];
 const SHAPES: &[&str] = &["CLS-1", "INT-1"];
 const PARAMETERS: &[&str] = &["PAR-1"];
@@ -60,6 +63,14 @@ const GROUPS: &[Group] = &[
         judge: |found| isolation(&found.units),
     },
     Group {
+        rules: BODIES,
+        judge: |found| bodies(&found.units),
+    },
+    Group {
+        rules: REACH,
+        judge: reach,
+    },
+    Group {
         rules: MARKS,
         judge: |found| marks(&found.units),
     },
@@ -84,11 +95,11 @@ const GROUPS: &[Group] = &[
 
 /// The rules judged on the source units of each product.
 pub(super) fn check_files(code: &Code) -> Vec<Ran> {
-    let language = code.language.as_ref();
+    let parser = code.parser.as_ref();
     let files = code.repository.tracked();
     let read = files.and_then(|files| {
         let files = &files;
-        read(Reading { files, language })
+        read(Reading { files, parser })
     });
     let judged = GROUPS.iter().map(|group| Ran {
         rules: group.rules,
@@ -96,8 +107,8 @@ pub(super) fn check_files(code: &Code) -> Vec<Ran> {
     });
     let format = Ran {
         rules: FORMAT,
-        outcome: formatted(Formatter {
-            language,
+        outcome: formatted(Judging {
+            formatter: code.formatter.as_ref(),
             read: &read,
         }),
     };
@@ -106,15 +117,15 @@ pub(super) fn check_files(code: &Code) -> Vec<Ran> {
 
 struct Reading<'held> {
     files: &'held [Tracked],
-    language: &'held dyn Language,
+    parser: &'held dyn Parser,
 }
 
 /// The products, each unit with what its source says.
 fn read(asked: Reading<'_>) -> Result<Products, ReadError> {
-    let Reading { files, language } = asked;
+    let Reading { files, parser } = asked;
     let found = units(files)?;
     let units = found.units.into_iter().map(|unit| {
-        let facts = language.facts(&unit.source.text)?;
+        let facts = parser.facts(&unit.source.text)?;
         Ok(Unit { facts, ..unit })
     });
     Ok(Products {
@@ -124,15 +135,15 @@ fn read(asked: Reading<'_>) -> Result<Products, ReadError> {
     })
 }
 
-struct Formatter<'held> {
-    language: &'held dyn Language,
+struct Judging<'held> {
+    formatter: &'held dyn Formatter,
     read: &'held Result<Products, ReadError>,
 }
 
-fn formatted(asked: Formatter<'_>) -> Result<Report, ReadError> {
-    let Formatter { language, read } = asked;
+fn formatted(asked: Judging<'_>) -> Result<Report, ReadError> {
+    let Judging { formatter, read } = asked;
     let units = &read.as_ref().map_err(Clone::clone)?.units;
-    let unformatted = language.unformatted(units)?;
+    let unformatted = formatter.unformatted(units)?;
     Ok(format(Formatting {
         units,
         unformatted: &unformatted,

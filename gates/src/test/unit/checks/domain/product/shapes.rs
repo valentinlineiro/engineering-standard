@@ -1,17 +1,4 @@
-use super::product;
-use gate::checks::domain::product::shapes;
-
-/// The rule and path of each finding on these units.
-fn said(files: &[(&str, &str)]) -> Vec<String> {
-    let violations = shapes(&product(files)).violations.into_iter();
-    violations
-        .map(|found| format!("{} {}", found.rule, found.path))
-        .collect()
-}
-
-fn production(text: &str) -> Vec<String> {
-    said(&[("src/main/a.rs", text)])
-}
+use crate::kit::shapes::{production, said};
 
 struct Block<'held> {
     head: &'held str,
@@ -27,102 +14,149 @@ fn methods(found: Block<'_>) -> String {
 }
 
 #[test]
-fn shouldReportTypeWhenItHasFiveFields() {
-    let written = [
-        "struct Held { a0: u8, b0: u8, c0: u8, d0: u8, e0: u8 }\n",
-        "struct Held(u8, u8, u8, u8, u8);\n",
-        "enum Held { One { a0: u8, b0: u8, c0: u8, d0: u8, e0: u8 } }\n",
-        "lazy! {\n    struct Held(u8, u8, u8, u8, u8);\n}\n",
-        "macro_rules! made {\n    ($name:ident) => {\n        struct $name { a0: u8, b0: u8, c0: u8, d0: u8, e0: u8 }\n    };\n}\n",
-        "macro_rules! made {\n    ($name:ident) => {\n        trait $name { fn a0(); fn b0(); fn c0(); fn d0(); fn e0(); fn f0(); }\n    };\n}\n",
-    ];
-    let expected = vec![1; written.len()];
-    let result: Vec<usize> = written.iter().map(|text| production(text).len()).collect();
-    assert_eq!(result, expected);
-}
-
-#[test]
 fn shouldPassTypeWhenItIsWithinEveryLimit() {
     let expected: Vec<String> = Vec::new();
-    let text = "struct Held(u8, u8, u8, u8);\n".to_string()
-        + &methods(Block {
-            head: "impl Held",
-            count: 5,
-        });
-    let result = production(&(text + "impl Held {\n    fn hidden() {}\n}\n"));
+    let result = production(
+        &("struct Held(u8, u8, u8, u8);\n".to_string()
+            + &methods(Block {
+                head: "impl Held",
+                count: 5,
+            })
+            + "impl Held {\n    fn hidden() {}\n}\n"),
+    );
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportTypeWhenItsImplsAddSixPublicMethods() {
     let expected = vec!["CLS-1 src/main/a.rs".to_string()];
-    let own = "pub struct Held<Value>(Value);\n".to_string()
-        + &methods(Block {
-            head: "impl<Value> Held<Value>",
-            count: 3,
-        });
-    let other = "impl<Value> Show for a::Held<Value> {\n    fn one() {}\n    fn two() {}\n    fn three() {}\n}\n";
-    let result = said(&[("src/main/a.rs", &own), ("src/main/b.rs", other)]);
+    let result = said(&[
+        (
+            "src/main/a.rs",
+            &("pub struct Held<Value>(Value);\n".to_string()
+                + &methods(Block {
+                    head: "impl<Value> Held<Value>",
+                    count: 3,
+                })),
+        ),
+        (
+            "src/main/b.rs",
+            "impl<Value> Show for a::Held<Value> {\n    fn one() {}\n    fn two() {}\n    fn three() {}\n}\n",
+        ),
+    ]);
     assert_eq!(result, expected);
+}
+
+fn tall(statements: usize) -> String {
+    let body = "        one();\n".repeat(statements);
+    format!("struct Held;\nimpl Held {{\n    fn run() {{\n{body}    }}\n}}\n")
 }
 
 #[test]
 fn shouldReportTypeWhenItPassesAHundredLines() {
     let expected = vec!["CLS-1 src/main/a.rs".to_string()];
-    let body = "        one();\n".repeat(97);
-    let text = format!("struct Held;\nimpl Held {{\n    fn run() {{\n{body}    }}\n}}\n");
-    let result = production(&text);
+    let result = production(&tall(97));
     assert_eq!(result, expected);
+}
+
+fn namesake() -> String {
+    "struct Held;\n".to_string() + &three("impl Held")
+}
+
+fn three(head: &str) -> String {
+    methods(Block { head, count: 3 })
 }
 
 #[test]
 fn shouldPassTypeWhenANamesakeHoldsTheBlock() {
-    let expected: Vec<String> = Vec::new();
-    let text = "struct Held;\n".to_string()
-        + &methods(Block {
-            head: "impl Held",
-            count: 3,
-        });
-    let result = said(&[("src/main/a.rs", &text), ("src/main/b.rs", &text)]);
+    let expected = Vec::<String>::new();
+    let result = said(&[
+        ("src/main/a.rs", &namesake()),
+        ("src/main/b.rs", &namesake()),
+    ]);
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportInterfaceWhenItHasSixMethods() {
     let expected = vec!["INT-1 src/main/a.rs".to_string()];
-    let six = "trait Held {\n    fn a0(); fn b0(); fn c0(); fn d0(); fn e0();\n    fn f0() {}\n}\n";
-    let five = "trait Kept {\n    type Item;\n    const LIMIT: u8;\n    fn a0(); fn b0(); fn c0(); fn d0(); fn e0();\n}\n";
-    let result = production(&format!("{six}{five}"));
+    let result = production(
+        "trait Held {\n    fn a0(); fn b0(); fn c0(); fn d0(); fn e0();\n    fn f0() {}\n}\n",
+    );
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldPassTypeWhenTheBlocksBelongToDifferentTypes() {
-    let three = |head| methods(Block { head, count: 3 });
-    let same = format!("struct Same;\n{}", three("impl Same"));
-    let under = |system| {
-        let condition = format!("#[cfg({system})]\n");
-        condition.clone() + &same.replace("impl", &(condition.clone() + "impl"))
-    };
-    let written = [
-        format!("mod first {{\n{same}}}\nmod second {{\n{same}}}\n"),
-        under("unix") + &under("windows"),
-        three("impl<Value> One for Value") + &three("impl<Value> Two for Value"),
-        three("impl One for u8") + &three("impl Two for u8"),
-        same.replace("Same", "Path") + &three("impl Mine for std::path::Path"),
-    ];
-    let expected = vec![0; written.len()];
-    let result: Vec<usize> = written.iter().map(|text| production(text).len()).collect();
+fn shouldPassInterfaceWhenItHasFiveMethods() {
+    let expected = Vec::<String>::new();
+    let result = production(
+        "trait Kept {\n    type Item;\n    const LIMIT: u8;\n    fn a0(); fn b0(); fn c0(); fn d0(); fn e0();\n}\n",
+    );
     assert_eq!(result, expected);
+}
+
+fn same() -> String {
+    format!("struct Same;\n{}", three("impl Same"))
+}
+
+fn under(system: &str) -> String {
+    let condition = format!("#[cfg({system})]\n");
+    condition.clone() + &same().replace("impl", &(condition.clone() + "impl"))
+}
+
+#[test]
+fn shouldPassTypeWhenItsNamesakeIsInAnotherModule() {
+    let expected = 0;
+    let result = production(&format!(
+        "mod first {{\n{}}}\nmod second {{\n{}}}\n",
+        same(),
+        same()
+    ))
+    .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassTypeWhenItsNamesakeIsUnderAnotherCondition() {
+    let expected = 0;
+    let result = production(&(under("unix") + &under("windows"))).len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassTypeWhenTheBlocksImplementATraitForEveryType() {
+    let expected = 0;
+    let result =
+        production(&(three("impl<Value> One for Value") + &three("impl<Value> Two for Value")))
+            .len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassTypeWhenTheBlocksExtendAPrimitive() {
+    let expected = 0;
+    let result = production(&(three("impl One for u8") + &three("impl Two for u8"))).len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassTypeWhenABlockExtendsAForeignNamesake() {
+    let expected = 0;
+    let result =
+        production(&(same().replace("Same", "Path") + &three("impl Mine for std::path::Path")))
+            .len();
+    assert_eq!(result, expected);
+}
+
+fn split_over_modules() -> String {
+    let near = three("impl Held");
+    let far = three("impl super::Held");
+    format!("struct Held;\n{near}mod more {{\n{far}}}\n")
 }
 
 #[test]
 fn shouldReportTypeWhenABlockInAnotherModuleAddsToIt() {
-    let three = |head| methods(Block { head, count: 3 });
-    let near = three("impl Held");
-    let far = three("impl super::Held");
-    let text = format!("struct Held;\n{near}mod more {{\n{far}}}\n");
     let expected = 1;
-    let result = production(&text).len();
+    let result = production(&split_over_modules()).len();
     assert_eq!(result, expected);
 }

@@ -1,19 +1,59 @@
-use crate::kit::marks::{production, tested};
+use crate::kit::marks::{counted, production, tested};
 
 #[test]
-fn shouldReportAllowWhenItIsWrittenOrAddedByCondition() {
-    let written = [
-        "#[allow(dead_code)]\nfn set() {}\n",
-        "#![expect(unused)]\n",
-        "#[cfg_attr(\n    all(),\n    allow(dead_code)\n)]\nfn set() {}\n",
-        "#[rustfmt::skip]\nfn set() {}\n",
-        "#[mutants::skip]\nfn set() {}\n",
-        "#[coverage(off)]\nfn set() {}\n",
-        "// ast-grep-ignore\nfn set() {}\n",
-        "lazy! {\n    #[allow(dead_code)]\n    fn set() {}\n}\n",
-    ];
-    let expected = vec![1; written.len()];
-    let result: Vec<usize> = written.iter().map(|text| production(text).len()).collect();
+fn shouldReportSuppressionWhenItIsAnAllow() {
+    let expected = 1;
+    let result = production("#[allow(dead_code)]\nfn set() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSuppressionWhenItIsAnExpectationOfTheCrate() {
+    let expected = 1;
+    let result = production("#![expect(unused)]\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSuppressionWhenItIsAddedByCondition() {
+    let expected = 1;
+    let result =
+        production("#[cfg_attr(\n    all(),\n    allow(dead_code)\n)]\nfn set() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSuppressionWhenItIsAFormatterSkip() {
+    let expected = 1;
+    let result = production("#[rustfmt::skip]\nfn set() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSuppressionWhenItIsAMutationSkip() {
+    let expected = 1;
+    let result = production("#[mutants::skip]\nfn set() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSuppressionWhenItIsACoverageSkip() {
+    let expected = 1;
+    let result = production("#[coverage(off)]\nfn set() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSuppressionWhenItIsASilencingComment() {
+    let expected = 1;
+    let result = production("// ast-grep-ignore\nfn set() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSuppressionWhenItIsInsideAMacro() {
+    let expected = 1;
+    let result = production("lazy! {\n    #[allow(dead_code)]\n    fn set() {}\n}\n").len();
     assert_eq!(result, expected);
 }
 
@@ -28,22 +68,44 @@ fn shouldReportCastWhenItTransmutes() {
 #[test]
 fn shouldPassAttributeWhenItRelaxesNothing() {
     let expected: Vec<String> = Vec::new();
-    let text = "#[derive(Debug)]\n#[doc = \"allow\"]\npub struct Held;\nfn set() {\n    check!(found.expect(\"run\"));\n}\n";
-    let result = production(text);
+    let result = production(
+        "#[derive(Debug)]\n#[doc = \"allow\"]\npub struct Held;\nfn set() {\n    check!(found.expect(\"run\"));\n}\n",
+    );
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldReportSkipWhenATestIsIgnoredOrLeftForLater() {
-    let written = [
-        "#[test]\n#[ignore]\nfn shouldAWhenB() {}\n",
-        "#[test]\n#[cfg_attr(all(), ignore)]\nfn shouldAWhenB() {}\n",
-        "fn set() {\n    todo!()\n}\n",
-        "fn set() {\n    check!(todo!());\n}\n",
-        "// FIXME: #1\nfn set() {}\n",
-    ];
-    let expected = vec![1; written.len()];
-    let result: Vec<usize> = written.iter().map(|text| tested(text).len()).collect();
+fn shouldReportSkipWhenATestIsIgnored() {
+    let expected = 1;
+    let result = tested("#[test]\n#[ignore]\nfn shouldAWhenB() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSkipWhenATestIsIgnoredByCondition() {
+    let expected = 1;
+    let result = tested("#[test]\n#[cfg_attr(all(), ignore)]\nfn shouldAWhenB() {}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSkipWhenABodyIsLeftToDo() {
+    let expected = 1;
+    let result = tested("fn set() {\n    todo!()\n}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSkipWhenAMacroHoldsWorkToDo() {
+    let expected = 1;
+    let result = tested("fn set() {\n    check!(todo!());\n}\n").len();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportSkipWhenACommentAsksForAFix() {
+    let expected = 1;
+    let result = tested("// FIXME: #1\nfn set() {}\n").len();
     assert_eq!(result, expected);
 }
 
@@ -55,82 +117,32 @@ fn shouldPassSkipWhenItIsAnIteratorMethod() {
 }
 
 #[test]
-fn shouldReportNumberWhenItIsOutsideAConstant() {
-    let written = [
-        "fn set() {\n    wait(30);\n}\n",
-        "struct Held {\n    bytes: [u8; 32],\n}\n",
-        "fn set() {\n    check!(size > 2.5);\n}\n",
-        "fn set(size: i8) {\n    match size { 2..=9 => (), _ => () }\n}\n",
-    ];
-    let expected = vec![1, 1, 1, 2];
-    let result: Vec<usize> = written.iter().map(|text| production(text).len()).collect();
+fn shouldReportSuppressionWhenItIsRaw() {
+    let expected = vec![1];
+    let result = counted(&["#[r#allow(dead_code)]\nfn set() {}\n"]);
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldPassNumberWhenItIsNamedATupleIndexOrZero() {
-    let expected: Vec<String> = Vec::new();
-    let text = "const SIZE: [u8; 32] = [7; 32];\nstatic MOST: u8 = 9;\nenum Held {\n    Full = 2,\n}\nfn set(held: (u8, u8, u8)) {\n    let size = held.2 + 0 + 1u8 + 0x01 - 1;\n    check!(held.2 > -1);\n}\n";
-    let result = production(text);
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldPassNumberWhenItIsInATest() {
-    let expected: Vec<String> = Vec::new();
-    let result = tested("fn set() {\n    wait(30);\n}\n");
-    assert_eq!(result, expected);
-}
-
-/// How many marks each of these production sources gets.
-fn counted(written: &[&str]) -> Vec<usize> {
-    written.iter().map(|text| production(text).len()).collect()
-}
-
-#[test]
-fn shouldReportAllowWhenItIsRawOrInsideAMacroModule() {
-    let written = [
-        "#[r#allow(dead_code)]\nfn set() {}\n",
+fn shouldReportSuppressionWhenItIsInsideAMacroModule() {
+    let expected = vec![1];
+    let result = counted(&[
         "macro_rules! quiet {\n    () => {\n        mod held {\n            #![allow(dead_code)]\n        }\n    };\n}\n",
-    ];
-    let expected = vec![1, 1];
-    let result = counted(&written);
+    ]);
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldReportNumberWhenOnlyItsSurroundingsAreNamed() {
-    let written = [
-        "enum Held {\n    Bytes([u8; 32]),\n}\n",
-        "const RUN: fn(u64) -> u64 = |held| held * 86400;\n",
-        "static RUN: () = {\n    fn set() {\n        wait(30);\n    }\n};\n",
-    ];
-    let expected = vec![1, 1, 1];
-    let result = counted(&written);
+fn shouldReportSkipWhenTodoIsPathed() {
+    let expected = 1;
+    let result = tested("fn set() {\n    std::todo!()\n}\n").len();
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldPassNumberWhenAMacroBodyOrParameterNamesIt() {
-    let written = [
-        "struct Ring<const SIZE: usize = 32>;\n",
-        "thread_local! {\n    static LIMIT: u32 = const { 42 };\n}\n",
-        "lazy! {\n    const WAIT: [u8; 2] = [30, 31];\n}\n",
-        "lazy! {\n    #[repr(align(64))]\n    enum Held {\n        Left = 7,\n    }\n}\n",
-    ];
-    let expected = vec![0; written.len()];
-    let result = counted(&written);
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportSkipWhenItIsAPathedTodoOrAnIgnoredCase() {
-    let written = [
-        "fn set() {\n    std::todo!()\n}\n",
-        "#[test_case(1 => ignore)]\nfn shouldAWhenB(held: u8) {}\n",
-    ];
-    let expected = vec![1, 1];
-    let result: Vec<usize> = written.iter().map(|text| tested(text).len()).collect();
+fn shouldReportSkipWhenACaseIsIgnored() {
+    let expected = 1;
+    let result = tested("#[test_case(1 => ignore)]\nfn shouldAWhenB(held: u8) {}\n").len();
     assert_eq!(result, expected);
 }
 

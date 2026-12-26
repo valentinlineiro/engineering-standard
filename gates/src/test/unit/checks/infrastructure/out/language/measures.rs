@@ -1,9 +1,9 @@
-use gate::checks::application::language::Language;
+use gate::checks::application::parser::Parser;
 use gate::checks::domain::product::{Function, Imposer};
 use gate::checks::infrastructure::out::language::Rust;
 
 fn functions(text: &str) -> Vec<Function> {
-    let language = Rust::new(std::path::PathBuf::new());
+    let language = Rust;
     language.facts(text).expect("facts").form.measured.functions
 }
 
@@ -77,11 +77,14 @@ fn shouldMeasureClosureApartWhenItDecides() {
 
 #[test]
 fn shouldMeasureParametersWhenReceiverIsWritten() {
-    let text = "impl A {\n    fn b(&self, x: u8) {}\n    fn c(self: Box<Self>, x: u8) {}\n}\n\
-                fn d() { let f = |a, _| 1; }\n";
     let expected = vec![1, 1, 0, 2];
-    let found = sizes(text).into_iter();
-    let result: Vec<usize> = found.map(|size| size.3).collect();
+    let result: Vec<usize> = sizes(
+        "impl A {\n    fn b(&self, x: u8) {}\n    fn c(self: Box<Self>, x: u8) {}\n}\n\
+                fn d() { let f = |a, _| 1; }\n",
+    )
+    .into_iter()
+    .map(|size| size.3)
+    .collect();
     assert_eq!(result, expected);
 }
 
@@ -94,24 +97,52 @@ fn shouldMeasureCodeWhenMacroCallHoldsIt() {
 
 #[test]
 fn shouldNameImposerWhenSignatureMayComeFromOutside() {
-    let text = "impl fmt::Display for A {\n    fn fmt(&self, f: &mut F) {}\n}\n\
-                fn b() {\n    v.sort_by(|a, b| a);\n    let f = |a, b| a;\n}\n";
     let expected = vec!["trait Display", "none", "call sort_by", "none"];
-    let result = imposers(text);
+    let result = imposers(
+        "impl fmt::Display for A {\n    fn fmt(&self, f: &mut F) {}\n}\n\
+                fn b() {\n    v.sort_by(|a, b| a);\n    let f = |a, b| a;\n}\n",
+    );
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldMeasureClosureWhenMacroCallTakesSeveralArguments() {
-    let expected = vec![1, 0, 2];
-    let written = [
-        "fn a() { m!(\"s\", |x, y| x); }\n",
-        "fn a() { m!(b, |x, y| x, 1); }\n",
-    ];
-    let count = |text: &str| sizes(text).iter().filter(|size| size.3 == 2).count();
-    let both = "fn a() { m![b, |x, y| { x }, |z, w| { z }]; }\n";
-    let result: Vec<usize> = [count(written[0]), count("fn a() {}\n"), count(both)].to_vec();
-    assert_eq!((result, count(written[1])), (expected, 1));
+fn shouldMeasureClosureWhenAMacroCallTakesAString() {
+    let expected = 1;
+    let result = sizes("fn a() { m!(\"s\", |x, y| x); }\n")
+        .iter()
+        .filter(|size| size.3 == 2)
+        .count();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureClosureWhenAMacroArgumentsFollowIt() {
+    let expected = 1;
+    let result = sizes("fn a() { m!(b, |x, y| x, 1); }\n")
+        .iter()
+        .filter(|size| size.3 == 2)
+        .count();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureNoClosureWhenThereIsNone() {
+    let expected = 0;
+    let result = sizes("fn a() {}\n")
+        .iter()
+        .filter(|size| size.3 == 2)
+        .count();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureClosuresWhenAMacroCallTakesTwo() {
+    let expected = 2;
+    let result = sizes("fn a() { m![b, |x, y| { x }, |z, w| { z }]; }\n")
+        .iter()
+        .filter(|size| size.3 == 2)
+        .count();
+    assert_eq!(result, expected);
 }
 
 #[test]

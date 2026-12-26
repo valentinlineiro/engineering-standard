@@ -33,80 +33,100 @@ fn mirrored(text: &str) -> usize {
 }
 
 #[test]
-fn shouldReportAdapterWhenItIsAnArgumentOfAUnitTest() {
-    let texts = [
-        "fn set() {\n    run(Box::new(Git));\n}\n",
-        "fn set() {\n    let held = Git {};\n    run(held);\n}\n",
-    ];
-    let expected = vec![1; texts.len()];
-    let result: Vec<usize> = texts.iter().map(|text| unit(text)).collect();
+fn shouldReportAdapterWhenItIsBuiltInAnArgument() {
+    let expected = 1;
+    let result = unit("fn set() {\n    run(Box::new(Git));\n}\n");
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldPassAdapterWhenItIsAFakeOrOnlyCalled() {
-    let texts = [
-        "fn set() {\n    run(Box::new(Held));\n}\n",
-        "fn set() {\n    let held = Git;\n    held.facts();\n}\n",
-    ];
-    let expected = vec![0; texts.len()];
-    let result: Vec<usize> = texts.iter().map(|text| unit(text)).collect();
+fn shouldReportAdapterWhenItIsBoundToAnArgument() {
+    let expected = 1;
+    let result = unit("fn set() {\n    let held = Git {};\n    run(held);\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassAdapterWhenItIsAFake() {
+    let expected = 0;
+    let result = unit("fn set() {\n    run(Box::new(Held));\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassAdapterWhenItIsOnlyCalled() {
+    let expected = 0;
+    let result = unit("fn set() {\n    let held = Git;\n    held.facts();\n}\n");
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportDoubleWhenItIsImplementedOutsideDoubles() {
-    let text = "struct Silent;\nimpl Port for Silent {}\n";
-    let expected = vec![1, 0];
-    let result = vec![
-        unit(text),
-        found(Tested {
-            path: "src/test/doubles/port.rs",
-            text,
-        }),
-    ];
+    let expected = 1;
+    let result = unit("struct Silent;\nimpl Port for Silent {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassDoubleWhenItIsImplementedInDoubles() {
+    let expected = 0;
+    let result = found(Tested {
+        path: "src/test/doubles/port.rs",
+        text: "struct Silent;\nimpl Port for Silent {}\n",
+    });
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportTestWhenItDoesNotCallItsUseCase() {
-    let texts = [
-        "#[test]\nfn shouldAWhenB() {\n    run();\n}\n",
-        "#[test]\nfn shouldAWhenB() {\n    Run.set();\n}\n",
-    ];
-    let expected = vec![1, 0];
-    let result: Vec<usize> = texts.iter().map(|text| mirrored(text)).collect();
+    let expected = 1;
+    let result = mirrored("#[test]\nfn shouldAWhenB() {\n    run();\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassTestWhenItCallsItsUseCase() {
+    let expected = 0;
+    let result = mirrored("#[test]\nfn shouldAWhenB() {\n    Run.set();\n}\n");
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldPassAdapterWhenItIsAWrapperOfTheLanguage() {
-    let wrapper = (
-        "src/main/a/infrastructure/out/b/boxed.rs",
-        "impl Port for Box<Git> {}\n",
-    );
-    let test = (
-        "src/test/unit/a/other.rs",
-        "fn set() {\n    run(Box::new(Held));\n}\n",
-    );
     let expected = 0;
-    let result = isolation(&product(&[PORT, REAL, FAKE, wrapper, test]))
-        .violations
-        .len();
+    let result = isolation(&product(&[
+        PORT,
+        REAL,
+        FAKE,
+        (
+            "src/main/a/infrastructure/out/b/boxed.rs",
+            "impl Port for Box<Git> {}\n",
+        ),
+        (
+            "src/test/unit/a/other.rs",
+            "fn set() {\n    run(Box::new(Held));\n}\n",
+        ),
+    ]))
+    .violations
+    .len();
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportAdapterWhenItsFakesFolderIsNotAnOutRole() {
-    let fake = (
-        "src/main/a/infrastructure/in/b/fakes/c.rs",
-        "pub struct Other;\nimpl Port for Other {}\n",
-    );
-    let test = (
-        "src/test/unit/a/other.rs",
-        "fn set() {\n    run(Other);\n}\n",
-    );
     let expected = 1;
-    let result = isolation(&product(&[PORT, fake, test])).violations.len();
+    let result = isolation(&product(&[
+        PORT,
+        (
+            "src/main/a/infrastructure/in/b/fakes/c.rs",
+            "pub struct Other;\nimpl Port for Other {}\n",
+        ),
+        (
+            "src/test/unit/a/other.rs",
+            "fn set() {\n    run(Other);\n}\n",
+        ),
+    ]))
+    .violations
+    .len();
     assert_eq!(result, expected);
 }
