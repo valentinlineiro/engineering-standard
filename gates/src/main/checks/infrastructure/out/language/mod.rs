@@ -90,7 +90,7 @@ impl Language for Rust {
     fn unformatted(&self, units: &[Unit]) -> Result<Vec<String>, ReadError> {
         let config = self.config()?;
         let mut found = Vec::new();
-        for unit in units.iter().filter(|unit| !unit.facts.shape.broken) {
+        for unit in units.iter().filter(|unit| !unit.facts.form.shape.broken) {
             if self.changes(Formatted {
                 unit,
                 config: &config,

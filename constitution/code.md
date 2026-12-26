@@ -35,7 +35,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 ## Code
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
-| CC-1 | A | hook | one check configuration over the whole tree: function length above 20 lines; cyclomatic complexity above 10; nesting depth above 2; more than 1 parameter; duplicated code | 0 |
+| CC-1 | A | hook | one check configuration over the whole tree: a function above 20 lines, every line from its signature to its end; cyclomatic complexity above 10; control constructs nested more than 2 deep; more than 1 parameter, the receiver not counted, exempt only a signature imposed by a type declared outside the repo; 100 tokens or more that appear twice, comments left out and literal values read as equal | 0 |
 | PAR-1 | A | hook | boolean parameter; variadic, optional or default parameter; a sole object parameter typed inline instead of by a named type from the same layer or a lower one; a function that mutates its parameter; exempt only a signature imposed by a type declared outside the repo (library callbacks). Constructors count: dependencies travel in one named type | 0 |
 | MIN-1 | A | pr | a single-implementation contract, except an application contract that a use case uses and a non-fake `infrastructure/out/` class implements; an application contract with no use-case user or no non-fake `out/` implementation; pass-through wrappers, unread config keys, unused exports or variables | 0 new |
 | COM-1 | A | hook | commented-out code; a comment restating the next symbol | 0 |

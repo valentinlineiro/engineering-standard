@@ -43,18 +43,32 @@ fn named(asked: Listed<'_>) -> Rule {
     })
 }
 
+/// How an entry stands against the list of the base.
+struct Since {
+    added: bool,
+    later: bool,
+    far: bool,
+}
+
+fn since(asked: Listed<'_>) -> Since {
+    let Listed { evidence, entry } = asked;
+    let id = entry.id.as_str();
+    let old = evidence.book.base_pending.as_deref();
+    let before = old.and_then(|entries| listed(Sought { entries, id }));
+    let known = evidence.book.base_rules.iter().any(|rule| rule.id == id);
+    Since {
+        added: old.is_some() && before.is_none() && known,
+        later: before.is_some_and(|before| entry.until > before.until),
+        far: before.is_none() && entry.until > evidence.window.latest,
+    }
+}
+
 fn broken(asked: Listed<'_>) -> Vec<&'static str> {
     let Listed { evidence, entry } = asked;
-    let book = &evidence.book;
     let id = entry.id.as_str();
     let checked = evidence.ran.iter().any(|ran| ran.rules.contains(&id));
-    let exists = book.rules.iter().any(|rule| rule.id == id);
-    let old = book.base_pending.as_deref();
-    let before = old.and_then(|entries| listed(Sought { entries, id }));
-    let known = book.base_rules.iter().any(|rule| rule.id == id);
-    let added = old.is_some() && before.is_none() && known;
-    let later = before.is_some_and(|before| entry.until > before.until);
-    let far = before.is_none() && entry.until > evidence.window.latest;
+    let exists = evidence.book.rules.iter().any(|rule| rule.id == id);
+    let Since { added, later, far } = since(Listed { evidence, entry });
     let faults = [
         (checked, "has a check, remove it from pending-rules"),
         (!exists, "listed rule does not exist"),

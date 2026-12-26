@@ -35,9 +35,9 @@ fn faults(asked: Examined<'_>) -> Vec<String> {
     let Examined { unit, unformatted } = asked;
     let lines = unit.source.text.lines().count();
     let long = (lines > LINES).then(|| format!("{lines} lines, over {LINES}"));
-    let silenced = unit.facts.shape.silences_formatter;
+    let silenced = unit.facts.form.shape.silences_formatter;
     let silenced = silenced.then(|| "formatting suppressed".to_string());
-    let broken = unit.facts.shape.broken;
+    let broken = unit.facts.form.shape.broken;
     let broken = broken.then(|| "does not parse".to_string());
     let changed = unformatted.contains(&unit.path);
     let changed = changed.then(|| "not formatted".to_string());

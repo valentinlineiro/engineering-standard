@@ -1,5 +1,5 @@
 use super::{Token, Unit};
-use crate::checks::domain::shared::{Finding, Report};
+use crate::checks::domain::shared::{Finding, Report, Violation};
 use std::collections::HashMap;
 
 const TOKENS: usize = 100;
@@ -22,56 +22,61 @@ struct Tree<'held> {
     units: Vec<&'held Unit>,
 }
 
+/// A repeated run and how many tokens it has.
+#[derive(Clone, Copy)]
+struct Copied {
+    pair: Pair,
+    length: usize,
+}
+
+struct Search<'held> {
+    tree: &'held Tree<'held>,
+    /// The first place of each window of tokens.
+    seen: HashMap<Vec<&'held str>, Spot>,
+    found: Vec<Copied>,
+    /// Where the next run of the unit may start.
+    free: usize,
+}
+
 /// CC-1, duplicated code.
 pub fn duplication(units: &[Unit]) -> Report {
     let mut ordered: Vec<&Unit> = units.iter().collect();
-    ordered.sort_by(|a, b| a.path.cmp(&b.path));
+    ordered.sort_by(|left, right| left.path.cmp(&right.path));
     let tree = Tree { units: ordered };
-    let copies = tree.copies();
-    let violations = copies.into_iter().map(|copy| {
-        let (pair, length) = copy;
-        let (later, earlier) = (tree.units[pair.later.unit], tree.units[pair.earlier.unit]);
-        let line = |spot: Spot| tree.tokens(spot.unit)[spot.at].line;
-        let message = format!(
-            "line {}: {length} tokens repeat {} line {}",
-            line(pair.later),
-            earlier.path,
-            line(pair.earlier)
-        );
-        let path = &later.path;
-        Finding { path, message }.under("CC-1")
-    });
+    let copies = tree.copies().into_iter();
     Report {
-        violations: violations.collect(),
+        violations: copies.map(|copy| tree.violation(copy)).collect(),
     }
 }
 
 impl<'held> Tree<'held> {
     fn tokens(&self, unit: usize) -> &'held [Token] {
-        &self.units[unit].facts.measured.tokens
+        &self.units[unit].facts.form.measured.tokens
     }
 
-    /// Each repeated run once, with its length.
-    fn copies(&self) -> Vec<(Pair, usize)> {
-        let mut seen: HashMap<Vec<&str>, Spot> = HashMap::new();
-        let mut found = Vec::new();
-        for unit in 0..self.units.len() {
-            let tokens = self.tokens(unit);
-            let mut free = 0;
-            for (at, window) in tokens.windows(TOKENS).enumerate() {
-                let words = window.iter().map(|token| token.text.as_str()).collect();
-                let later = Spot { unit, at };
-                let earlier = *seen.entry(words).or_insert(later);
-                let apart = earlier.unit != unit || earlier.at + TOKENS <= at;
-                if at >= free && apart {
-                    let pair = Pair { later, earlier };
-                    let length = self.length(pair);
-                    free = at + length;
-                    found.push((pair, length));
-                }
-            }
-        }
-        found
+    /// Each repeated run once.
+    fn copies(&'held self) -> Vec<Copied> {
+        let mut search = Search {
+            tree: self,
+            seen: HashMap::new(),
+            found: Vec::new(),
+            free: 0,
+        };
+        (0..self.units.len()).for_each(|unit| search.scan(unit));
+        search.found
+    }
+
+    fn violation(&self, copy: Copied) -> Violation {
+        let Copied { pair, length } = copy;
+        let line = |spot: Spot| self.tokens(spot.unit)[spot.at].line;
+        let message = format!(
+            "line {}: {length} tokens repeat {} line {}",
+            line(pair.later),
+            self.units[pair.earlier.unit].path,
+            line(pair.earlier)
+        );
+        let path = &self.units[pair.later.unit].path;
+        Finding { path, message }.under("CC-1")
     }
 
     /// How far the two runs stay equal without one reaching into the other.
@@ -85,6 +90,28 @@ impl<'held> Tree<'held> {
             first.len()
         };
         let both = first.iter().take(room).zip(second);
-        both.take_while(|(a, b)| a.text == b.text).count()
+        both.take_while(|(left, right)| left.text == right.text)
+            .count()
+    }
+}
+
+impl Search<'_> {
+    fn scan(&mut self, unit: usize) {
+        self.free = 0;
+        let count = self.tree.tokens(unit).len().saturating_sub(TOKENS - 1);
+        (0..count).for_each(|at| self.visit(Spot { unit, at }));
+    }
+
+    fn visit(&mut self, later: Spot) {
+        let window = &self.tree.tokens(later.unit)[later.at..later.at + TOKENS];
+        let words = window.iter().map(|token| token.text.as_str()).collect();
+        let earlier = *self.seen.entry(words).or_insert(later);
+        let apart = earlier.unit != later.unit || earlier.at + TOKENS <= later.at;
+        if later.at >= self.free && apart {
+            let pair = Pair { later, earlier };
+            let length = self.tree.length(pair);
+            self.free = later.at + length;
+            self.found.push(Copied { pair, length });
+        }
     }
 }

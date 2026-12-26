@@ -2,6 +2,7 @@
 
 use super::fragments::Fragment;
 use super::queries::{Captured, Searched, captured};
+use super::signatures::implemented_trait;
 use super::syntax::{Source, children, descendants, last_segment, text};
 use super::written::{implemented, is_tuple_type, named, referred};
 use crate::checks::domain::product::{Fault, Parameter};
@@ -128,7 +129,7 @@ fn object(written: Source<'_>) -> Option<Fault> {
 }
 
 /// A receiver written with its type is no parameter.
-fn is_receiver(parameter: Node<'_>) -> bool {
+pub(super) fn is_receiver(parameter: Node<'_>) -> bool {
     let pattern = parameter.child_by_field_name("pattern");
     pattern.is_some_and(|pattern| pattern.kind() == "self")
 }
@@ -144,9 +145,8 @@ fn is_sole(parameter: Node<'_>) -> bool {
 fn imposed(source: Source<'_>) -> Option<String> {
     let Source { node, code } = source;
     let function = node.parent()?.parent()?;
-    let block = function.parent()?.parent()?;
-    let named = block.child_by_field_name("trait")?;
-    let base = named.child_by_field_name("type").unwrap_or(named);
-    let declares = function.kind() == "function_item" && block.kind() == "impl_item";
-    declares.then(|| last_segment(text(Source { node: base, code })).to_string())
+    implemented_trait(Source {
+        node: function,
+        code,
+    })
 }

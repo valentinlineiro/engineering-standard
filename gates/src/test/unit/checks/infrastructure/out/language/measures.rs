@@ -4,7 +4,7 @@ use gate::checks::infrastructure::out::language::Rust;
 
 fn functions(text: &str) -> Vec<Function> {
     let language = Rust::new(std::path::PathBuf::new());
-    language.facts(text).expect("facts").measured.functions
+    language.facts(text).expect("facts").form.measured.functions
 }
 
 /// Lines, complexity, nesting and parameters of each function.

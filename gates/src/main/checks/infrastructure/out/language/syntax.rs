@@ -9,7 +9,7 @@ use super::parameters::parameters;
 use super::recognition::tests;
 use super::shapes::declarations;
 use super::tokens::tokens;
-use crate::checks::domain::product::{Declared, Facts, Measured, Shape, Tests};
+use crate::checks::domain::product::{Declared, Facts, Form, Measured, Shape, Tests};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
@@ -23,24 +23,38 @@ pub(super) struct Source<'held> {
 
 pub(super) fn facts(text: &str) -> Result<Facts, ReadError> {
     let fragments = fragments(text)?;
-    let root = fragments[0].tree.root_node();
-    let (node, code) = (root, text);
-    let sources = &sourced(Source { node, code });
     let marked = marked(&fragments)?;
+    let root = root(Read {
+        text,
+        fragments: &fragments,
+    });
     Ok(Facts {
-        measured: Measured {
-            functions: functions(&fragments)?,
-            tokens: tokens(Source { node, code }),
-        },
+        form: form(root)?,
         declared: declared(Read {
             text,
             fragments: &fragments,
         })?,
         marks: marked.marks,
-        shape: shape(Rooted { root, sources }),
         tests: Tests {
             cases: marked.cases,
-            ..tests(sources)
+            ..tests(&sourced(root))
+        },
+    })
+}
+
+fn root(read: Read<'_>) -> Source<'_> {
+    Source {
+        node: read.fragments[0].tree.root_node(),
+        code: read.text,
+    }
+}
+
+fn form(root: Source<'_>) -> Result<Form, ReadError> {
+    Ok(Form {
+        shape: shape(root),
+        measured: Measured {
+            functions: functions(&fragments(root.code)?)?,
+            tokens: tokens(root),
         },
     })
 }
@@ -79,13 +93,9 @@ fn declared(read: Read<'_>) -> Result<Declared, ReadError> {
     })
 }
 
-struct Rooted<'held> {
-    root: Node<'held>,
-    sources: &'held [Source<'held>],
-}
-
-fn shape(asked: Rooted<'_>) -> Shape {
-    let Rooted { root, sources } = asked;
+fn shape(root: Source<'_>) -> Shape {
+    let sources = sourced(root);
+    let root = root.node;
     Shape {
         declares_only: children(root).into_iter().all(declares),
         silences_formatter: sources.iter().copied().any(silences),

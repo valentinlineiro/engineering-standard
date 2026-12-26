@@ -2,7 +2,7 @@ mod apply;
 
 use crate::doubles::clock::FixedClock;
 use gate::checks::application::clock::Clock;
-use gate::checks::domain::exception::{Register, expired, malformed, unassessed};
+use gate::checks::domain::exception::{Register, Review, expired, malformed, unassessed};
 
 pub const BINARY: &str = "a.bin 0123456789012345678901234567890123456789";
 
@@ -18,7 +18,11 @@ fn line(fields: [&str; 4]) -> Register {
 }
 
 fn faults(register: Register) -> Vec<String> {
-    let found = malformed(&register, &FixedClock.window()).violations;
+    let found = malformed(Review {
+        register: &register,
+        window: &FixedClock.window(),
+    })
+    .violations;
     found
         .into_iter()
         .map(|violation| violation.message)
@@ -26,7 +30,11 @@ fn faults(register: Register) -> Vec<String> {
 }
 
 fn overdue(register: Register) -> Vec<String> {
-    let found = expired(&register, &FixedClock.window()).violations;
+    let found = expired(Review {
+        register: &register,
+        window: &FixedClock.window(),
+    })
+    .violations;
     found
         .into_iter()
         .map(|violation| violation.message)

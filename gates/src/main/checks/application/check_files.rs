@@ -3,8 +3,8 @@ use super::run_phase::Code;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::product::{
-    Formatting, Products, Scanned, Unit, format, layout, marks, naming, parameters, placement,
-    shapes, titles, units,
+    Formatting, Products, Scanned, Unit, complexity, duplication, format, layout, marks, naming,
+    parameters, placement, shapes, titles, units,
 };
 use crate::checks::domain::shared::{ReadError, Report};
 
@@ -16,6 +16,7 @@ const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
 const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1", "UT-4"];
 const SHAPES: &[&str] = &["CLS-1", "INT-1"];
 const PARAMETERS: &[&str] = &["PAR-1"];
+const LIMITS: &[&str] = &["CC-1"];
 
 /// Rules and what judges them on the products.
 struct Group {
@@ -54,6 +55,15 @@ const GROUPS: &[Group] = &[
     Group {
         rules: PARAMETERS,
         judge: |found| parameters(&found.units),
+    },
+    Group {
+        rules: LIMITS,
+        judge: |found| {
+            let mut report = complexity(&found.units);
+            let copies = duplication(&found.units);
+            report.violations.extend(copies.violations);
+            report
+        },
     },
 ];
 

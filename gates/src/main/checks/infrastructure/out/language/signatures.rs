@@ -1,7 +1,7 @@
 //! What the signature of a function or closure says.
 
+use super::parameters::is_receiver;
 use super::syntax::{Source, children, last_segment, text};
-use super::written::named;
 use crate::checks::domain::product::Imposer;
 use tree_sitter::Node;
 
@@ -20,35 +20,26 @@ pub(super) fn parameters(function: Node<'_>) -> usize {
     listed.filter(|node| is_parameter(*node)).count()
 }
 
-/// A receiver written with its type is no parameter.
 fn is_parameter(node: Node<'_>) -> bool {
-    let pattern = node.child_by_field_name("pattern");
-    let receiver = pattern.is_some_and(|pattern| pattern.kind() == "self");
     let kind = node.kind();
-    !receiver && !OTHERS.contains(&kind) && !DELIMITERS.contains(&kind)
+    !is_receiver(node) && !OTHERS.contains(&kind) && !DELIMITERS.contains(&kind)
 }
 
 pub(super) fn imposer(function: Source<'_>) -> Option<Imposer> {
-    let Source { node, code } = function;
-    if node.kind() == "closure_expression" {
+    if function.node.kind() == "closure_expression" {
         return callee(function).map(Imposer::Callee);
     }
+    implemented_trait(function).map(Imposer::Trait)
+}
+
+/// The trait whose implementation block declares the function.
+pub(super) fn implemented_trait(function: Source<'_>) -> Option<String> {
+    let Source { node, code } = function;
     let block = node.parent()?.parent()?;
     let written = block.child_by_field_name("trait")?;
-    named(Source {
-        node: written,
-        code,
-    })
-    .or_else(|| {
-        Some(
-            last_segment(text(Source {
-                node: written,
-                code,
-            }))
-            .to_string(),
-        )
-    })
-    .map(Imposer::Trait)
+    let base = written.child_by_field_name("type").unwrap_or(written);
+    let declares = node.kind() == "function_item" && block.kind() == "impl_item";
+    declares.then(|| last_segment(text(Source { node: base, code })).to_string())
 }
 
 /// The name of what the closure is a direct argument of.

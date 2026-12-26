@@ -16,7 +16,7 @@ CC-1 is amended to say what each measure is:
 ## Design
 - **A function** is a named function or a closure, in production and test code, those written inside macro calls included. Fixtures are not judged.
 - **Lines:** all, blank and comment lines too, as FMT-1 counts them. Attributes and documentation above the signature are not part of it.
-- **Cyclomatic complexity** (McCabe): 1, plus each `if`, loop, match arm after the first, match guard, `&&` and `||`. `?` is not counted. A closure is measured apart.
+- **Cyclomatic complexity** (McCabe): 1, plus each `if`, loop, match arm after the first, match guard, `let ... else`, `&&` and `||`. `?` is not counted. A closure is measured apart.
 - **Nesting:** `if`, `match` and loops inside one another within a named function. `else if` adds no level. A closure neither adds a level nor resets the count.
 - **Imposed signatures:** a method of an implementation of a trait the repo does not declare; a closure written as the argument of a call to a name the repo does not declare. So `sort_by(|a, b| ..)` passes. A repo function with the same name removes the exemption.
 - **Duplication:** lexical tokens without comments; string, character and number values read as equal, names not. Two runs that do not overlap, in one file or two. One finding per pair of runs, naming both places.

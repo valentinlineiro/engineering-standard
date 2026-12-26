@@ -23,7 +23,7 @@ struct Judged<'held> {
 pub fn complexity(units: &[Unit]) -> Report {
     let names = names(units);
     let judged = units.iter().flat_map(|unit| {
-        let functions = unit.facts.measured.functions.iter();
+        let functions = unit.facts.form.measured.functions.iter();
         functions.map(move |function| Judged { unit, function })
     });
     Report {
@@ -38,7 +38,7 @@ fn names(units: &[Unit]) -> Names<'_> {
         let interfaces = unit.facts.declared.interfaces.iter();
         let traits = interfaces.map(|interface| (root, interface.name.as_str()));
         names.traits.extend(traits);
-        let functions = unit.facts.measured.functions.iter();
+        let functions = unit.facts.form.measured.functions.iter();
         let named = functions.filter_map(|function| function.name.as_deref());
         names.functions.extend(named.map(|name| (root, name)));
     }

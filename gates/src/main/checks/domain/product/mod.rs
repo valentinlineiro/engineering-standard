@@ -18,7 +18,7 @@ mod titles;
 pub use complexity::complexity;
 pub use duplication::duplication;
 pub use facts::{
-    Declared, Facts, Fault, Interface, Kind, Mark, Marks, Name, Parameter, Part, Place, Role,
+    Declared, Facts, Fault, Form, Interface, Kind, Mark, Marks, Name, Parameter, Part, Place, Role,
     Shape, Tests, Weight,
 };
 pub use format::{Formatting, format};

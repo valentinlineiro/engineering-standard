@@ -5,8 +5,14 @@ use super::Measured;
 pub struct Facts {
     pub declared: Declared,
     pub marks: Marks,
-    pub shape: Shape,
     pub tests: Tests,
+    pub form: Form,
+}
+
+/// How the source is written.
+#[derive(Default)]
+pub struct Form {
+    pub shape: Shape,
     pub measured: Measured,
 }
 

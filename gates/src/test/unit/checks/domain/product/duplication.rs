@@ -12,9 +12,14 @@ fn run(tokens: usize) -> String {
     statements + &"z".repeat(tokens % 2)
 }
 
+struct Runs<'held> {
+    first: &'held str,
+    second: &'held str,
+}
+
 /// The two runs between names that differ, so a copy starts and ends with them.
-fn twice(written: (&str, &str)) -> Vec<String> {
-    let (first, second) = written;
+fn twice(runs: Runs<'_>) -> Vec<String> {
+    let Runs { first, second } = runs;
     let text = format!("fn one() {{ p\n{first}\nq\n{second}\nr }}\n");
     said(&[("src/main/a.rs", &text)])
 }
@@ -23,7 +28,18 @@ fn twice(written: (&str, &str)) -> Vec<String> {
 fn shouldReportCopyWhenItHoldsAHundredTokens() {
     let expected = (0, 1);
     let (short, long) = (run(99), run(100));
-    let result = (twice((&short, &short)).len(), twice((&long, &long)).len());
+    let result = (
+        twice(Runs {
+            first: &short,
+            second: &short,
+        })
+        .len(),
+        twice(Runs {
+            first: &long,
+            second: &long,
+        })
+        .len(),
+    );
     assert_eq!(result, expected);
 }
 
@@ -31,7 +47,11 @@ fn shouldReportCopyWhenItHoldsAHundredTokens() {
 fn shouldReportCopyWhenOnlyValuesDiffer() {
     let expected = 1;
     let written = |value: &str| format!("x!({} b = {value};);", run(96));
-    let result = twice((&written("\"one\""), &written("2.5"))).len();
+    let result = twice(Runs {
+        first: &written("\"one\""),
+        second: &written("2.5"),
+    })
+    .len();
     assert_eq!(result, expected);
 }
 
@@ -39,7 +59,11 @@ fn shouldReportCopyWhenOnlyValuesDiffer() {
 fn shouldPassCopyWhenNamesDiffer() {
     let expected = 0;
     let written = |name: &str| format!("{}{name};{}", run(60), run(60).replace('a', "c"));
-    let result = twice((&written("one"), &written("two"))).len();
+    let result = twice(Runs {
+        first: &written("one"),
+        second: &written("two"),
+    })
+    .len();
     assert_eq!(result, expected);
 }
 
@@ -47,7 +71,11 @@ fn shouldPassCopyWhenNamesDiffer() {
 fn shouldReportCopyWhenCommentsAndLayoutDiffer() {
     let expected = 1;
     let other = run(120).replace(';', "; // said\n");
-    let result = twice((&run(120), &other)).len();
+    let result = twice(Runs {
+        first: &run(120),
+        second: &other,
+    })
+    .len();
     assert_eq!(result, expected);
 }
 
@@ -64,6 +92,12 @@ fn shouldNameBothPlacesWhenCopyIsInAnotherUnit() {
 fn shouldBoundFindingsWhenRowsAreAllEqual() {
     let expected = true;
     let rows = "x(1);\n".repeat(80);
-    let result = (1..=2).contains(&twice((&rows, "")).len());
+    let result = (1..=2).contains(
+        &twice(Runs {
+            first: &rows,
+            second: "",
+        })
+        .len(),
+    );
     assert_eq!(result, expected);
 }
