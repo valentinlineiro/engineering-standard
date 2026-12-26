@@ -28,8 +28,9 @@ fn shouldReportCastWhenItTransmutes() {
 #[test]
 fn shouldPassAttributeWhenItRelaxesNothing() {
     let expected: Vec<String> = Vec::new();
-    let text = "#[derive(Debug)]\n#[doc = \"allow\"]\npub struct Held;\nfn set() {\n    check!(found.expect(\"run\"));\n}\n";
-    let result = production(text);
+    let result = production(
+        "#[derive(Debug)]\n#[doc = \"allow\"]\npub struct Held;\nfn set() {\n    check!(found.expect(\"run\"));\n}\n",
+    );
     assert_eq!(result, expected);
 }
 
@@ -70,8 +71,9 @@ fn shouldReportNumberWhenItIsOutsideAConstant() {
 #[test]
 fn shouldPassNumberWhenItIsNamedATupleIndexOrZero() {
     let expected: Vec<String> = Vec::new();
-    let text = "const SIZE: [u8; 32] = [7; 32];\nstatic MOST: u8 = 9;\nenum Held {\n    Full = 2,\n}\nfn set(held: (u8, u8, u8)) {\n    let size = held.2 + 0 + 1u8 + 0x01 - 1;\n    check!(held.2 > -1);\n}\n";
-    let result = production(text);
+    let result = production(
+        "const SIZE: [u8; 32] = [7; 32];\nstatic MOST: u8 = 9;\nenum Held {\n    Full = 2,\n}\nfn set(held: (u8, u8, u8)) {\n    let size = held.2 + 0 + 1u8 + 0x01 - 1;\n    check!(held.2 > -1);\n}\n",
+    );
     assert_eq!(result, expected);
 }
 

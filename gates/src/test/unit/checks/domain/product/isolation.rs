@@ -70,43 +70,53 @@ fn shouldReportDoubleWhenItIsImplementedOutsideDoubles() {
 
 #[test]
 fn shouldReportTestWhenItDoesNotCallItsUseCase() {
-    let texts = [
+    let expected = vec![1, 0];
+    let result: Vec<usize> = [
         "#[test]\nfn shouldAWhenB() {\n    run();\n}\n",
         "#[test]\nfn shouldAWhenB() {\n    Run.set();\n}\n",
-    ];
-    let expected = vec![1, 0];
-    let result: Vec<usize> = texts.iter().map(|text| mirrored(text)).collect();
+    ]
+    .iter()
+    .map(|text| mirrored(text))
+    .collect();
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldPassAdapterWhenItIsAWrapperOfTheLanguage() {
-    let wrapper = (
-        "src/main/a/infrastructure/out/b/boxed.rs",
-        "impl Port for Box<Git> {}\n",
-    );
-    let test = (
-        "src/test/unit/a/other.rs",
-        "fn set() {\n    run(Box::new(Held));\n}\n",
-    );
     let expected = 0;
-    let result = isolation(&product(&[PORT, REAL, FAKE, wrapper, test]))
-        .violations
-        .len();
+    let result = isolation(&product(&[
+        PORT,
+        REAL,
+        FAKE,
+        (
+            "src/main/a/infrastructure/out/b/boxed.rs",
+            "impl Port for Box<Git> {}\n",
+        ),
+        (
+            "src/test/unit/a/other.rs",
+            "fn set() {\n    run(Box::new(Held));\n}\n",
+        ),
+    ]))
+    .violations
+    .len();
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportAdapterWhenItsFakesFolderIsNotAnOutRole() {
-    let fake = (
-        "src/main/a/infrastructure/in/b/fakes/c.rs",
-        "pub struct Other;\nimpl Port for Other {}\n",
-    );
-    let test = (
-        "src/test/unit/a/other.rs",
-        "fn set() {\n    run(Other);\n}\n",
-    );
     let expected = 1;
-    let result = isolation(&product(&[PORT, fake, test])).violations.len();
+    let result = isolation(&product(&[
+        PORT,
+        (
+            "src/main/a/infrastructure/in/b/fakes/c.rs",
+            "pub struct Other;\nimpl Port for Other {}\n",
+        ),
+        (
+            "src/test/unit/a/other.rs",
+            "fn set() {\n    run(Other);\n}\n",
+        ),
+    ]))
+    .violations
+    .len();
     assert_eq!(result, expected);
 }

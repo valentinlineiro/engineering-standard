@@ -70,10 +70,9 @@ fn shouldPassCopyWhenNamesDiffer() {
 #[test]
 fn shouldReportCopyWhenCommentsAndLayoutDiffer() {
     let expected = 1;
-    let other = run(120).replace(';', "; // said\n");
     let result = twice(Runs {
         first: &run(120),
-        second: &other,
+        second: &run(120).replace(';', "; // said\n"),
     })
     .len();
     assert_eq!(result, expected);
@@ -91,10 +90,9 @@ fn shouldNameBothPlacesWhenCopyIsInAnotherUnit() {
 #[test]
 fn shouldBoundFindingsWhenRowsAreAllEqual() {
     let expected = true;
-    let rows = "x(1);\n".repeat(80);
     let result = (1..=2).contains(
         &twice(Runs {
-            first: &rows,
+            first: &"x(1);\n".repeat(80),
             second: "",
         })
         .len(),

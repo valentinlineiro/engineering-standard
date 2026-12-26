@@ -42,9 +42,10 @@ fn shouldReportNestingWhenItPassesTwo() {
         Vec::<String>::new(),
         vec!["line 1: nests 3 deep".to_string()],
     );
-    let two = "fn a() { if b { if c {} } else if d { if e {} } }\n";
-    let three = "fn a() { if b { each(|| if c { if d {} }) } }\n";
-    let result = (one(two), one(three));
+    let result = (
+        one("fn a() { if b { if c {} } else if d { if e {} } }\n"),
+        one("fn a() { if b { each(|| if c { if d {} }) } }\n"),
+    );
     assert_eq!(result, expected);
 }
 
@@ -99,14 +100,18 @@ fn shouldReportClosureWhenRepoDeclaresWhatTakesIt() {
 #[test]
 fn shouldReportParametersWhenAnotherProductDeclaresTheSignature() {
     let expected = 2;
-    let declared = "pub trait Own { fn go(&self, a: u8); }\npub fn apply(f: u8) {}\n";
-    let taken = "impl a::Own for X {\n    fn go(&self, a: u8, b: u8) {}\n}\n\
-                 fn x() { a::apply(|a, b| a); }\n";
     let result = said(&[
         ("a/Cargo.toml", "edition = \"2024\"\n"),
-        ("a/src/main/a.rs", declared),
+        (
+            "a/src/main/a.rs",
+            "pub trait Own { fn go(&self, a: u8); }\npub fn apply(f: u8) {}\n",
+        ),
         ("b/Cargo.toml", "edition = \"2024\"\n"),
-        ("b/src/main/b.rs", taken),
+        (
+            "b/src/main/b.rs",
+            "impl a::Own for X {\n    fn go(&self, a: u8, b: u8) {}\n}\n\
+                 fn x() { a::apply(|a, b| a); }\n",
+        ),
     ]);
     assert_eq!(result.len(), expected);
 }

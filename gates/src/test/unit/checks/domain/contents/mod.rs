@@ -84,12 +84,14 @@ fn shouldReportNothingWhenPathIsAFixture() {
 #[test]
 fn shouldNameTheBlobWhenFileIsReported() {
     let expected = vec!["a.bin 0123".to_string()];
-    let violations = binaries(&[file(Held {
+    let result: Vec<String> = binaries(&[file(Held {
         path: "a.bin",
         bytes: b"\0",
     })])
-    .violations;
-    let result: Vec<String> = violations.into_iter().map(|found| found.subject).collect();
+    .violations
+    .into_iter()
+    .map(|found| found.subject)
+    .collect();
     assert_eq!(result, expected);
 }
 

@@ -51,7 +51,8 @@ fn shouldReportBodyWhenTheUnitHoldsAContract() {
 
 #[test]
 fn shouldPassContractWhenItIsPrivateOrInTheCore() {
-    let files = [
+    let expected = 0;
+    let result = found(&[
         ("src/main/a/infrastructure/out/b/c.rs", "trait Port {}\n"),
         (
             "src/main/a/application/port.rs",
@@ -59,8 +60,6 @@ fn shouldPassContractWhenItIsPrivateOrInTheCore() {
         ),
         ("src/main/a/domain/b/port.rs", "pub trait Judge {}\n"),
         ("src/test/doubles/c.rs", "pub trait Kept {}\nfn set() {}\n"),
-    ];
-    let expected = 0;
-    let result = found(&files);
+    ]);
     assert_eq!(result, expected);
 }

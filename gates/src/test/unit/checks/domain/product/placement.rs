@@ -18,8 +18,10 @@ fn shouldReportNothingWhenTheTestMirrorsItsModule() {
 #[test]
 fn shouldReportTestWhenItSitsInProductionCode() {
     let expected = vec!["src/main/a/mod.rs".to_string()];
-    let inline = "#[cfg(test)]\nmod tests {\n    #[test]\n    fn shouldAWhenB() {}\n}\n";
-    let result = misplaced(&[("src/main/a/mod.rs", inline)]);
+    let result = misplaced(&[(
+        "src/main/a/mod.rs",
+        "#[cfg(test)]\nmod tests {\n    #[test]\n    fn shouldAWhenB() {}\n}\n",
+    )]);
     assert_eq!(result, expected);
 }
 
@@ -75,28 +77,28 @@ fn in_production(text: &str) -> Vec<String> {
 
 #[test]
 fn shouldReportEveryDisguisedTestWhenItSitsInProductionCode() {
-    let disguised = [
+    let expected = vec![1; 6];
+    let result: Vec<usize> = [
         "#[cfg_attr(all(), test)]\nfn a() {}\n",
         "use core::prelude::v1::test as check;\n",
         "/// ```\n/// a();\n/// ```\npub fn a() {}\n",
         "#[bench]\nfn a() {}\n",
         "proptest! {\n    #[test]\n    fn a() {}\n}\n",
         "macro_rules! a {\n    () => {\n        #[test]\n        fn b() {}\n    };\n}\n",
-    ];
-    let expected = vec![1; 6];
-    let result: Vec<usize> = disguised
-        .iter()
-        .map(|text| in_production(text).len())
-        .collect();
+    ]
+    .iter()
+    .map(|text| in_production(text).len())
+    .collect();
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportNothingWhenTestsAreOnlyMentioned() {
-    let mentioned = "/// ```text\n/// a\n/// ```\n#[cfg_attr(test, derive(Debug))]\npub struct A;\n\
-                     pub const B: &str = r\"\n#[test]\n\";\n// #[test]\n";
     let expected: Vec<String> = Vec::new();
-    let result = in_production(mentioned);
+    let result = in_production(
+        "/// ```text\n/// a\n/// ```\n#[cfg_attr(test, derive(Debug))]\npub struct A;\n\
+                     pub const B: &str = r\"\n#[test]\n\";\n// #[test]\n",
+    );
     assert_eq!(result, expected);
 }
 

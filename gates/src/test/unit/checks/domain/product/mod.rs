@@ -1,3 +1,4 @@
+mod body;
 mod complexity;
 mod contracts;
 mod duplication;

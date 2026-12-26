@@ -44,25 +44,34 @@ fn shouldReportTypeWhenItHasFiveFields() {
 #[test]
 fn shouldPassTypeWhenItIsWithinEveryLimit() {
     let expected: Vec<String> = Vec::new();
-    let text = "struct Held(u8, u8, u8, u8);\n".to_string()
-        + &methods(Block {
-            head: "impl Held",
-            count: 5,
-        });
-    let result = production(&(text + "impl Held {\n    fn hidden() {}\n}\n"));
+    let result = production(
+        &("struct Held(u8, u8, u8, u8);\n".to_string()
+            + &methods(Block {
+                head: "impl Held",
+                count: 5,
+            })
+            + "impl Held {\n    fn hidden() {}\n}\n"),
+    );
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReportTypeWhenItsImplsAddSixPublicMethods() {
     let expected = vec!["CLS-1 src/main/a.rs".to_string()];
-    let own = "pub struct Held<Value>(Value);\n".to_string()
-        + &methods(Block {
-            head: "impl<Value> Held<Value>",
-            count: 3,
-        });
-    let other = "impl<Value> Show for a::Held<Value> {\n    fn one() {}\n    fn two() {}\n    fn three() {}\n}\n";
-    let result = said(&[("src/main/a.rs", &own), ("src/main/b.rs", other)]);
+    let result = said(&[
+        (
+            "src/main/a.rs",
+            &("pub struct Held<Value>(Value);\n".to_string()
+                + &methods(Block {
+                    head: "impl<Value> Held<Value>",
+                    count: 3,
+                })),
+        ),
+        (
+            "src/main/b.rs",
+            "impl<Value> Show for a::Held<Value> {\n    fn one() {}\n    fn two() {}\n    fn three() {}\n}\n",
+        ),
+    ]);
     assert_eq!(result, expected);
 }
 

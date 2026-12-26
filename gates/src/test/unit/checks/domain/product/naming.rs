@@ -7,16 +7,18 @@ fn shouldReportLetterWhenItIsBound() {
     let expected = [(1, "x"), (1, "y"), (2, "z"), (3, "w")]
         .map(|(line, name)| letter(Flagged { line, name }))
         .to_vec();
-    let text = "fn set(x: u8, (y, _): (u8, u8)) {\n    let Some((_, z)) = None else { return };\n    match 1 { w => () }\n}\n";
-    let result = judged(text);
+    let result = judged(
+        "fn set(x: u8, (y, _): (u8, u8)) {\n    let Some((_, z)) = None else { return };\n    match 1 { w => () }\n}\n",
+    );
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldPassIndexWhenItIsALoopOrShortLambda() {
     let expected: Vec<String> = Vec::new();
-    let text = "fn set() {\n    for (i, _) in [1].iter().enumerate() {}\n    let _ = [1].map(|k| k + 1);\n}\n";
-    let result = judged(text);
+    let result = judged(
+        "fn set() {\n    for (i, _) in [1].iter().enumerate() {}\n    let _ = [1].map(|k| k + 1);\n}\n",
+    );
     assert_eq!(result, expected);
 }
 
@@ -25,8 +27,9 @@ fn shouldReportIndexWhenItNamesSomethingElse() {
     let expected = [(2, "i"), (3, "k"), (4, "n")]
         .map(|(line, name)| letter(Flagged { line, name }))
         .to_vec();
-    let text = "fn set() {\n    let i = 1;\n    let _ = [1].map(|k| {\n        for n in [k] {}\n    });\n}\n";
-    let result = judged(text);
+    let result = judged(
+        "fn set() {\n    let i = 1;\n    let _ = [1].map(|k| {\n        for n in [k] {}\n    });\n}\n",
+    );
     assert_eq!(result, expected);
 }
 
@@ -56,8 +59,8 @@ fn shouldReportNameWhenItIsBannedOrSuffixed() {
     ]
     .map(|(line, name)| empty_word(Flagged { line, name }))
     .to_vec();
-    let text = "struct Thing;\nfn r#tmp() {}\nstruct UserData;\nfn user_info(data: u8) {}\n";
-    let result = judged(text);
+    let result =
+        judged("struct Thing;\nfn r#tmp() {}\nstruct UserData;\nfn user_info(data: u8) {}\n");
     assert_eq!(result, expected);
 }
 
@@ -100,11 +103,13 @@ fn shouldPassNameWhenCommonDoesNotEndIt() {
 #[test]
 fn shouldReportPackageWhenItsNameIsMisc() {
     let expected = vec!["NAME-4 `misc` is a junk drawer".to_string()];
-    let manifest = file(Staged {
-        path: "Cargo.toml",
-        text: "[package]\nname = \"misc\"\n",
-    });
-    let result = messages(&units(&[manifest]).expect("units"));
+    let result = messages(
+        &units(&[file(Staged {
+            path: "Cargo.toml",
+            text: "[package]\nname = \"misc\"\n",
+        })])
+        .expect("units"),
+    );
     assert_eq!(result, expected);
 }
 
@@ -127,16 +132,18 @@ fn shouldReportNamesWhenAMacroBodyDeclaresThemInAnyForm() {
 #[test]
 fn shouldPassMacroBodyWhenItOnlyUsesNames() {
     let expected: Vec<String> = Vec::new();
-    let text = "fn set(held: *const u8) {\n    for i in 0..1 {\n        check!(held as *const u8, i > 0);\n    }\n}\n";
-    let result = judged(text);
+    let result = judged(
+        "fn set(held: *const u8) {\n    for i in 0..1 {\n        check!(held as *const u8, i > 0);\n    }\n}\n",
+    );
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldPassGuardWhenItUsesAnIndex() {
     let expected: Vec<String> = Vec::new();
-    let text = "fn set() {\n    for i in 0..1 {\n        match Some(1) {\n            Some(_) if i > 0 => (),\n            _ => (),\n        }\n    }\n}\n";
-    let result = judged(text);
+    let result = judged(
+        "fn set() {\n    for i in 0..1 {\n        match Some(1) {\n            Some(_) if i > 0 => (),\n            _ => (),\n        }\n    }\n}\n",
+    );
     assert_eq!(result, expected);
 }
 
@@ -145,8 +152,7 @@ fn shouldReportUppercaseNameWhenItCanOnlyBeABinding() {
     let expected = [(1, "T"), (2, "N")]
         .map(|(line, name)| letter(Flagged { line, name }))
         .to_vec();
-    let text = "fn set(T: u8) {\n    let N = T;\n    match N { E => () }\n}\n";
-    let result = judged(text);
+    let result = judged("fn set(T: u8) {\n    let N = T;\n    match N { E => () }\n}\n");
     assert_eq!(result, expected);
 }
 

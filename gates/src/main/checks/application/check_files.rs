@@ -4,8 +4,8 @@ use super::run_phase::Code;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::product::{
-    Formatting, Products, Scanned, Unit, complexity, contracts, duplication, encoding, format,
-    isolation, layout, marks, naming, parameters, placement, shapes, titles, units,
+    Formatting, Products, Scanned, Unit, bodies, complexity, contracts, duplication, encoding,
+    format, isolation, layout, marks, naming, parameters, placement, shapes, titles, units,
 };
 use crate::checks::domain::shared::{ReadError, Report};
 
@@ -17,6 +17,7 @@ const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
 const ENCODED: &[&str] = &["NAME-3"];
 const CONTRACTS: &[&str] = &["LAY-2"];
 const ISOLATION: &[&str] = &["UT-1"];
+const BODIES: &[&str] = &["UT-2"];
 const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1", "UT-4"];
 const SHAPES: &[&str] = &["CLS-1", "INT-1"];
 const PARAMETERS: &[&str] = &["PAR-1"];
@@ -59,6 +60,10 @@ const GROUPS: &[Group] = &[
     Group {
         rules: ISOLATION,
         judge: |found| isolation(&found.units),
+    },
+    Group {
+        rules: BODIES,
+        judge: |found| bodies(&found.units),
     },
     Group {
         rules: MARKS,

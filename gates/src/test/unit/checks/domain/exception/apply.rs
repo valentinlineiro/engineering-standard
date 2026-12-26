@@ -64,10 +64,9 @@ fn shouldDropFindingWhenLineNamesItsRuleAndSubject() {
 #[test]
 fn shouldKeepFindingWhenLineIsExpired() {
     let expected = vec!["not text".to_string()];
-    let line = ["SEC-14", BINARY, "2026-12-31", "needed"].join("\t");
     let result = left(Applied {
         rule: "SEC-14",
-        lines: vec![line],
+        lines: vec![["SEC-14", BINARY, "2026-12-31", "needed"].join("\t")],
         ran: one_binary(),
     });
     assert_eq!(result, expected);
@@ -76,10 +75,9 @@ fn shouldKeepFindingWhenLineIsExpired() {
 #[test]
 fn shouldKeepFindingWhenSubjectDiffers() {
     let expected = vec!["not text".to_string()];
-    let other = "b.bin 0123456789012345678901234567890123456789";
     let result = left(Applied {
         rule: "SEC-14",
-        lines: vec![excepting(other)],
+        lines: vec![excepting("b.bin 0123456789012345678901234567890123456789")],
         ran: one_binary(),
     });
     assert_eq!(result, expected);
@@ -88,13 +86,12 @@ fn shouldKeepFindingWhenSubjectDiffers() {
 #[test]
 fn shouldReportUnusedLineWhenNoFindingMatches() {
     let expected = vec!["line 1: excepts nothing".to_string()];
-    let clean = contents(Ok(Report {
-        violations: Vec::new(),
-    }));
     let result = left(Applied {
         rule: "EXC-3",
         lines: vec![excepting(BINARY)],
-        ran: clean,
+        ran: contents(Ok(Report {
+            violations: Vec::new(),
+        })),
     });
     assert_eq!(result, expected);
 }
@@ -102,10 +99,9 @@ fn shouldReportUnusedLineWhenNoFindingMatches() {
 #[test]
 fn shouldReportSecondLineWhenTwoAreIdentical() {
     let expected = vec!["line 2: excepts nothing".to_string()];
-    let lines = vec![excepting(BINARY), excepting(BINARY)];
     let result = left(Applied {
         rule: "EXC-3",
-        lines,
+        lines: vec![excepting(BINARY), excepting(BINARY)],
         ran: one_binary(),
     });
     assert_eq!(result, expected);
@@ -114,13 +110,12 @@ fn shouldReportSecondLineWhenTwoAreIdentical() {
 #[test]
 fn shouldNotReportUnusedWhenItsRuleCouldNotRun() {
     let expected: Vec<String> = Vec::new();
-    let unread = contents(Err(ReadError {
-        message: "boom".to_string(),
-    }));
     let result = left(Applied {
         rule: "EXC-3",
         lines: vec![excepting(BINARY)],
-        ran: unread,
+        ran: contents(Err(ReadError {
+            message: "boom".to_string(),
+        })),
     });
     assert_eq!(result, expected);
 }
@@ -139,15 +134,16 @@ fn shouldFailExc1WhenLineIsMalformed() {
 #[test]
 fn shouldNotAssessEveryExceptionRuleWhenTheFileCannotBeRead() {
     let expected = vec!["EXC-1", "EXC-2", "EXC-3"];
-    let unread = Err(ReadError {
-        message: "boom".to_string(),
-    });
-    let after = applied(Applying {
-        lines: unread,
+    let result: Vec<&str> = applied(Applying {
+        lines: Err(ReadError {
+            message: "boom".to_string(),
+        }),
         ran: Vec::new(),
         window: &FixedClock.window(),
-    });
-    let failed = after.into_iter().filter(|ran| ran.outcome.is_err());
-    let result: Vec<&str> = failed.flat_map(|ran| ran.rules.to_vec()).collect();
+    })
+    .into_iter()
+    .filter(|ran| ran.outcome.is_err())
+    .flat_map(|ran| ran.rules.to_vec())
+    .collect();
     assert_eq!(result, expected);
 }

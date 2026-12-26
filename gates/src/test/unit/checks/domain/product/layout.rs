@@ -52,8 +52,10 @@ fn shouldReportUnitWhenItsModuleTakesAReservedName() {
 #[test]
 fn shouldReportNothingWhenTheUnitOnlyDeclares() {
     let expected: Vec<String> = Vec::new();
-    let declarations = "//! a\n#[cfg(unix)]\npub mod a;\npub(crate) use b::{\n    C,\n};\n";
-    let result = outside(&[("src/lib.rs", declarations)]);
+    let result = outside(&[(
+        "src/lib.rs",
+        "//! a\n#[cfg(unix)]\npub mod a;\npub(crate) use b::{\n    C,\n};\n",
+    )]);
     assert_eq!(result, expected);
 }
 
@@ -74,9 +76,11 @@ fn shouldReportNothingWhenTheUnitIsNotUnderSrc() {
 #[test]
 fn shouldReportNothingWhenTheUnitOnlyDeclaresTypes() {
     let expected: Vec<String> = Vec::new();
-    let types = "// the licence\n#[cfg(any(\n    unix,\n))]\nmod a; // first\nextern crate alloc;\n\
-                 #[derive(Debug)]\npub struct A;\npub enum B {}\ntype C = A;\npub trait D {\n    fn e();\n}\n";
-    let result = outside(&[("src/types.rs", types)]);
+    let result = outside(&[(
+        "src/types.rs",
+        "// the licence\n#[cfg(any(\n    unix,\n))]\nmod a; // first\nextern crate alloc;\n\
+                 #[derive(Debug)]\npub struct A;\npub enum B {}\ntype C = A;\npub trait D {\n    fn e();\n}\n",
+    )]);
     assert_eq!(result, expected);
 }
 
@@ -89,10 +93,11 @@ fn shouldReportUnitWhenACommentHidesItsCode() {
 
 #[test]
 fn shouldReportUnitWhenItPullsCodeFromAFileThatIsNoUnit() {
-    // Once for the macro that is no declaration, once per file it pulls.
     let expected = vec!["src/lib.rs".to_string(); 3];
-    let pulling = "#[path = \"a.txt\"]\nmod a;\ninclude!(concat!(\"b\", \".inc\"));\n";
-    let result = outside(&[("src/lib.rs", pulling)]);
+    let result = outside(&[(
+        "src/lib.rs",
+        "#[path = \"a.txt\"]\nmod a;\ninclude!(concat!(\"b\", \".inc\"));\n",
+    )]);
     assert_eq!(result, expected);
 }
 
@@ -117,14 +122,13 @@ fn stray(tracked: &[Tracked]) -> Vec<String> {
 #[test]
 fn shouldReportLinkWhenItSitsUnderSrc() {
     let expected = vec!["src/main/a".to_string()];
-    let link = Tracked {
+    let result = stray(&[Tracked {
         link: true,
         ..file(Staged {
             path: "src/main/a",
             text: "../../stuff",
         })
-    };
-    let result = stray(&[link]);
+    }]);
     assert_eq!(result, expected);
 }
 

@@ -27,18 +27,28 @@ fn shouldListContractWhenItIsPublicAndCallable() {
 }
 
 #[test]
-fn shouldListExportsAndBodiesWhenTheUnitDeclaresThem() {
-    let expected = (vec!["Held".to_string(), "run".to_string()], vec![2, 4]);
-    let result = wiring("pub struct Held;\nfn run() {}\nimpl Held {\n    fn set(&self) {}\n}\n");
-    let result = (result.offered.exports, result.offered.bodies);
+fn shouldListExportsWhenTheUnitDeclaresThem() {
+    let expected = vec!["Held".to_string(), "run".to_string()];
+    let result = wiring("pub struct Held;\nfn run() {}\nimpl Held {\n    fn set(&self) {}\n}\n")
+        .offered
+        .exports;
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldListBodiesWhenTheUnitHoldsFunctions() {
+    let expected = vec![2, 4];
+    let result = wiring("pub struct Held;\nfn run() {}\nimpl Held {\n    fn set(&self) {}\n}\n")
+        .offered
+        .bodies;
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldListImplementationWhenABlockImplementsATrait() {
     let expected = vec![("Changes".to_string(), "Git".to_string(), 1)];
-    let result = wiring("impl a::Changes for Git {}\nimpl Git {}\n").implementations;
-    let result: Vec<(String, String, usize)> = result
+    let result: Vec<(String, String, usize)> = wiring("impl a::Changes for Git {}\nimpl Git {}\n")
+        .implementations
         .into_iter()
         .map(|found| (found.contract, found.adapter, found.line))
         .collect();
@@ -71,12 +81,12 @@ fn shouldLeaveNameWhenItOnlyReceivesACall() {
 #[test]
 fn shouldListWhatATestNamesWhenItHasABody() {
     let expected = vec![("shouldAWhenB".to_string(), true)];
-    let result = wiring("#[test]\nfn shouldAWhenB() {\n    check!(Held::new());\n}\nfn set() {}\n");
-    let result: Vec<(String, bool)> = result
-        .tests
-        .into_iter()
-        .map(|found| (found.title, found.named.contains(&"Held".to_string())))
-        .collect();
+    let result: Vec<(String, bool)> =
+        wiring("#[test]\nfn shouldAWhenB() {\n    check!(Held::new());\n}\nfn set() {}\n")
+            .tests
+            .into_iter()
+            .map(|found| (found.title, found.named.contains(&"Held".to_string())))
+            .collect();
     assert_eq!(result, expected);
 }
 

@@ -28,7 +28,7 @@ A **fuzz test** lives in `src/test/fuzz/`, mirrors an [inlet](security.md) and c
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
 | UT-1 | A | hook | an application contract passed as an argument that is not an instance of a double from `src/test/doubles/` or of a class in a `fakes/` folder of `src/main/infrastructure/out/`; use case not called directly by the test | 0 |
-| UT-2 | A | hook | body shape: `expected`, then `result` (a direct call, or the test kit's standard error capture), then exactly one strict equality of both; `expected` depends on `result`; partial or asymmetric equality; any interaction assertion (that a call happened) | exactly this shape |
+| UT-2 | A | hook | body shape: `expected`, then `result`, then one strict equality of both, and nothing else; `result` is one call of the code under test, or the test kit's standard error capture, followed only by what reads its outcome, so one case a test; `expected` depends on `result`; partial or asymmetric equality; any interaction assertion (that a call happened) | exactly this shape |
 | UT-3 | A | hook | I/O in the dependency closure of a unit test (network, filesystem, subprocess, database driver, containers) | 0 |
 | UT-4 | A | hook | control flow in a test body; test inheritance; module-level mutable state | 0 |
 

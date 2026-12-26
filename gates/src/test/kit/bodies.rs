@@ -1,7 +1,8 @@
 //! What the tests of the body and path readers share.
 
+use crate::checks::domain::product::product;
 use gate::checks::application::parser::Parser;
-use gate::checks::domain::product::Wiring;
+use gate::checks::domain::product::{Wiring, bodies};
 use gate::checks::infrastructure::out::language::Rust;
 
 fn wiring(text: &str) -> Wiring {
@@ -27,4 +28,11 @@ pub fn named_paths(text: &str) -> Vec<String> {
 
 pub fn io(text: &str) -> Option<usize> {
     wiring(text).reach.io
+}
+
+/// What UT-2 says of a unit at this path whose only test does nothing.
+pub fn judged(path: &str) -> Vec<String> {
+    let units = product(&[(path, "#[test]\nfn shouldAWhenB() {}\n")]);
+    let found = bodies(&units).violations.into_iter();
+    found.map(|violation| violation.message).collect()
 }

@@ -77,11 +77,14 @@ fn shouldMeasureClosureApartWhenItDecides() {
 
 #[test]
 fn shouldMeasureParametersWhenReceiverIsWritten() {
-    let text = "impl A {\n    fn b(&self, x: u8) {}\n    fn c(self: Box<Self>, x: u8) {}\n}\n\
-                fn d() { let f = |a, _| 1; }\n";
     let expected = vec![1, 1, 0, 2];
-    let found = sizes(text).into_iter();
-    let result: Vec<usize> = found.map(|size| size.3).collect();
+    let result: Vec<usize> = sizes(
+        "impl A {\n    fn b(&self, x: u8) {}\n    fn c(self: Box<Self>, x: u8) {}\n}\n\
+                fn d() { let f = |a, _| 1; }\n",
+    )
+    .into_iter()
+    .map(|size| size.3)
+    .collect();
     assert_eq!(result, expected);
 }
 
@@ -94,10 +97,11 @@ fn shouldMeasureCodeWhenMacroCallHoldsIt() {
 
 #[test]
 fn shouldNameImposerWhenSignatureMayComeFromOutside() {
-    let text = "impl fmt::Display for A {\n    fn fmt(&self, f: &mut F) {}\n}\n\
-                fn b() {\n    v.sort_by(|a, b| a);\n    let f = |a, b| a;\n}\n";
     let expected = vec!["trait Display", "none", "call sort_by", "none"];
-    let result = imposers(text);
+    let result = imposers(
+        "impl fmt::Display for A {\n    fn fmt(&self, f: &mut F) {}\n}\n\
+                fn b() {\n    v.sort_by(|a, b| a);\n    let f = |a, b| a;\n}\n",
+    );
     assert_eq!(result, expected);
 }
 

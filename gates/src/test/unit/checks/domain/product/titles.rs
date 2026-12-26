@@ -40,8 +40,10 @@ fn shouldReportTitleWhenItIsNotShouldXWhenY() {
 #[test]
 fn shouldPassTestWhenItHasNoName() {
     let expected: Vec<String> = Vec::new();
-    let units = product(&[("src/test/fuzz/a.rs", "fuzz_target!(|bytes: &[u8]| {});\n")]);
-    let result = paths(titles(&units));
+    let result = paths(titles(&product(&[(
+        "src/test/fuzz/a.rs",
+        "fuzz_target!(|bytes: &[u8]| {});\n",
+    )])));
     assert_eq!(result, expected);
 }
 

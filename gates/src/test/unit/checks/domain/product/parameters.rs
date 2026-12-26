@@ -127,9 +127,11 @@ fn shouldPassParameterWhenAnExternalTraitImposesIt() {
 #[test]
 fn shouldPassParameterWhenItsOwnUnitDeclaresThatNameAsAnObject() {
     let expected: Vec<String> = Vec::new();
-    let own = "struct Pair {\n    left: u8,\n}\nfn one(found: Pair) {}\n";
     let result = said(&[
-        ("src/main/a.rs", own),
+        (
+            "src/main/a.rs",
+            "struct Pair {\n    left: u8,\n}\nfn one(found: Pair) {}\n",
+        ),
         ("src/main/b.rs", "type Pair = (u8, u8);\n"),
     ]);
     assert_eq!(result, expected);

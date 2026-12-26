@@ -1,5 +1,6 @@
 //! The source units of each product, as the Rust adapter recognises them.
 
+mod body;
 mod complexity;
 mod contracts;
 mod duplication;
@@ -19,6 +20,7 @@ mod shapes;
 mod titles;
 mod wiring;
 
+pub use body::bodies;
 pub use complexity::complexity;
 pub use contracts::contracts;
 pub use duplication::duplication;
