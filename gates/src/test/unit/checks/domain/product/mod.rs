@@ -1,6 +1,9 @@
 mod complexity;
+mod contracts;
 mod duplication;
+mod encoding;
 mod format;
+mod isolation;
 mod layout;
 mod marks;
 mod naming;

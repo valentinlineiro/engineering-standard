@@ -38,7 +38,7 @@ fn is_exempt(asked: Taken<'_>) -> bool {
     } = asked;
     let product = || units.iter().filter(|other| other.root == unit.root);
     let declared = |name: &String| {
-        let mut interfaces = product().flat_map(|other| &other.facts.declared.interfaces);
+        let mut interfaces = product().flat_map(|other| &other.facts.declared.types.interfaces);
         interfaces.any(|interface| &interface.name == name)
     };
     let foreign = parameter.imposed.as_ref();
@@ -75,7 +75,7 @@ fn is_tuple(asked: Lookup<'_>) -> bool {
 fn kind_of<'held>(asked: Lookup<'held>) -> Option<&'held Kind> {
     let Lookup { name, unit, units } = asked;
     let declared = |unit: &'held Unit| {
-        let parts = unit.facts.declared.parts.iter();
+        let parts = unit.facts.declared.types.parts.iter();
         let named = parts.filter(move |part| part.name == name);
         let named = named.filter(|part| !matches!(part.kind, Kind::Block | Kind::Apart));
         named.map(|part| &part.kind)

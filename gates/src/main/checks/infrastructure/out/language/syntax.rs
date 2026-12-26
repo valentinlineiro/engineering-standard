@@ -9,6 +9,7 @@ use super::parameters::parameters;
 use super::recognition::tests;
 use super::shapes::declarations;
 use super::tokens::tokens;
+use super::wiring::wiring;
 use crate::checks::domain::product::{Declared, Facts, Form, Measured, Shape, Tests};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
@@ -90,7 +91,8 @@ fn declared(read: Read<'_>) -> Result<Declared, ReadError> {
     Ok(Declared {
         names: names(written)?,
         parameters: parameters(written)?,
-        ..declarations(plain)?
+        types: declarations(plain)?,
+        wiring: wiring(plain)?,
     })
 }
 

@@ -42,7 +42,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | COM-2 | A | hook | journal, attribution, closing-brace and banner comments (`// ----`); `TODO`, `FIXME`, `HACK` without an issue reference | 0 |
 | FUN-1 | A | hook | a function containing error handling in which the handling is not its only statement | 0 |
 | NAME-2 | A | hook | the names `temp`, `tmp`, `obj`, `thing`, `stuff`, `foo`, `bar`; the suffixes `Info`, `Data`, `Impl`; numbered series (`a1`, `a2`) | 0 |
-| NAME-3 | A | hook | encodings: an `I` prefix on interfaces, `m_`, Hungarian notation | 0 |
+| NAME-3 | A | hook | encodings: an `I` before a capitalised word in the name of an interface; a name led by `m_`; a name of two words or more led by a type tag (`arr`, `b`, `bln`, `dw`, `lp`, `lpsz`, `n`, `p`, `str`, `sz`) | 0 |
 | NAME-4 | A | hook | a name of a folder, file, module, namespace, package, type or use case that holds the word `util`, `utils`, `misc` or `miscellaneous`, or ends in the word `helper`, `helpers`, `common` or `commons`, in production or test code, `shared/`, `doubles/` and `kit/` included | 0 |
 | MAG-1 | A | hook | in production code, a numeric literal other than -1, 0 or 1 outside a named constant | 0 |
 | FMT-1 | A | hook | the formatter check fails, or a unit exceeds 200 lines | 0 |

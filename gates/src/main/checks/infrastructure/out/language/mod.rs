@@ -16,6 +16,7 @@ mod shapes;
 mod signatures;
 mod syntax;
 mod tokens;
+mod wiring;
 mod written;
 
 use super::process::Feeding;

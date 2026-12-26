@@ -38,20 +38,14 @@ pub(super) fn tracked(root: &Path) -> Result<Vec<Tracked>, ReadError> {
 
 type Listed = (Vec<String>, Vec<Source>);
 
-pub(super) struct Wanted<'held> {
-    pub(super) root: &'held Path,
-    pub(super) wanted: fn(&str) -> bool,
-}
-
 /// Every staged path, and the text of those the check reads.
-pub(super) fn texts(asked: Wanted<'_>) -> Result<Listed, ReadError> {
-    let Wanted { root, wanted } = asked;
+pub(super) fn texts(root: &Path) -> Result<Listed, ReadError> {
     let listed = staged(root)?;
     let entries = listed.split_terminator('\0').filter_map(entry);
     let mut entries: Vec<Entry> = entries.collect();
     entries.dedup_by_key(|found| found.path);
     let paths = entries.iter().map(|found| found.path.to_string());
-    let read = entries.iter().filter(|found| wanted(found.path));
+    let read = entries.iter().filter(|found| super::is_read(found.path));
     let sources = sources(Staged {
         root,
         files: read.collect(),

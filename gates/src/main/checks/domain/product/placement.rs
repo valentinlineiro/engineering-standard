@@ -76,23 +76,23 @@ fn unmirrored(asked: Placed<'_>) -> Option<&'static str> {
     let tested = !unit.facts.tests.titles.is_empty();
     let mirrors = tested && MIRRORED.contains(&level) && !contract;
     let mirrored = || {
-        exists(Mirror {
+        mirrored_by(Mirror {
             unit,
             module,
             units,
         })
     };
-    (mirrors && !mirrored()).then_some("mirrors no module of src/main")
+    (mirrors && mirrored().is_none()).then_some("mirrors no module of src/main")
 }
 
-struct Mirror<'held> {
-    unit: &'held Unit,
-    module: &'held str,
-    units: &'held [Unit],
+pub(super) struct Mirror<'held> {
+    pub unit: &'held Unit,
+    pub module: &'held str,
+    pub units: &'held [Unit],
 }
 
 /// A module is a file or a folder with its `mod.rs`.
-fn exists(asked: Mirror<'_>) -> bool {
+pub(super) fn mirrored_by<'held>(asked: Mirror<'held>) -> Option<&'held Unit> {
     let Mirror {
         unit,
         module,
@@ -105,7 +105,7 @@ fn exists(asked: Mirror<'_>) -> bool {
         format!("src/main/{stem}/mod.rs"),
     ];
     let mut same = units.iter().filter(|other| other.root == unit.root);
-    same.any(|other| written.iter().any(|name| name == other.name()))
+    same.find(|other| written.iter().any(|name| name == other.name()))
 }
 
 /// A title met again at another level, in the same product.

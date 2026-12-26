@@ -5,7 +5,7 @@ use super::queries::{Captured, Searched, captured};
 use super::scopes::scope;
 use super::syntax::{Source, children, descendants, text};
 use super::written::{implemented, is_parameter_of, is_tuple_type, named, referred};
-use crate::checks::domain::product::{Declared, Interface, Kind, Part, Place, Weight};
+use crate::checks::domain::product::{Interface, Kind, Part, Place, Types, Weight};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
@@ -14,8 +14,8 @@ const METHODS: &[&str] = &["function_item", "function_signature_item"];
 /// What a metavariable reads as once its `$` is replaced.
 const METAVARIABLE: char = '_';
 
-pub(super) fn declarations(fragments: &[Fragment]) -> Result<Declared, ReadError> {
-    let mut found = Declared::default();
+pub(super) fn declarations(fragments: &[Fragment]) -> Result<Types, ReadError> {
+    let mut found = Types::default();
     for capture in captured(Searched {
         written: QUERY,
         fragments,

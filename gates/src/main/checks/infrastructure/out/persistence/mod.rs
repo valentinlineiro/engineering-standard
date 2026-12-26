@@ -5,7 +5,6 @@ pub mod markdown;
 mod standard;
 pub mod tables;
 
-use contents::Wanted;
 pub use history::GitHistory;
 pub use standard::GitStandard;
 
@@ -30,11 +29,7 @@ impl GitRepository {
 
 impl Repository for GitRepository {
     fn snapshot(&self) -> Result<Snapshot, ReadError> {
-        let wanted = |path: &str| is_document(path) || path == JOURNEYS;
-        let (paths, texts) = contents::texts(Wanted {
-            root: &self.root,
-            wanted,
-        })?;
+        let (paths, texts) = contents::texts(&self.root)?;
         let (journeys, documents): (Vec<_>, Vec<_>) = texts
             .into_iter()
             .partition(|source| source.path == JOURNEYS);
@@ -54,6 +49,11 @@ impl Repository for GitRepository {
     fn exceptions(&self) -> Result<Vec<String>, ReadError> {
         contents::exceptions(&self.root)
     }
+}
+
+/// The documents and the journeys are the files whose text the snapshot holds.
+fn is_read(path: &str) -> bool {
+    is_document(path) || path == JOURNEYS
 }
 
 fn is_document(path: &str) -> bool {

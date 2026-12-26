@@ -32,7 +32,7 @@ pub fn shapes(units: &[Unit]) -> Report {
     let classes = classes(units).into_iter();
     let types = classes.flat_map(|(key, class)| judged(Named { key, class }));
     let interfaces = units.iter().flat_map(|unit| {
-        let wide = unit.facts.declared.interfaces.iter();
+        let wide = unit.facts.declared.types.interfaces.iter();
         let wide = wide.filter(|found| found.methods > METHODS);
         wide.map(|found| {
             broad(Broad {
@@ -69,7 +69,7 @@ fn classes(units: &[Unit]) -> BTreeMap<Key<'_>, Class> {
 
 /// The declarations and blocks of a unit: another name adds nothing.
 fn counted(unit: &Unit) -> impl Iterator<Item = &Part> {
-    let parts = unit.facts.declared.parts.iter();
+    let parts = unit.facts.declared.types.parts.iter();
     parts.filter(|part| !matches!(part.kind, Kind::Renaming(_)))
 }
 
@@ -116,7 +116,7 @@ struct Sought<'held> {
 
 fn declarations<'held>(asked: Sought<'held>) -> impl Iterator<Item = Home<'held>> {
     let Sought { name, unit } = asked;
-    let parts = unit.facts.declared.parts.iter();
+    let parts = unit.facts.declared.types.parts.iter();
     let named = parts.filter(move |part| part.kind.declares() && part.name == name);
     named.map(|part| Home {
         path: &unit.path,

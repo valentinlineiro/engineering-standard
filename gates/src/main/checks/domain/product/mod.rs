@@ -1,9 +1,12 @@
 //! The source units of each product, as the Rust adapter recognises them.
 
 mod complexity;
+mod contracts;
 mod duplication;
+mod encoding;
 mod facts;
 mod format;
+mod isolation;
 mod language;
 mod layout;
 mod manifest;
@@ -14,14 +17,18 @@ mod parameters;
 mod placement;
 mod shapes;
 mod titles;
+mod wiring;
 
 pub use complexity::complexity;
+pub use contracts::contracts;
 pub use duplication::duplication;
+pub use encoding::encoding;
 pub use facts::{
     Declared, Facts, Fault, Form, Interface, Kind, Mark, Marks, Name, Parameter, Part, Place, Role,
-    Shape, Tests, Weight,
+    Shape, Tests, Types, Weight,
 };
 pub use format::{Formatting, format};
+pub use isolation::isolation;
 pub use layout::{Scanned, layout};
 pub use marks::marks;
 pub use measured::{Function, Imposer, Measured, Size, Token};
@@ -30,6 +37,7 @@ pub use parameters::parameters;
 pub use placement::placement;
 pub use shapes::shapes;
 pub use titles::titles;
+pub use wiring::{Implementation, Offered, Uses, Wiring};
 
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::shared::{ReadError, is_fixture};

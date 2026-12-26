@@ -1,4 +1,4 @@
-use super::Measured;
+use super::{Measured, Wiring};
 
 /// What the adapter of a language reads in the source of a unit.
 #[derive(Default)]
@@ -20,11 +20,17 @@ pub struct Form {
 pub struct Declared {
     /// Every name the source declares.
     pub names: Vec<Name>,
-    /// The types it declares and the blocks that add to them.
-    pub parts: Vec<Part>,
-    pub interfaces: Vec<Interface>,
+    pub types: Types,
     /// The parameters that may break PAR-1.
     pub parameters: Vec<Parameter>,
+    pub wiring: Wiring,
+}
+
+#[derive(Default)]
+pub struct Types {
+    /// The types declared and the blocks that add to them.
+    pub parts: Vec<Part>,
+    pub interfaces: Vec<Interface>,
 }
 
 pub struct Parameter {
