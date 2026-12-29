@@ -1,4 +1,5 @@
-mod staged;
+mod copies;
+mod listing;
 
 use crate::leaky::{Written, committed, line, run, seen, write};
 use crate::scratch::empty;

@@ -34,3 +34,21 @@ Validating or revoking secrets; rewriting history; secrets outside the repositor
 
 ## Gaps that stay
 Detection is by known formats and entropy, so a password of low entropy passes. Git notes are not scanned. The release checksum is compared, not its sigstore signature.
+
+## After review
+The adversarial review reproduced committed secrets that passed. Scanning the patches is not enough, so the design changed:
+
+- Every version of every file reachable from `HEAD`, and every staged one, is also scanned in full at its own path. This finds binary files, a secret moved out of `fixtures/` and one whose context arrived in an earlier commit.
+- UTF-16 with a byte-order mark is rewritten as UTF-8 first.
+- Every path is scanned as content. A path that holds a secret is reported as `(a path holding a secret)`, never written.
+- The gate's own `git` calls ignore replace refs.
+- The tool gets `PATH` and `HOME` and no other variable.
+
+Gaps that remain:
+- UTF-16 without a byte-order mark is not read.
+- The copies of all versions are held in memory and written to a temporary folder: the cost grows with the history.
+- A clone made with `--shared` or `--reference` is not-assessed.
+- A secret in a tag message is labelled as a staged commit message.
+- A tool failure shows its whole log.
+- An exception with an uppercase hash is accepted and matches nothing.
+- An interrupted run leaves its temporary folder, readable by its owner only.

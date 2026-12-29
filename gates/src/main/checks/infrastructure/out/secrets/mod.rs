@@ -1,7 +1,10 @@
 pub mod config;
+mod copies;
 mod folder;
+pub mod listing;
+pub mod places;
 pub mod report;
-mod staged;
+pub mod text;
 mod tool;
 
 use std::ffi::OsString;
@@ -12,11 +15,34 @@ use crate::checks::domain::secrets::Leak;
 use crate::checks::domain::shared::{ReadError, unreadable};
 use crate::checks::infrastructure::out::persistence::git::Git;
 use folder::Folder;
+use listing::{Entry, distinct, entries};
 use tool::Tool;
 
 const HISTORY: [&str; 2] = [
     "--revision=HEAD",
     "--include=merges,commit-messages,tag-messages",
+];
+const COMMITTED: [&str; 11] = [
+    "log",
+    "--reverse",
+    "--root",
+    "--diff-merges=separate",
+    "--raw",
+    "-z",
+    "--no-abbrev",
+    "--no-renames",
+    "--diff-filter=ACMT",
+    "--format=%H",
+    "HEAD",
+];
+const STAGED: [&str; 7] = [
+    "diff",
+    "--cached",
+    "--raw",
+    "-z",
+    "--no-abbrev",
+    "--no-renames",
+    "--diff-filter=ACMT",
 ];
 
 /// The pinned `betterleaks`, run on a repository.
@@ -29,15 +55,30 @@ impl Betterleaks {
         Self { root }
     }
 
-    fn history(&self, tool: &Tool) -> Result<Vec<Leak>, ReadError> {
-        let git = Git(&self.root);
-        let head = git.output(&["rev-list", "-n1", "--ignore-missing", "HEAD"])?;
-        if head.is_empty() {
+    /// Whether `HEAD` has a commit.
+    fn born(&self) -> Result<bool, ReadError> {
+        let asked = ["rev-list", "-n1", "--ignore-missing", "HEAD"];
+        Ok(!Git(&self.root).output(&asked)?.is_empty())
+    }
+
+    fn patched(&self, tool: &Tool) -> Result<Vec<Leak>, ReadError> {
+        if !self.born()? {
             return Ok(Vec::new());
         }
         let mut source = vec![OsString::from("git"), self.root.clone().into()];
         source.extend(HISTORY.map(OsString::from));
         tool.scan(&source)
+    }
+
+    /// The versions of the history, oldest first, and the staged ones.
+    fn versions(&self) -> Result<Vec<Entry>, ReadError> {
+        let git = Git(&self.root);
+        let mut versions = Vec::new();
+        if self.born()? {
+            versions = entries(&git.output(&COMMITTED)?)?;
+        }
+        versions.extend(entries(&git.output(&STAGED)?)?);
+        Ok(distinct(versions))
     }
 
     fn whole(&self) -> Result<(), ReadError> {
@@ -55,12 +96,18 @@ impl Scanner for Betterleaks {
         self.whole()?;
         let folder = Folder::new()?;
         let tool = Tool::pinned(&folder.path)?;
-        let mut leaks = self.history(&tool)?;
-        let tree = staged::copied(staged::Copy {
+        let patched = self.patched(&tool)?;
+        let versions = self.versions()?;
+        let tree = copies::copied(copies::Copies {
             root: &self.root,
             folder: &folder.path,
+            entries: &versions,
         })?;
-        leaks.extend(tool.within(tree).scan(&["fs".into(), ".".into()])?);
-        Ok(leaks)
+        let copied = tool.within(tree).scan(&["fs".into(), ".".into()])?;
+        places::placed(places::Found {
+            copied,
+            patched,
+            entries: &versions,
+        })
     }
 }
