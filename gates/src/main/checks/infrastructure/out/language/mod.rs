@@ -16,6 +16,7 @@ mod logic;
 mod marks;
 mod measures;
 mod names;
+mod owners;
 mod parameters;
 mod passing;
 mod paths;
@@ -26,6 +27,8 @@ mod shapes;
 mod signatures;
 mod syntax;
 mod tokens;
+mod type_tests;
+mod variants;
 mod wiring;
 mod written;
 

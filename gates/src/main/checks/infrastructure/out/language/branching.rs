@@ -1,10 +1,12 @@
 //! What DEM-1, OCP-1 and FUN-1 judge, read in the source and its macro bodies.
 
 use super::chains::chains;
-use super::dispatch::{branches, variants};
+use super::dispatch::{Sought, branches};
 use super::fragments::Fragment;
 use super::handling::handling;
+use super::owners::Owners;
 use super::syntax::{Source, descendants};
+use super::variants::variants;
 use crate::checks::domain::product::{Branching, Mark};
 use tree_sitter::Node;
 
@@ -23,6 +25,11 @@ impl<'held> Found<'held> {
         }
     }
 
+    /// Where the node starts in the source.
+    pub fn byte(self) -> usize {
+        self.fragment.at.byte + self.node.start_byte()
+    }
+
     pub fn line(self) -> usize {
         self.fragment.at.row + self.node.start_position().row + 1
     }
@@ -37,9 +44,11 @@ impl<'held> Found<'held> {
 
 pub(super) fn branching(fragments: &[Fragment]) -> Branching {
     let nodes: Vec<Found<'_>> = fragments.iter().flat_map(found).collect();
+    let owners = &Owners::of(&nodes);
+    let sought = nodes.iter().map(|&found| Sought { found, owners });
     Branching {
         chains: nodes.iter().copied().filter_map(chains).collect(),
-        branches: nodes.iter().copied().filter_map(branches).collect(),
+        branches: sought.filter_map(branches).collect(),
         variants: nodes.iter().copied().flat_map(variants).collect(),
         handling: nodes.iter().copied().filter_map(handling).collect(),
     }

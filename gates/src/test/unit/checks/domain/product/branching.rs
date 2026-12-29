@@ -1,5 +1,5 @@
 use crate::kit::banned::Written;
-use crate::kit::branching::{core, faults};
+use crate::kit::branching::{core, elsewhere, faults};
 
 #[test]
 fn shouldReportChainWhenFourFieldsAreRead() {
@@ -175,5 +175,15 @@ fn shouldPassHandlingWhenANestedFunctionHoldsIt() {
     let result = core(
         "fn read() {\n    fn loaded() -> bool {\n        if let Ok(_) = load() {}\n    }\n    loaded();\n}\n",
     );
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassBranchWhenAnotherProductDeclaresTheName() {
+    let expected: Vec<&str> = Vec::new();
+    let result = elsewhere(Written {
+        path: "other/src/main/a/domain/b.rs",
+        text: "enum Ordering {\n    Less,\n}\n",
+    });
     assert_eq!(result, expected);
 }

@@ -1,15 +1,17 @@
 use super::bans::is_core;
 use super::{Mark, Unit};
 use crate::checks::domain::shared::{Finding, Report, Violation};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 const PRODUCTION: &str = "src/main/";
 
 /// DEM-1, OCP-1 and FUN-1.
 pub fn branching(units: &[Unit]) -> Report {
-    let own = enumerated(units);
+    let products = enumerated(units);
+    let none = BTreeSet::new();
     let found = units.iter().flat_map(|unit| {
-        let judged = Judged { unit, own: &own };
+        let own = products.get(unit.root.as_str()).unwrap_or(&none);
+        let judged = Judged { unit, own };
         let core = is_core(unit).then(|| coupled(unit).chain(dispatched(judged)));
         core.into_iter().flatten().chain(handled(unit))
     });
@@ -18,12 +20,18 @@ pub fn branching(units: &[Unit]) -> Report {
     }
 }
 
-/// Every variant of an enumeration that production code declares.
-fn enumerated(units: &[Unit]) -> BTreeSet<&str> {
+type Declared<'held> = BTreeMap<&'held str, BTreeSet<&'held str>>;
+
+/// Every variant of an enumeration the production code of each product declares.
+fn enumerated(units: &[Unit]) -> Declared<'_> {
+    let mut found = Declared::new();
     let production = units.iter();
-    let production = production.filter(|unit| unit.name().starts_with(PRODUCTION));
-    let declared = production.flat_map(|unit| &unit.facts.branching().variants);
-    declared.map(String::as_str).collect()
+    for unit in production.filter(|unit| unit.name().starts_with(PRODUCTION)) {
+        let declared = unit.facts.branching().variants.iter();
+        let own = found.entry(unit.root.as_str()).or_default();
+        own.extend(declared.map(String::as_str));
+    }
+    found
 }
 
 struct Fault<'held> {

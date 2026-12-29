@@ -68,3 +68,27 @@ new methods, under the code rules already checked.
 
 The three ids leave `pending-rules`, the gate passes on this repository, and
 the adversarial review's findings are fixed.
+
+## After review
+
+Changes to the design above:
+
+- The sentence added to `OCP-1` ends "may branch on that enumeration", not
+  "on it", which read as the external input.
+- A runtime type test is a call to `type_id`, `downcast`, `downcast_ref`,
+  `downcast_mut`, `type_name`, `TypeId::of` or `is::<T>`, or `Any` held as
+  `dyn Any` or a bound. Bare names alike are not one.
+- An enumeration is own within its product.
+- FUN-1 counts the statements of every block down to the handling, so braces,
+  a loop or an `async` block do not hide it. `while let` counts, and `Ok` and
+  `Err` only when bare or of `Result`.
+- DEM-1 also follows a chain through a dereference or a cast.
+
+The DEM-1 fix is weaker than designed: `Facts` got five accessors that give
+back its parts, so callers walk the same structure through a method. Methods
+that answer what each caller needs would pass the limit of five a type
+(CLS-1) and need `Facts` split first.
+
+Also missed: `or_else` translating an error; a variant compared through a
+constant or `contains`; a `From` for `ReadError` lets a later `?` drop its
+context.

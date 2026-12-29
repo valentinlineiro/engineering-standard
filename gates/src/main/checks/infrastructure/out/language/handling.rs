@@ -6,43 +6,63 @@ use crate::checks::domain::product::Mark;
 use tree_sitter::Node;
 
 const FUNCTION: &str = "function_item";
+const BLOCK: &str = "block";
 const TRANSLATION: &str = "map_err";
 const OUTCOMES: [&str; 2] = ["Ok", "Err"];
-/// What a body holds that is no statement.
-const ASIDES: [&str; 3] = ["line_comment", "block_comment", "attribute_item"];
+const RESULT: &str = "Result";
+/// What a block holds that is no statement.
+const ASIDES: [&str; 5] = [
+    "line_comment",
+    "block_comment",
+    "attribute_item",
+    "inner_attribute_item",
+    "empty_statement",
+];
 
 pub(super) fn handling(found: Found<'_>) -> Option<Mark> {
     let body = found.node.child_by_field_name("body");
     let body = body.filter(|_| found.node.kind() == FUNCTION)?;
     let code = found.source().code;
-    let handles = own(body).into_iter().any(|node| {
-        let source = Source { node, code };
-        takes_a_result(source) || translates(source)
-    });
+    let crowded = crowded(Source { node: body, code });
     let name = found.node.child_by_field_name("name")?;
-    let marked = (handles && statements(body) > 1).then_some(name);
+    let marked = crowded.then_some(name);
     marked.map(|node| found.mark(text(Source { node, code })))
 }
 
-/// The nodes of a body, those of the functions inside it aside.
-fn own(body: Node<'_>) -> Vec<Node<'_>> {
-    let mut pending = vec![body];
-    let mut found = Vec::new();
-    while let Some(node) = pending.pop() {
-        found.push(node);
-        let inner = children(node).into_iter();
-        pending.extend(inner.filter(|child| child.kind() != FUNCTION));
-    }
-    found
+#[derive(Clone, Copy)]
+struct Visit<'held> {
+    node: Node<'held>,
+    /// Whether a block on the way here holds more than one statement.
+    crowded: bool,
 }
 
-fn statements(body: Node<'_>) -> usize {
-    let mut cursor = body.walk();
-    let inside = body.named_children(&mut cursor);
+/// Whether handling stands in a crowded block, inner functions aside.
+fn crowded(body: Source<'_>) -> bool {
+    let mut pending = vec![Visit {
+        node: body.node,
+        crowded: false,
+    }];
+    while let Some(visit) = pending.pop() {
+        let node = visit.node;
+        let source = Source { node, ..body };
+        let crowded = visit.crowded || (node.kind() == BLOCK && statements(node) > 1);
+        if crowded && (takes_a_result(source) || translates(source)) {
+            return true;
+        }
+        let inner = children(node).into_iter();
+        let inner = inner.filter(|child| child.kind() != FUNCTION);
+        pending.extend(inner.map(|node| Visit { node, crowded }));
+    }
+    false
+}
+
+fn statements(block: Node<'_>) -> usize {
+    let mut cursor = block.walk();
+    let inside = block.named_children(&mut cursor);
     inside.filter(|node| !ASIDES.contains(&node.kind())).count()
 }
 
-/// A `match` arm, `if let` or `let else` on `Ok` or `Err`.
+/// A `match` arm, `if let`, `while let` or `let else` on `Ok` or `Err`.
 fn takes_a_result(said: Source<'_>) -> bool {
     let node = said.node;
     let branches = match node.kind() {
@@ -56,10 +76,15 @@ fn takes_a_result(said: Source<'_>) -> bool {
         let name = part.child_by_field_name("type")?;
         (part.kind() == "tuple_struct_pattern").then_some(name)
     });
-    named.any(|node| {
-        let name = last_segment(text(Source { node, ..said }));
-        OUTCOMES.contains(&name)
-    })
+    named.any(|node| is_outcome(text(Source { node, ..said })))
+}
+
+/// Bare, or of `Result`: an own enumeration may use the names.
+fn is_outcome(path: &str) -> bool {
+    let mut parts = path.rsplit("::").map(str::trim);
+    let name = parts.next().unwrap_or_default();
+    let holder = parts.next();
+    OUTCOMES.contains(&name) && holder.is_none_or(|holder| holder == RESULT)
 }
 
 fn translates(said: Source<'_>) -> bool {

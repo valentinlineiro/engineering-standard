@@ -9,7 +9,7 @@ const LIMIT: usize = 4;
 const FIELD: &str = "field_expression";
 const CALL: &str = "call_expression";
 /// What a chain goes through, from its end to where it starts.
-const LINKS: [&str; 7] = [
+const LINKS: [&str; 9] = [
     FIELD,
     CALL,
     "try_expression",
@@ -17,6 +17,8 @@ const LINKS: [&str; 7] = [
     "reference_expression",
     "parenthesized_expression",
     "index_expression",
+    "unary_expression",
+    "type_cast_expression",
 ];
 const GENERIC: &str = "generic_function";
 

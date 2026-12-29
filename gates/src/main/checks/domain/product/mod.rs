@@ -159,8 +159,8 @@ fn unit(asked: Sourced<'_>) -> Result<Unit, ReadError> {
 }
 
 fn text(file: &Tracked) -> Result<String, ReadError> {
-    let text = String::from_utf8(file.bytes.clone());
-    text.or_else(|_| unreadable(format!("{}: not UTF-8", file.path)))
+    String::from_utf8(file.bytes.clone())
+        .or_else(|_| unreadable(format!("{}: not UTF-8", file.path)))
 }
 
 fn unreadable<Value>(message: String) -> Result<Value, ReadError> {
