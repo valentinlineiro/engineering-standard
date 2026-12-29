@@ -1,5 +1,6 @@
 mod apply;
 mod policy;
+mod unread;
 
 pub use apply::{Applying, applied};
 pub use policy::{Policy, policy};
@@ -148,7 +149,7 @@ fn dated(asked: Dated<'_>) -> Option<String> {
         Some("the date is not YYYY-MM-DD or -".to_string())
     } else if dated && line.waiver.date > window.latest.as_str() {
         Some("more than 180 days ahead".to_string())
-    } else if dated && matches!(policy, Policy::NoDate | Policy::Secret) {
+    } else if dated && policy.takes_no_date() {
         Some(format!("{} takes no date", line.rule))
     } else {
         let written = policy.is_subject(line.subject);

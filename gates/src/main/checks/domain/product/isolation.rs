@@ -1,4 +1,5 @@
 use super::Unit;
+use super::Wiring;
 use super::contracts::layer;
 use super::placement::{Mirror, mirrored_by};
 use crate::checks::domain::shared::{Finding, Report, Violation};
@@ -33,6 +34,12 @@ struct Judged<'held> {
     units: &'held [Unit],
 }
 
+impl Judged<'_> {
+    fn wiring(&self) -> &Wiring {
+        self.unit.facts.wiring()
+    }
+}
+
 /// The names of the application contracts of the product of a unit.
 fn contracts<'held>(asked: &Judged<'held>) -> BTreeSet<&'held str> {
     let product = asked
@@ -40,7 +47,7 @@ fn contracts<'held>(asked: &Judged<'held>) -> BTreeSet<&'held str> {
         .iter()
         .filter(|other| other.root == asked.unit.root && layer(other) == APPLICATION);
     product
-        .flat_map(|other| &other.facts.declared.wiring.offered.contracts)
+        .flat_map(|other| &other.facts.wiring().offered.contracts)
         .map(|found| found.text.as_str())
         .collect()
 }
@@ -50,7 +57,7 @@ fn adapters<'held>(asked: &Judged<'held>) -> BTreeSet<&'held str> {
     let contracts = contracts(asked);
     let declared = declared(asked);
     let real = production(asked).filter(|other| !is_fake(other));
-    real.flat_map(|other| &other.facts.declared.wiring.implementations)
+    real.flat_map(|other| &other.facts.wiring().implementations)
         .filter(|found| contracts.contains(found.contract.as_str()))
         .map(|found| found.adapter.as_str())
         .filter(|adapter| declared.contains(adapter))
@@ -59,7 +66,7 @@ fn adapters<'held>(asked: &Judged<'held>) -> BTreeSet<&'held str> {
 
 /// The types the product declares: a wrapper of the language is none.
 fn declared<'held>(asked: &Judged<'held>) -> BTreeSet<&'held str> {
-    let parts = production(asked).flat_map(|other| &other.facts.declared.types.parts);
+    let parts = production(asked).flat_map(|other| &other.facts.types().parts);
     parts
         .filter(|part| part.kind.declares())
         .map(|part| part.name.as_str())
@@ -95,7 +102,7 @@ fn adapted(asked: Judged<'_>) -> Vec<Violation> {
 
 fn passed(asked: &Judged<'_>) -> Vec<(usize, String)> {
     let adapters = adapters(asked);
-    let passed = asked.unit.facts.declared.wiring.reach.passed.iter();
+    let passed = asked.wiring().reach.passed.iter();
     passed
         .filter(|found| adapters.contains(found.text.as_str()))
         .map(|found| (found.line, format!("`{}` is no double", found.text)))
@@ -104,7 +111,7 @@ fn passed(asked: &Judged<'_>) -> Vec<(usize, String)> {
 
 fn written(asked: &Judged<'_>) -> Vec<(usize, String)> {
     let contracts = contracts(asked);
-    let written = asked.unit.facts.declared.wiring.implementations.iter();
+    let written = asked.wiring().implementations.iter();
     written
         .filter(|found| contracts.contains(found.contract.as_str()))
         .map(|found| (found.line, format!("`{}` is a double", found.adapter)))
@@ -117,7 +124,7 @@ fn indirect(asked: Judged<'_>) -> Vec<Violation> {
     let Some(declared) = use_case(Judged { unit, units }) else {
         return Vec::new();
     };
-    let tests = unit.facts.declared.wiring.tests.iter();
+    let tests = unit.facts.wiring().tests.iter();
     let apart = tests.filter(|test| !test.named.iter().any(|name| declared.contains(name)));
     apart
         .map(|test| {
@@ -136,7 +143,7 @@ fn use_case<'held>(asked: Judged<'held>) -> Option<&'held Vec<String>> {
         module,
         units,
     })?;
-    let offered = &mirrored.facts.declared.wiring.offered;
+    let offered = &mirrored.facts.wiring().offered;
     let whole = mirrored.name().ends_with("/mod.rs");
     let holds = layer(mirrored) == APPLICATION && offered.contracts.is_empty() && !whole;
     holds.then_some(&offered.exports)

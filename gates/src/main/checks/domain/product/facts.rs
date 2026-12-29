@@ -1,4 +1,4 @@
-use super::{Comment, Measured, Wiring};
+use super::{Branching, Comment, Measured, Parameter, Types, Wiring};
 
 /// What the adapter of a language reads in the source of a unit.
 #[derive(Default)]
@@ -15,6 +15,7 @@ pub struct Form {
     pub shape: Shape,
     pub measured: Measured,
     pub comments: Vec<Comment>,
+    pub branching: Branching,
 }
 
 #[derive(Default)]
@@ -25,81 +26,6 @@ pub struct Declared {
     /// The parameters that may break PAR-1.
     pub parameters: Vec<Parameter>,
     pub wiring: Wiring,
-}
-
-#[derive(Default)]
-pub struct Types {
-    /// The types declared and the blocks that add to them.
-    pub parts: Vec<Part>,
-    pub interfaces: Vec<Interface>,
-}
-
-pub struct Parameter {
-    pub line: usize,
-    pub text: String,
-    pub fault: Fault,
-    /// The interface whose implementation holds the signature.
-    pub imposed: Option<String>,
-}
-
-#[derive(Debug, PartialEq)]
-pub enum Fault {
-    Boolean,
-    Optional,
-    Variadic,
-    Inline,
-    Mutated,
-    /// The only parameter, of this named type: a tuple if that is what it names.
-    Named(String),
-}
-
-/// A declaration of a type, or an implementation block for one.
-pub struct Part {
-    pub name: String,
-    pub place: Place,
-    pub kind: Kind,
-    pub weight: Weight,
-}
-
-/// Where a part stands: its line, and the modules, functions and conditions
-/// around it.
-pub struct Place {
-    pub line: usize,
-    pub scope: String,
-}
-
-#[derive(PartialEq)]
-pub enum Kind {
-    /// An implementation block.
-    Block,
-    /// A block that counts for no declared type.
-    Apart,
-    /// The declaration of a type.
-    Type,
-    /// A type that is a tuple behind a name: an alias or a tuple struct.
-    Tuple,
-    /// Another name for the named type.
-    Renaming(String),
-}
-
-impl Kind {
-    pub fn declares(&self) -> bool {
-        matches!(self, Kind::Type | Kind::Tuple)
-    }
-}
-
-#[derive(Clone, Copy, Default)]
-pub struct Weight {
-    pub fields: usize,
-    /// Public methods, those of an implemented interface included.
-    pub methods: usize,
-    pub lines: usize,
-}
-
-pub struct Interface {
-    pub name: String,
-    pub line: usize,
-    pub methods: usize,
 }
 
 #[derive(Default)]
@@ -154,4 +80,36 @@ pub struct Tests {
     pub aliased: bool,
     /// An example in the documentation that the test runner runs.
     pub documented: bool,
+}
+
+impl Facts {
+    pub fn wiring(&self) -> &Wiring {
+        &self.declared.wiring
+    }
+
+    pub fn types(&self) -> &Types {
+        &self.declared.types
+    }
+
+    pub fn shape(&self) -> &Shape {
+        &self.form.shape
+    }
+
+    pub fn measured(&self) -> &Measured {
+        &self.form.measured
+    }
+
+    pub fn branching(&self) -> &Branching {
+        &self.form.branching
+    }
+}
+
+impl Role {
+    pub fn is_index(self) -> bool {
+        self == Role::Index
+    }
+
+    pub fn is_grouping(self) -> bool {
+        self == Role::Grouping
+    }
 }

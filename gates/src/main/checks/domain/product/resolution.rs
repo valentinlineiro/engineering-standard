@@ -68,7 +68,7 @@ impl<'held> Graph<'held> {
 
     /// The units whose code this one takes by path.
     pub(super) fn pulled(&self, unit: &'held Unit) -> impl Iterator<Item = &'held Unit> {
-        let targets = unit.facts.form.shape.pulls.iter();
+        let targets = unit.facts.shape().pulls.iter();
         let paths = targets.filter_map(|target| {
             let from = &unit.path;
             resolved(Pulled { from, target })

@@ -3,6 +3,7 @@
 use super::Rule;
 use super::assess::{Dropped, Evidence, Line, Ran, Status, Verdict, is_gone, line};
 use super::pending::{Sought, listed};
+use crate::checks::domain::shared::Report;
 
 const ESCALATED: &str = "CTL-1";
 
@@ -36,18 +37,26 @@ struct Covered<'held> {
 }
 
 fn checked(asked: Covered<'_>) -> Vec<Line> {
-    let Covered { ran, rule } = asked;
-    let report = match &ran.outcome {
-        Ok(report) => report,
-        Err(error) => {
-            let (status, detail) = (Status::NotAssessed, &error.message);
-            return vec![line(Verdict {
-                status,
-                rule,
-                detail,
-            })];
-        }
-    };
+    match &asked.ran.outcome {
+        Ok(report) => broken(Broken {
+            report,
+            rule: asked.rule,
+        }),
+        Err(error) => vec![line(Verdict {
+            status: Status::NotAssessed,
+            rule: asked.rule,
+            detail: &error.message,
+        })],
+    }
+}
+
+struct Broken<'held> {
+    report: &'held Report,
+    rule: &'held Rule,
+}
+
+fn broken(asked: Broken<'_>) -> Vec<Line> {
+    let Broken { report, rule } = asked;
     let violations = report.violations.iter();
     let broken = violations.filter(|found| found.rule == rule.id);
     let found: Vec<String> = broken

@@ -14,7 +14,7 @@ pub fn bodies(units: &[Unit]) -> Report {
 }
 
 fn judged(unit: &Unit) -> impl Iterator<Item = Violation> {
-    let tests = unit.facts.declared.wiring.tests.iter();
+    let tests = unit.facts.wiring().tests.iter();
     tests.filter(|test| !test.shaped).map(|test| {
         let message = format!("`{}` is not expected, result and one equality", test.title);
         Finding {

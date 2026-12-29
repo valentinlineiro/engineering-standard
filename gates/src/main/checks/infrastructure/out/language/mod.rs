@@ -3,9 +3,13 @@
 mod arguments;
 mod attributes;
 mod bodies;
+mod branching;
+mod chains;
 mod comments;
+mod dispatch;
 mod doctests;
 mod fragments;
+mod handling;
 mod imports;
 mod io;
 mod logic;

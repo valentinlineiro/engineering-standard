@@ -2,7 +2,7 @@
 
 use super::fragments::Fragment;
 use super::syntax::{Source, descendants};
-use crate::checks::domain::shared::ReadError;
+use crate::checks::domain::shared::{ReadError, unreadable};
 use std::ops::Range;
 use tree_sitter::{Node, Query, QueryCursor, StreamingIterator};
 
@@ -34,10 +34,7 @@ pub(super) struct Searched<'tree> {
 /// What the query captures, each node once: a macro body in its own fragment.
 pub(super) fn captured<'tree>(asked: Searched<'tree>) -> Result<Vec<Captured<'tree>>, ReadError> {
     let Searched { written, fragments } = asked;
-    let query = Query::new(&tree_sitter_rust::LANGUAGE.into(), written);
-    let query = query.map_err(|error| ReadError {
-        message: error.to_string(),
-    })?;
+    let query = compiled(written)?;
     let found = fragments.iter().flat_map(|fragment| {
         run(Running {
             query: &query,
@@ -45,6 +42,10 @@ pub(super) fn captured<'tree>(asked: Searched<'tree>) -> Result<Vec<Captured<'tr
         })
     });
     Ok(found.collect())
+}
+
+fn compiled(written: &str) -> Result<Query, ReadError> {
+    Query::new(&tree_sitter_rust::LANGUAGE.into(), written).map_err(unreadable)
 }
 
 struct Running<'query, 'tree> {

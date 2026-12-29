@@ -2,6 +2,8 @@
 
 mod bans;
 mod body;
+mod branches;
+mod branching;
 mod comments;
 mod complexity;
 mod contracts;
@@ -22,20 +24,21 @@ mod placement;
 mod reach;
 mod resolution;
 mod shapes;
+mod signature;
 mod titles;
+mod types;
 mod wiring;
 
 pub use bans::bans;
 pub use body::bodies;
+pub use branches::{Branch, Branching, On};
+pub use branching::branching;
 pub use comments::{Around, Comment, comments};
 pub use complexity::complexity;
 pub use contracts::contracts;
 pub use duplication::duplication;
 pub use encoding::encoding;
-pub use facts::{
-    Declared, Facts, Fault, Form, Interface, Kind, Mark, Marks, Name, Parameter, Part, Place, Role,
-    Shape, Tests, Types, Weight,
-};
+pub use facts::{Declared, Facts, Form, Mark, Marks, Name, Role, Shape, Tests};
 pub use format::{Formatting, format};
 pub use isolation::isolation;
 pub use layout::{Scanned, layout};
@@ -46,7 +49,9 @@ pub use parameters::parameters;
 pub use placement::placement;
 pub use reach::reach;
 pub use shapes::shapes;
+pub use signature::{Fault, Parameter};
 pub use titles::titles;
+pub use types::{Interface, Kind, Part, Place, Types, Weight};
 pub use wiring::{Banned, Implementation, Offered, Reach, Uses, Wiring};
 
 use crate::checks::domain::contents::Tracked;

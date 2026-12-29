@@ -1,5 +1,6 @@
 mod bans;
 mod body;
+mod branching;
 mod comments;
 mod complexity;
 mod contracts;

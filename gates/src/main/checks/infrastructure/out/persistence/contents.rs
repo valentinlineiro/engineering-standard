@@ -80,12 +80,16 @@ struct Read<'held> {
 fn source(found: Read<'_>) -> Result<Source, ReadError> {
     let Read { file, bytes } = found;
     let path = file.path.to_string();
-    let text = String::from_utf8(bytes);
-    let text = text.map_err(|error| unreadable(format!("{path}: {error}")))?;
+    let text = decoded(Read { file, bytes })?;
     Ok(Source {
         text: normalized(&text),
         path,
     })
+}
+
+fn decoded(found: Read<'_>) -> Result<String, ReadError> {
+    String::from_utf8(found.bytes)
+        .map_err(|error| unreadable(format!("{}: {error}", found.file.path)))
 }
 
 /// No file is no exception; anything else than one plain file cannot be read.

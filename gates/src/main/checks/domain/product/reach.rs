@@ -9,7 +9,7 @@ const UNIT_TESTS: &str = "src/test/unit/";
 pub fn reach(products: &Products) -> Report {
     let graph = graph(products);
     let tests = products.units.iter().filter(|unit| {
-        let tested = !unit.facts.declared.wiring.tests.is_empty();
+        let tested = !unit.facts.wiring().tests.is_empty();
         tested && unit.name().starts_with(UNIT_TESTS)
     });
     let found = tests.filter_map(|test| {
@@ -46,10 +46,10 @@ fn doing_io<'held>(search: &Search<'held>) -> Option<&'held Unit> {
     let mut seen = BTreeSet::from([test.path.as_str()]);
     let mut at = 0;
     while let Some(&unit) = pending.get(at) {
-        if unit.facts.declared.wiring.reach.io.is_some() {
+        if unit.facts.wiring().reach.io.is_some() {
             return Some(unit);
         }
-        let named = unit.facts.declared.wiring.reach.paths.iter();
+        let named = unit.facts.wiring().reach.paths.iter();
         let found = named.filter_map(|path| graph.target(Named { unit, path }));
         let found = found.chain(graph.pulled(unit));
         pending.extend(found.filter(|found| seen.insert(found.path.as_str())));
