@@ -1,8 +1,14 @@
 use gate::checks::domain::secrets::Leak;
 use gate::checks::domain::shared::ReadError;
-use gate::checks::infrastructure::out::secrets::report::leaks;
+use gate::checks::infrastructure::out::secrets::report::{leaks, left_out};
 
 const COMPLETE: &str = r#"{"state": "complete"}"#;
+const IN_HISTORY: &str = r#"[{"rule_id": "github-pat", "match": {"fingerprint": "ab"},
+        "location": {"path": "a.rs"}, "attributes": {"git.sha": "0123"}}]"#;
+const DOTTED: &str = r#"[{"rule_id": "github-pat", "match": {"fingerprint": "ab"},
+        "location": {"path": "./a.rs"}}]"#;
+const IN_A_MESSAGE: &str = r#"[{"rule_id": "github-pat", "match": {"fingerprint": "ab"},
+        "location": {}, "attributes": {"git.sha": "0123"}}]"#;
 
 fn report(findings: &str) -> String {
     format!(r#"{{"findings": {findings}, "scan": {COMPLETE}}}"#)
@@ -27,27 +33,21 @@ fn refusal(what: &str) -> Result<Vec<Leak>, ReadError> {
 #[test]
 fn shouldReadPlaceWhenFindingIsInHistory() {
     let expected = Ok(vec![leak([Some("a.rs"), Some("0123")])]);
-    let finding = r#"[{"rule_id": "github-pat", "match": {"fingerprint": "ab"},
-        "location": {"path": "a.rs"}, "attributes": {"git.sha": "0123"}}]"#;
-    let result = leaks(&report(finding));
+    let result = leaks(&report(IN_HISTORY));
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldDropLeadingDotWhenPathHasOne() {
     let expected = Ok(vec![leak([Some("a.rs"), None])]);
-    let finding = r#"[{"rule_id": "github-pat", "match": {"fingerprint": "ab"},
-        "location": {"path": "./a.rs"}}]"#;
-    let result = leaks(&report(finding));
+    let result = leaks(&report(DOTTED));
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReadNoPathWhenFindingIsInAMessage() {
     let expected = Ok(vec![leak([None, Some("0123")])]);
-    let finding = r#"[{"rule_id": "github-pat", "match": {"fingerprint": "ab"},
-        "location": {}, "attributes": {"git.sha": "0123"}}]"#;
-    let result = leaks(&report(finding));
+    let result = leaks(&report(IN_A_MESSAGE));
     assert_eq!(result, expected);
 }
 
@@ -90,5 +90,26 @@ fn shouldRefuseReportWhenItHasNoScan() {
 fn shouldRefuseReportWhenItIsNotJson() {
     let expected = refusal("is not JSON");
     let result = leaks("leaks found: 1");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldSeeLeftOutContentWhenTheLogSkipsABlob() {
+    let expected = true;
+    let result = left_out("WRN skipped Git content over a limit error=\"blob size\"");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldSeeLeftOutContentWhenTheLogSkipsAFile() {
+    let expected = true;
+    let result = left_out("WRN skipping file: too large path=./a");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldSeeNothingLeftOutWhenTheLogOnlyCounts() {
+    let expected = false;
+    let result = left_out("INF scanned ~51 bytes\nWRN leaks found: 1");
     assert_eq!(result, expected);
 }

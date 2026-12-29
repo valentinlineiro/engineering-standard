@@ -4,7 +4,7 @@ use crate::checks::infrastructure::out::process::Feeding;
 use std::path::Path;
 use std::process::Command;
 
-pub(super) struct Git<'held>(pub &'held Path);
+pub(in crate::checks::infrastructure::out) struct Git<'held>(pub &'held Path);
 
 impl Git<'_> {
     pub fn output(&self, arguments: &[&str]) -> Result<String, ReadError> {

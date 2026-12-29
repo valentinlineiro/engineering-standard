@@ -20,6 +20,16 @@ jobs:
           persist-credentials: false
       - run: cargo fmt --manifest-path gates/Cargo.toml --check
       - run: cargo clippy --manifest-path gates/Cargo.toml --locked -- -D warnings
+      - name: Install the pinned secret scanner
+        run: |
+          version=$(cat adapters/secrets/version)
+          archive="betterleaks_${version}_linux_x64.tar.gz"
+          curl -fsSLO "https://github.com/betterleaks/betterleaks/releases/download/v${version}/${archive}"
+          sha256sum -c adapters/secrets/checksum
+          mkdir "$RUNNER_TEMP/bin"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/bin" betterleaks
+          rm "$archive"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: cargo test --manifest-path gates/Cargo.toml --locked
       - run: bash .github/builder-probe.test.sh
       - if: github.event_name == 'pull_request'

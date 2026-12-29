@@ -2,6 +2,7 @@ use super::{faults, line};
 
 const VALUE: &str = "0000000000000000000000000000000000000000000000000000000000000000";
 const BLOB: &str = "0000000000000000000000000000000000000000";
+const NAMED: &str = "src/a.rs 0000000000000000000000000000000000000000000000000000000000000000";
 const UNWRITTEN: &str = "line 1: the subject is not written as its rule states";
 
 #[test]
@@ -21,8 +22,7 @@ fn shouldRefuseSecretWhenSubjectIsShorter() {
 #[test]
 fn shouldRefuseSecretWhenSubjectNamesAPath() {
     let expected = vec![UNWRITTEN.to_string()];
-    let subject = format!("src/a.rs {VALUE}");
-    let result = faults(line(["SEC-1", &subject, "-", "revoked"]));
+    let result = faults(line(["SEC-1", NAMED, "-", "revoked"]));
     assert_eq!(result, expected);
 }
 

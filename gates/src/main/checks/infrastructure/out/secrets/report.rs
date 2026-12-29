@@ -37,3 +37,8 @@ fn refused(what: &str) -> ReadError {
         message: format!("the report of the secret scanner {what}"),
     }
 }
+
+/// Whether the log says something was left out. The report does not say it.
+pub fn left_out(log: &str) -> bool {
+    log.contains("skipp")
+}

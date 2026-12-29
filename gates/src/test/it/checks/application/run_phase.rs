@@ -1,6 +1,7 @@
 use crate::changes::UnreadableChanges;
 use crate::clock::FixedClock;
 use crate::rulebook::HookRulebook;
+use crate::scanner::SilentScanner;
 use gate::checks::application::rulebook::Asked;
 use gate::checks::application::run_phase::{Code, RunPhase, Sources};
 use gate::checks::domain::coverage::assess::Status;
@@ -14,6 +15,7 @@ fn code(root: PathBuf) -> Code {
         repository: Box::new(GitRepository::new(root.clone())),
         parser: Box::new(Rust),
         formatter: Box::new(Rustfmt::new(root)),
+        scanner: Box::new(SilentScanner),
     }
 }
 
