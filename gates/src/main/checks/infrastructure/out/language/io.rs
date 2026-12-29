@@ -1,8 +1,42 @@
-//! The paths that do I/O, by the list of the adapter.
+//! The paths that do I/O or are banned, by the lists of the adapter.
 
 const IO: &str = include_str!("../../../../../../../adapters/rust/io-paths");
+/// The list of each rule that bans a path.
+const BANS: [(&str, &str); 3] = [
+    (
+        "NUL-1",
+        include_str!("../../../../../../../adapters/rust/null-paths"),
+    ),
+    (
+        "TST-4",
+        include_str!("../../../../../../../adapters/rust/mock-paths"),
+    ),
+    (
+        "TST-5",
+        include_str!("../../../../../../../adapters/rust/wait-paths"),
+    ),
+];
+
 pub(super) fn does_io(path: &str) -> bool {
-    let listed = IO.lines().filter(|line| !line.starts_with('#'));
+    is_listed(Listed { path, list: IO })
+}
+
+/// The rules that ban the path.
+pub(super) fn banning(path: &str) -> impl Iterator<Item = &'static str> {
+    let banning = BANS
+        .iter()
+        .filter(move |(_, list)| is_listed(Listed { path, list }));
+    banning.map(|(rule, _)| *rule)
+}
+
+struct Listed<'held> {
+    path: &'held str,
+    list: &'held str,
+}
+
+fn is_listed(asked: Listed<'_>) -> bool {
+    let Listed { path, list } = asked;
+    let listed = list.lines().filter(|line| !line.starts_with('#'));
     let glob = path.strip_suffix("::*");
     let path = glob.unwrap_or(path);
     let mut found = listed.map(|line| {
@@ -13,7 +47,7 @@ pub(super) fn does_io(path: &str) -> bool {
         });
         is_under(under) || above.is_some_and(is_under)
     });
-    found.any(|io| io)
+    found.any(|under| under)
 }
 
 struct Under<'held> {

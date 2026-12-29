@@ -4,8 +4,9 @@ use super::run_phase::Code;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::product::{
-    Formatting, Products, Scanned, Unit, bodies, complexity, contracts, duplication, encoding,
-    format, isolation, layout, marks, naming, parameters, placement, reach, shapes, titles, units,
+    Formatting, Products, Scanned, Unit, bans, bodies, comments, complexity, contracts,
+    duplication, encoding, format, isolation, layout, marks, naming, parameters, placement, reach,
+    shapes, titles, units,
 };
 use crate::checks::domain::shared::{ReadError, Report};
 
@@ -23,6 +24,10 @@ const MARKS: &[&str] = &["SUP-1", "TST-8", "MAG-1", "UT-4"];
 const SHAPES: &[&str] = &["CLS-1", "INT-1"];
 const PARAMETERS: &[&str] = &["PAR-1"];
 const LIMITS: &[&str] = &["CC-1"];
+const BANS: &[&str] = &["NUL-1", "TST-4", "TST-5"];
+const COMMENTS: &[&str] = &["COM-1", "COM-2"];
+/// Rust has no class that extends a class: there is nothing to find.
+const INHERITANCE: &[&str] = &["INH-1"];
 
 /// Rules and what judges them on the products.
 struct Group {
@@ -89,6 +94,20 @@ const GROUPS: &[Group] = &[
             let copies = duplication(&found.units);
             report.violations.extend(copies.violations);
             report
+        },
+    },
+    Group {
+        rules: BANS,
+        judge: |found| bans(&found.units),
+    },
+    Group {
+        rules: COMMENTS,
+        judge: |found| comments(&found.units),
+    },
+    Group {
+        rules: INHERITANCE,
+        judge: |_| Report {
+            violations: Vec::new(),
         },
     },
 ];

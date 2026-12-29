@@ -51,6 +51,7 @@ impl Read {
             "binding" => self.passing.binding(capture),
             "function" => self.function(capture),
             "use" | "path" => self.naming.add(capture),
+            "attribute" => self.naming.attribute(capture),
             "implementation" => {
                 let found = implementation(capture);
                 self.wiring.implementations.extend(found);

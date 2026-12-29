@@ -1,10 +1,11 @@
 //! The paths a source names, and whether one of them does I/O.
 
-use super::imports::{leaves, written};
-use super::io::does_io;
+use super::attributes::added;
+use super::imports::{AS, leaves, written};
+use super::io::{banning, does_io};
 use super::queries::Captured;
-use super::syntax::{Source, last_segment};
-use crate::checks::domain::product::{Mark, Reach};
+use super::syntax::{Source, last_segment, text};
+use crate::checks::domain::product::{Banned, Mark, Reach};
 use std::collections::BTreeMap;
 use tree_sitter::Node;
 
@@ -25,6 +26,8 @@ const PARTS: [&str; 8] = [
 pub(super) struct Naming {
     used: Vec<Mark>,
     written: Vec<Mark>,
+    /// The name each renaming import gives, and its path.
+    renamed: Vec<(String, String)>,
 }
 
 impl Naming {
@@ -37,10 +40,9 @@ impl Naming {
         } else {
             whole(capture.source()).into_iter().collect()
         };
-        let marks = found.into_iter().map(|path| Mark {
-            line,
-            text: placed(Placed { path, depth }),
-        });
+        let placing = found.into_iter().map(|path| Placed { path, depth });
+        let texts = placing.map(|found| self.recorded(found));
+        let marks: Vec<Mark> = texts.map(|text| Mark { line, text }).collect();
         let kept = if used {
             &mut self.used
         } else {
@@ -49,40 +51,82 @@ impl Naming {
         kept.extend(marks);
     }
 
+    /// The path as seen from the file, its other name kept if it has one.
+    fn recorded(&mut self, found: Placed) -> String {
+        let Placed { path, depth } = found;
+        let split = path.split_once(AS);
+        let (path, name) = split.map_or((path.as_str(), None), |(path, name)| (path, Some(name)));
+        let text = placed(Placed {
+            path: path.to_string(),
+            depth,
+        });
+        let renamed = name.map(|name| (name.to_string(), text.clone()));
+        self.renamed.extend(renamed);
+        text
+    }
+
+    /// The paths an attribute adds or stands for.
+    pub(super) fn attribute(&mut self, capture: &Captured<'_>) {
+        let line = capture.line();
+        let found = added(text(capture.source())).into_iter();
+        self.written.extend(found.map(|text| Mark { line, text }));
+    }
+
     /// Every path under what imports it, and the line of the first doing I/O.
     pub(super) fn reached(self) -> Reach {
-        let imported = imported(&self.used);
+        let imported = imported(&self);
         let named = self.used.iter().chain(&self.written);
-        let full: Vec<Mark> = named.map(|mark| expanded(&imported)(mark)).collect();
+        let full: Vec<Mark> = named.flat_map(|mark| expanded(&imported)(mark)).collect();
         let listed = full.iter().filter(|mark| does_io(&mark.text));
         Reach {
             io: listed.map(|mark| mark.line).min(),
+            banned: full.iter().flat_map(banned).collect(),
             paths: full.into_iter().map(|mark| mark.text).collect(),
             ..Reach::default()
         }
     }
 }
 
-/// The name each import brings, and the path behind it.
-fn imported(used: &[Mark]) -> BTreeMap<&str, &str> {
-    let paths = used.iter().map(|mark| mark.text.as_str());
-    let named = paths.map(|path| (last_segment(path), path));
-    named.filter(|(name, path)| name != path).collect()
+fn banned(mark: &Mark) -> impl Iterator<Item = Banned> {
+    banning(&mark.text).map(|rule| Banned {
+        rule,
+        mark: Mark {
+            line: mark.line,
+            text: mark.text.clone(),
+        },
+    })
 }
 
-fn expanded<'held>(imported: &'held BTreeMap<&str, &str>) -> impl Fn(&Mark) -> Mark + 'held {
+/// The paths each name stands for: every import of it, whatever its module.
+type Imports<'held> = BTreeMap<&'held str, Vec<&'held str>>;
+
+fn imported(naming: &Naming) -> Imports<'_> {
+    let renamed = naming.renamed.iter();
+    let renamed = renamed.map(|(name, path)| (name.as_str(), path.as_str()));
+    let plain = naming.used.iter().map(|mark| mark.text.as_str());
+    let plain = plain.filter(|path| !naming.renamed.iter().any(|(_, full)| full == path));
+    let plain = plain.map(|path| (last_segment(path), path));
+    let mut found = Imports::new();
+    for (name, path) in plain.chain(renamed).filter(|(name, path)| name != path) {
+        found.entry(name).or_default().push(path);
+    }
+    found
+}
+
+fn expanded<'held>(imported: &'held Imports<'held>) -> impl Fn(&Mark) -> Vec<Mark> + 'held {
     |mark| {
         let split = mark.text.split_once("::");
         let first = split.map_or(mark.text.as_str(), |parts| parts.0);
-        let full = imported.get(first).filter(|full| **full != mark.text);
-        let text = full.map_or_else(
-            || mark.text.clone(),
-            |full| format!("{full}{}", &mark.text[first.len()..]),
-        );
-        Mark {
-            line: mark.line,
-            text,
+        let known = imported.get(first).into_iter().flatten();
+        let known = known.filter(|full| **full != mark.text);
+        let mut texts: Vec<String> = known
+            .map(|full| format!("{full}{}", &mark.text[first.len()..]))
+            .collect();
+        if texts.is_empty() {
+            texts.push(mark.text.clone());
         }
+        let line = mark.line;
+        texts.into_iter().map(|text| Mark { line, text }).collect()
     }
 }
 

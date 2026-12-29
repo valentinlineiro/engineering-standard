@@ -42,4 +42,11 @@ pub struct Reach {
     pub paths: Vec<String>,
     /// The line of the first path that does I/O.
     pub io: Option<usize>,
+    /// The paths it names that a rule bans.
+    pub banned: Vec<Banned>,
+}
+
+pub struct Banned {
+    pub rule: &'static str,
+    pub mark: Mark,
 }

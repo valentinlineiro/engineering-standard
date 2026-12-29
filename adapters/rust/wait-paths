@@ -1,0 +1,6 @@
+# The fixed waits (TST-5), one a line: a path or anything under it.
+std::thread::sleep
+std::thread::park_timeout
+tokio::time::sleep
+tokio::time::sleep_until
+async_std::task::sleep
