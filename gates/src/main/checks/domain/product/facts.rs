@@ -1,4 +1,4 @@
-use super::{Measured, Wiring};
+use super::{Comment, Measured, Wiring};
 
 /// What the adapter of a language reads in the source of a unit.
 #[derive(Default)]
@@ -14,6 +14,7 @@ pub struct Facts {
 pub struct Form {
     pub shape: Shape,
     pub measured: Measured,
+    pub comments: Vec<Comment>,
 }
 
 #[derive(Default)]

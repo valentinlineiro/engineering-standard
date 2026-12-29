@@ -1,0 +1,5 @@
+# The paths that make a null value (NUL-1), one a line: a path or anything under it.
+std::ptr::null
+std::ptr::null_mut
+core::ptr::null
+core::ptr::null_mut

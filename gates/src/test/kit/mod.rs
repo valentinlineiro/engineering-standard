@@ -1,3 +1,4 @@
+pub mod banned;
 pub mod bodies;
 pub mod coverage;
 pub mod marks;

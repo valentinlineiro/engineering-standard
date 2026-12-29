@@ -1,5 +1,6 @@
 //! What a syntax tree of Rust says to the checks.
 
+use super::comments::comments;
 use super::fragments::{Fragment, fragments};
 use super::logic::logic;
 use super::marks::{Marked, marks};
@@ -55,6 +56,7 @@ struct Parsed<'held> {
 fn form(parsed: Parsed<'_>) -> Result<Form, ReadError> {
     let Parsed { root, plain } = parsed;
     Ok(Form {
+        comments: comments(root)?,
         shape: shape(root),
         measured: Measured {
             functions: functions(plain)?,

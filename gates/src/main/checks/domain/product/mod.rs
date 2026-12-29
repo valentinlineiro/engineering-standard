@@ -1,6 +1,8 @@
 //! The source units of each product, as the Rust adapter recognises them.
 
+mod bans;
 mod body;
+mod comments;
 mod complexity;
 mod contracts;
 mod duplication;
@@ -22,7 +24,9 @@ mod shapes;
 mod titles;
 mod wiring;
 
+pub use bans::bans;
 pub use body::bodies;
+pub use comments::{Around, Comment, comments};
 pub use complexity::complexity;
 pub use contracts::contracts;
 pub use duplication::duplication;
@@ -42,7 +46,7 @@ pub use placement::placement;
 pub use reach::reach;
 pub use shapes::shapes;
 pub use titles::titles;
-pub use wiring::{Implementation, Offered, Reach, Uses, Wiring};
+pub use wiring::{Banned, Implementation, Offered, Reach, Uses, Wiring};
 
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::shared::{ReadError, is_fixture};

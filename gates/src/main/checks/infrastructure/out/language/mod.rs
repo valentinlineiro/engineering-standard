@@ -3,6 +3,7 @@
 mod arguments;
 mod attributes;
 mod bodies;
+mod comments;
 mod doctests;
 mod fragments;
 mod imports;

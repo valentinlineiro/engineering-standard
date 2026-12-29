@@ -1,10 +1,10 @@
 //! The paths a source names, and whether one of them does I/O.
 
 use super::imports::{leaves, written};
-use super::io::does_io;
+use super::io::{banning, does_io};
 use super::queries::Captured;
 use super::syntax::{Source, last_segment};
-use crate::checks::domain::product::{Mark, Reach};
+use crate::checks::domain::product::{Banned, Mark, Reach};
 use std::collections::BTreeMap;
 use tree_sitter::Node;
 
@@ -57,10 +57,21 @@ impl Naming {
         let listed = full.iter().filter(|mark| does_io(&mark.text));
         Reach {
             io: listed.map(|mark| mark.line).min(),
+            banned: full.iter().flat_map(banned).collect(),
             paths: full.into_iter().map(|mark| mark.text).collect(),
             ..Reach::default()
         }
     }
+}
+
+fn banned(mark: &Mark) -> impl Iterator<Item = Banned> {
+    banning(&mark.text).map(|rule| Banned {
+        rule,
+        mark: Mark {
+            line: mark.line,
+            text: mark.text.clone(),
+        },
+    })
 }
 
 /// The name each import brings, and the path behind it.
