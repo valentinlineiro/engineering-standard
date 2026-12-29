@@ -1,3 +1,4 @@
+use crate::kit::banned::{DOMAIN, TEST, Written, banned};
 use crate::kit::bodies::{io, named_paths};
 
 #[test]
@@ -81,5 +82,55 @@ fn shouldGiveTheLineWhenASocketIsNamed() {
 fn shouldListNoPathWhenAVisibilityNamesAModule() {
     let expected: Vec<String> = Vec::new();
     let result = named_paths("pub(in crate::a) fn go() {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNullWhenTheModuleIsRenamed() {
+    let expected: Vec<&str> = vec!["NUL-1"];
+    let result = banned(Written {
+        path: DOMAIN,
+        text: "use std::ptr as p;\nfn a() -> *const u8 {\n    p::null()\n}\n",
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportWaitWhenTheModuleRenamesItself() {
+    let expected: Vec<&str> = vec!["TST-5"];
+    let result = banned(Written {
+        path: TEST,
+        text: "use std::{thread::{self as t}};\nfn a() {\n    t::sleep(PAUSE);\n}\n",
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportWaitWhenAnotherModuleImportsTheSameName() {
+    let expected: Vec<&str> = vec!["TST-5"];
+    let result = banned(Written {
+        path: TEST,
+        text: "use std::thread;\nfn a() {\n    thread::sleep(PAUSE);\n}\nmod other {\n    use crate::kit::thread;\n}\n",
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassWaitWhenTheRealModuleIsRenamed() {
+    let expected: Vec<&str> = Vec::new();
+    let result = banned(Written {
+        path: TEST,
+        text: "use crate::kit::thread;\nuse std::thread as real;\nfn a() {\n    thread::sleep(PAUSE);\n}\n",
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNullWhenAnExternCrateIsRenamed() {
+    let expected: Vec<&str> = vec!["NUL-1"];
+    let result = banned(Written {
+        path: DOMAIN,
+        text: "extern crate std as s;\nfn a() -> *const u8 {\n    s::ptr::null()\n}\n",
+    });
     assert_eq!(result, expected);
 }

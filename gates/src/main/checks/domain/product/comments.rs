@@ -1,21 +1,9 @@
 use super::Unit;
+use super::markers::{is_banner, is_loose_work, is_record};
 use crate::checks::domain::shared::{Finding, Report, Violation};
 use std::collections::BTreeSet;
 
-const BANNER: &str = "-=*#~";
-const BANNER_LENGTH: usize = 4;
-const AUTHORS: [&str; 5] = [
-    "@author",
-    "author:",
-    "written by",
-    "created by",
-    "modified by",
-];
-const WORK: [&str; 3] = ["TODO", "FIXME", "HACK"];
-const LINKS: [&str; 2] = ["http://", "https://"];
 const ARTICLES: [&str; 3] = ["a", "an", "the"];
-/// `2026-01-31`: a digit at each `0`.
-const DATE: &str = "0000-00-00";
 
 /// A comment, or the run of line comments that reads as one.
 pub struct Comment {
@@ -129,37 +117,4 @@ fn humps(written: &str) -> Vec<String> {
     }
     found.push(word);
     found
-}
-
-fn is_banner(comment: &Comment) -> bool {
-    let letters: Vec<char> = comment.text.chars().collect();
-    let mut runs = letters.windows(BANNER_LENGTH);
-    runs.any(|run| run.iter().all(|letter| BANNER.contains(*letter)))
-}
-
-fn is_record(comment: &Comment) -> bool {
-    comment.text.lines().any(|line| {
-        let line = line.trim();
-        let lower = line.to_lowercase();
-        is_dated(line) || AUTHORS.iter().any(|author| lower.starts_with(author))
-    })
-}
-
-fn is_dated(line: &str) -> bool {
-    let start = line.chars().take(DATE.len());
-    let shape: String = start
-        .map(|letter| if letter.is_ascii_digit() { '0' } else { letter })
-        .collect();
-    shape == DATE
-}
-
-fn is_loose_work(comment: &Comment) -> bool {
-    let mut words = comment
-        .text
-        .split(|letter: char| !letter.is_ascii_alphabetic());
-    let work = words.any(|word| WORK.contains(&word));
-    let linked = LINKS.iter().any(|link| comment.text.contains(link));
-    let mut numbered = comment.text.split('#').skip(1);
-    let numbered = numbered.any(|rest| rest.starts_with(|first: char| first.is_ascii_digit()));
-    work && !linked && !numbered
 }

@@ -99,3 +99,53 @@ fn shouldPassPathWhenItOnlyStartsAlike() {
     });
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldReportMockWhenTheCrateIsDeclaredExtern() {
+    let expected: Vec<&str> = vec!["TST-4"];
+    let result = banned(Written {
+        path: TEST,
+        text: "extern crate mockall;\n",
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportMockWhenAConditionAddsIt() {
+    let expected: Vec<&str> = vec!["TST-4"];
+    let result = banned(Written {
+        path: DOMAIN,
+        text: "#[cfg_attr(test, mockall::automock)]\ntrait A {}\n",
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportMockWhenATestStartsPaused() {
+    let expected: Vec<&str> = vec!["TST-4"];
+    let result = banned(Written {
+        path: TEST,
+        text: "#[tokio::test(start_paused = true)]\nasync fn a() {}\n",
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportMockWhenAModuleIsReplaced() {
+    let expected: Vec<&str> = vec!["TST-4"];
+    let result = banned(Written {
+        path: TEST,
+        text: "use mockall_double::double;\n",
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassNullWhenAnAdapterFolderIsNamedDomain() {
+    let expected: Vec<&str> = Vec::new();
+    let result = banned(Written {
+        path: "src/main/a/infrastructure/out/domain/c.rs",
+        text: "fn a() -> *const u8 {\n    std::ptr::null()\n}\n",
+    });
+    assert_eq!(result, expected);
+}

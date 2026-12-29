@@ -104,3 +104,87 @@ fn shouldPassWorkWhenTheWordIsProse() {
     let result = commented("// A hack around the parser.\nfn a() {}\n");
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldPassCommentWhenTheBraceIsFollowedByCode() {
+    let expected: Vec<&str> = Vec::new();
+    let result = commented("fn a() {\n    if b { return } // guard\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportClosingCommentWhenACallCloses() {
+    let expected: Vec<&str> = vec!["COM-2"];
+    let result = commented("fn a() {\n    b(|| {\n    }); // end of b\n}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassBannerWhenItIsATableInDocumentation() {
+    let expected: Vec<&str> = Vec::new();
+    let result = commented("/// |-------|-----|\nfn a() {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassBannerWhenTheRunIsInsideProse() {
+    let expected: Vec<&str> = Vec::new();
+    let result = commented("// Uses a `-----BEGIN KEY-----` header.\nfn a() {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassCodeWhenItIsARoute() {
+    let expected: Vec<&str> = Vec::new();
+    let result = commented("// GET /users/{id}\nfn a() {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassCodeWhenItIsAWordAndASemicolon() {
+    let expected: Vec<&str> = Vec::new();
+    let result = commented("// done;\nfn a() {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassAttributionWhenTheSentenceGoesOn() {
+    let expected: Vec<&str> = Vec::new();
+    let result = commented("// Created by the factory, never by hand.\nfn a() {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassJournalWhenItIsATimestamp() {
+    let expected: Vec<&str> = Vec::new();
+    let result = commented("// 2026-01-31T00:00:00Z is read as UTC.\nfn a() {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportJournalWhenTheDateIsAListItem() {
+    let expected: Vec<&str> = vec!["COM-2"];
+    let result = commented("// - 2026-01-31 moved\nfn a() {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassWorkWhenItNamesATicket() {
+    let expected: Vec<&str> = Vec::new();
+    let result = commented("// TODO(JIRA-123): split\nfn a() {}\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassRestatementWhenItDocumentsTheModule() {
+    let expected: Vec<&str> = Vec::new();
+    let result = commented("//! Bans.\nmod bans;\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassRestatementWhenABlankLineSeparatesThem() {
+    let expected: Vec<&str> = Vec::new();
+    let result = commented("// Unit\n\nstruct Unit;\n");
+    assert_eq!(result, expected);
+}

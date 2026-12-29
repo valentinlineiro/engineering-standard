@@ -77,3 +77,32 @@ checks find in our own code are fixed in the same PR, never exempted.
 
 The six ids are out of `pending-rules`, the gate passes on this repository, and
 one adversarial review on a separate clone has had its fix pass.
+
+## After review
+
+An adversarial review on a separate clone found that a renamed import dodged
+all three path rules, that comment-heavy files took minutes, and that honest
+comments were blocked. All fixed, each with a test that failed first. UT-3
+reads renamed imports the same way now.
+
+Where the checks differ from the text above:
+
+- Paths also count in `extern crate`, `cfg_attr` and `start_paused = true`;
+  `mockall_double` is listed.
+- Commented-out code must also hold a call, `=`, `::` or a keyword.
+- A closing-brace comment follows a line that only closes.
+- A banner is a run that starts or ends a line, not one inside prose.
+- An attribution needs a capitalised name; a timestamp is no journal.
+- `ABC-123` counts as an issue reference.
+- Restating needs the name on the next row and skips `//!`.
+- NUL-1 tells the layer by position under `src/main/<name>/`.
+
+Left as they are:
+
+- A wildcard import that could bring a banned path is blocked, used or not.
+- A local module named like a listed crate is blocked; `use self::…` passes.
+- Missed: a crate renamed in `Cargo.toml`, `ptr::without_provenance`,
+  `0 as *const`, `thread::sleep_ms`, waits of other runtimes, paths built from
+  macro fragments, and commented-out code with prose above it or no
+  terminator.
+- A URL or `#` and a digit anywhere in a comment excuses its `TODO`.

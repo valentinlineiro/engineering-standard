@@ -2,6 +2,9 @@
 
 /// Outside and inside a string alternate between quotes.
 const EVERY_OTHER: usize = 2;
+/// How a test asks for a paused clock, and what that does.
+const PAUSING: [&str; 2] = ["start_paused", "true"];
+const PAUSED: &str = "tokio::time::pause";
 type Says = fn(&[&str]) -> bool;
 
 pub(super) struct Said {
@@ -76,6 +79,25 @@ fn case(asked: Attribute<'_>) -> Option<String> {
     let title = written.rsplit_once(';')?.1.trim_start();
     let title = title.strip_prefix('"')?.split('"').next();
     title.map(str::to_string)
+}
+
+/// The paths a condition adds, and the clock a paused test fakes.
+pub(super) fn added(written: &str) -> Vec<String> {
+    let words = words(written);
+    let mut pairs = words.windows(PAUSING.len());
+    let paused = pairs.any(|pair| pair == PAUSING);
+    let paused = paused.then(|| PAUSED.to_string());
+    if words.first() != Some(&"cfg_attr") {
+        return paused.into_iter().collect();
+    }
+    let outside = written.split('"').step_by(EVERY_OTHER);
+    let parts = outside.flat_map(|part| part.split(|letter: char| !is_of_a_path(letter)));
+    let paths = parts.filter(|part| part.contains("::"));
+    paths.map(str::to_string).chain(paused).collect()
+}
+
+fn is_of_a_path(letter: char) -> bool {
+    is_of_a_word(letter) || letter == ':'
 }
 
 /// The words outside the quoted strings.

@@ -3,6 +3,9 @@
 use super::syntax::{Source, children, text};
 use tree_sitter::Node;
 
+/// What joins a path to the name it is imported under.
+pub(super) const AS: &str = " as ";
+
 pub(super) fn written(path: Source<'_>) -> String {
     let joined: String = text(path).split_whitespace().collect();
     joined
@@ -58,7 +61,10 @@ fn leaf(cut: Cut<'_>) -> Option<String> {
     let under = |node| under(branched(&prefix)(node).read(code));
     match node.kind() {
         "use_list" | "scoped_use_list" => None,
-        "use_as_clause" => node.child_by_field_name("path").map(under),
+        "use_as_clause" | "extern_crate_declaration" => aliased(Cut {
+            branch: Branch { node, prefix },
+            code,
+        }),
         "use_wildcard" => {
             let from = node.named_child(0).map(under);
             Some(glob(from.unwrap_or_else(|| prefix.clone())))
@@ -66,6 +72,18 @@ fn leaf(cut: Cut<'_>) -> Option<String> {
         "self" if !prefix.is_empty() => Some(prefix.clone()),
         _ => Some(under(node)),
     }
+}
+
+/// `path as name`, the form an import under another name is read in.
+fn aliased(cut: Cut<'_>) -> Option<String> {
+    let Cut { branch, code } = cut;
+    let Branch { node, prefix } = branch;
+    let field = |name| node.child_by_field_name(name);
+    let path = field("path").or_else(|| field("name"))?;
+    let path = under(branched(&prefix)(path).read(code));
+    let path = path.strip_suffix("::self").unwrap_or(&path);
+    let renamed = field("alias").map(|node| text(Source { node, code }));
+    Some(renamed.map_or_else(|| path.to_string(), |name| format!("{path}{AS}{name}")))
 }
 
 fn glob(from: String) -> String {

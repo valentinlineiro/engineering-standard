@@ -1,6 +1,6 @@
 //! The comments of a source, and what stands around each.
 
-use super::fragments::{Fragment, fragments};
+use super::fragments::whole;
 use super::syntax::{Source, descendants, text};
 use crate::checks::domain::product::{Around, Comment};
 use crate::checks::domain::shared::ReadError;
@@ -9,6 +9,13 @@ use tree_sitter::Node;
 const COMMENTS: [&str; 2] = ["line_comment", "block_comment"];
 /// What a line of code ends in.
 const CODE_ENDS: [char; 3] = [';', '{', '}'];
+/// What a line that only closes holds.
+const CLOSING: [char; 6] = ['}', ']', ')', ';', ',', ' '];
+/// What tells code from a sentence that ends like it.
+const SIGNS: [&str; 3] = ["(", "=", "::"];
+const KEYWORDS: [&str; 11] = [
+    "break", "const", "continue", "enum", "impl", "let", "mod", "pub", "return", "struct", "use",
+];
 
 pub(super) fn comments(root: Source<'_>) -> Result<Vec<Comment>, ReadError> {
     let read = runs(root).into_iter().map(|run| comment(root.code)(run));
@@ -86,35 +93,50 @@ fn comment<'held>(code: &'held str) -> impl Fn(Vec<Node<'held>>) -> Result<Comme
 fn around<'held>(code: &'held str) -> impl Fn((Node<'held>, Node<'held>)) -> Around {
     move |(first, last)| {
         let lead = lead(Source { node: first, code });
-        let next = lead.is_empty().then_some(Source { node: last, code });
+        let outer = lead.is_empty() && first.child_by_field_name("inner").is_none();
+        let next = outer.then_some(Source { node: last, code });
         Around {
-            follows_brace: lead.ends_with('}'),
+            follows_brace: lead.contains('}') && lead.chars().all(|held| CLOSING.contains(&held)),
             next: next.and_then(next_name),
         }
     }
 }
 
-/// A line ending as code does, and the whole parsing as items or statements.
+/// A line ending as code does, a sign of code, and the whole parsing as items
+/// or statements.
 fn is_code(written: &str) -> Result<bool, ReadError> {
-    if !written.lines().any(|line| line.ends_with(CODE_ENDS)) {
+    let ended = written.lines().any(|line| line.ends_with(CODE_ENDS));
+    if !ended || !is_signed(written) {
         return Ok(false);
     }
     let items = parses(written)?;
     Ok(items || parses(&format!("fn f() {{\n{written}\n}}\n"))?)
 }
 
-fn parses(code: &str) -> Result<bool, ReadError> {
-    let found = fragments(code)?;
-    let clean = |fragment: &Fragment| !fragment.tree.root_node().has_error();
-    Ok(found.first().is_some_and(clean))
+fn is_signed(written: &str) -> bool {
+    let mut lines = written.lines().map(str::split_whitespace);
+    let keyword = lines.any(|mut words| {
+        let first = words.next().map(|word| word.trim_end_matches(';'));
+        first.is_some_and(|first| KEYWORDS.contains(&first))
+    });
+    keyword || SIGNS.iter().any(|sign| written.contains(sign))
 }
 
-/// The name of what is declared next, past comments and attributes.
+fn parses(code: &str) -> Result<bool, ReadError> {
+    Ok(!whole(code)?.tree.root_node().has_error())
+}
+
+/// The name declared on the rows right after, past attributes.
 fn next_name(found: Source<'_>) -> Option<String> {
     let Source { node, code } = found;
-    let after = std::iter::successors(node.next_named_sibling(), Node::next_named_sibling);
-    let mut after =
-        after.skip_while(|node| COMMENTS.contains(&node.kind()) || node.kind() == "attribute_item");
-    let name = after.next()?.child_by_field_name("name")?;
+    let after = std::iter::successors(Some(node), Node::next_named_sibling);
+    let mut row = node.start_position().row;
+    let mut adjacent = after.skip(1).take_while(|node| {
+        let next = node.start_position().row <= row + 1;
+        row = node.end_position().row;
+        next
+    });
+    let declared = adjacent.find(|node| node.kind() != "attribute_item")?;
+    let name = declared.child_by_field_name("name")?;
     Some(text(Source { node: name, code }).to_string())
 }

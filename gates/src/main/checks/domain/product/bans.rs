@@ -15,17 +15,17 @@ struct Ban {
 const RULES: [Ban; 3] = [
     Ban {
         rule: "NUL-1",
-        fault: "makes a null value",
+        fault: "reaches a null value",
         applies: is_core,
     },
     Ban {
         rule: "TST-4",
-        fault: "is a mocking library",
+        fault: "reaches a mocking library",
         applies: |_| true,
     },
     Ban {
         rule: "TST-5",
-        fault: "is a fixed wait",
+        fault: "reaches a fixed wait",
         applies: |unit| unit.name().starts_with(TESTS),
     },
 ];
@@ -62,7 +62,9 @@ fn violation(found: Named<'_>) -> Option<Violation> {
     Some(finding.under(ban.rule))
 }
 
+/// `src/main/<name>/domain` or `application`, the folder or the module file.
 fn is_core(unit: &Unit) -> bool {
-    let mut folders = unit.name().split('/').rev().skip(1);
-    unit.name().starts_with(PRODUCTION) && folders.any(|folder| CORE.contains(&folder))
+    let inside = unit.name().strip_prefix(PRODUCTION);
+    let layer = inside.and_then(|path| path.split('/').nth(1));
+    layer.is_some_and(|layer| CORE.contains(&layer.trim_end_matches(".rs")))
 }

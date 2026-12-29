@@ -6,3 +6,7 @@
 (let_declaration value: (_)) @binding
 (use_declaration argument: (_) @use)
 [(scoped_identifier) (scoped_type_identifier)] @path
+
+; What a crate declares by `extern`, and what an attribute adds or starts.
+(extern_crate_declaration) @use
+(attribute) @attribute

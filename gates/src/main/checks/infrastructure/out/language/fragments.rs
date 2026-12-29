@@ -46,6 +46,15 @@ pub(super) fn fragments(code: &str) -> Result<Vec<Fragment>, ReadError> {
     Ok(found)
 }
 
+/// The source as one fragment, its macros unread.
+pub(super) fn whole(code: &str) -> Result<Fragment, ReadError> {
+    parsed(Body {
+        code,
+        at: Start::default(),
+        tested: false,
+    })
+}
+
 fn parsed(asked: Body<'_>) -> Result<Fragment, ReadError> {
     let Body { code, at, tested } = asked;
     let failed = |message: &str| ReadError {
