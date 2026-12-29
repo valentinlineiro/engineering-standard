@@ -27,59 +27,10 @@ fn failed_rules(fixture: &str) -> Vec<&'static str> {
     violations.map(|violation| violation.rule).collect()
 }
 
-#[test]
-fn shouldFailNoRuleWhenFixtureIsSec14Pass() {
-    let expected: Vec<&str> = Vec::new();
-    let result = failed_rules("SEC-14.pass");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldFailSec14WhenFixtureIsSec14Fail() {
-    let expected = vec!["SEC-14"];
-    let result = failed_rules("SEC-14.fail");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldFailNoRuleWhenFixtureIsExc1Pass() {
-    let expected: Vec<&str> = Vec::new();
-    let result = failed_rules("EXC-1.pass");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldFailExc1WhenFixtureIsExc1Fail() {
-    let expected = vec!["EXC-1"];
-    let result = failed_rules("EXC-1.fail");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldFailNoRuleWhenFixtureIsExc2Pass() {
-    let expected: Vec<&str> = Vec::new();
-    let result = failed_rules("EXC-2.pass");
-    assert_eq!(result, expected);
-}
-
 /// SEC-14 takes no date, so a passed one is also malformed.
 #[test]
 fn shouldFailExc2WhenFixtureIsExc2Fail() {
     let expected = vec!["EXC-1", "EXC-2"];
     let result = failed_rules("EXC-2.fail");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldFailNoRuleWhenFixtureIsExc3Pass() {
-    let expected: Vec<&str> = Vec::new();
-    let result = failed_rules("EXC-3.pass");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldFailExc3WhenFixtureIsExc3Fail() {
-    let expected = vec!["EXC-3"];
-    let result = failed_rules("EXC-3.fail");
     assert_eq!(result, expected);
 }

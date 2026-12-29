@@ -1,8 +1,8 @@
-#[path = "../doubles/changes.rs"]
-mod changes;
 mod checks;
 #[path = "../doubles/clock.rs"]
 mod clock;
+#[path = "../kit/fixtures.rs"]
+mod fixtures;
 #[path = "../kit/leaky.rs"]
 mod leaky;
 #[path = "../doubles/rulebook.rs"]

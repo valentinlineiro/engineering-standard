@@ -31,3 +31,8 @@ Not goals: any change to the constitution or to what the gate run does; C rules;
 The names and file split of the harness, what each new fixture holds, and whether the real scanner runs for other pairs too. The test suite should not grow by more than a few seconds.
 
 A new pair that a check judges wrongly is a bug in that check, fixed in the same change.
+
+## Changed while implementing
+- **`INH-1` needs no fail fixture.** Rust has no class that extends a class, so the gate reports it as checked with nothing to find. The test names it as the one exception; it still needs its pass fixture. This is the only rule id the test holds besides `CTL-1` and `SEC-1`.
+- **`.fail` gives only `Fail` lines, one or more.** A check may report several violations of one rule, as `OCP-1` does for each arm.
+- **Scanner:** only `SEC-1` runs the real one. On every pair it made the test take 40 s.

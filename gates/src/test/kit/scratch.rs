@@ -31,6 +31,22 @@ pub fn history(fixture: &str) -> PathBuf {
     root
 }
 
+/// One commit holding the fixture as it is.
+pub fn tree(fixture: &str) -> PathBuf {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
+    let source = source.join(fixture);
+    let root = scratch(fixture);
+    git(Run {
+        root: &root,
+        arguments: &["init", "-q"],
+    });
+    commit(Copied {
+        from: &source,
+        to: &root,
+    });
+    root
+}
+
 /// A folder of this test alone, empty.
 fn scratch(fixture: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("gate-{fixture}-{}", std::process::id()));

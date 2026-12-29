@@ -1,81 +1,8 @@
-use crate::changes::UnreadableChanges;
-use crate::clock::FixedClock;
-use crate::rulebook::HookRulebook;
-use crate::scanner::SilentScanner;
-use gate::checks::application::rulebook::Asked;
-use gate::checks::application::run_phase::{Code, RunPhase, Sources};
-use gate::checks::domain::coverage::assess::Status;
-use gate::checks::infrastructure::out::formatter::Rustfmt;
-use gate::checks::infrastructure::out::language::Rust;
-use gate::checks::infrastructure::out::persistence::GitRepository;
-use std::path::{Path, PathBuf};
-
-fn code(root: PathBuf) -> Code {
-    Code {
-        repository: Box::new(GitRepository::new(root.clone())),
-        parser: Box::new(Rust),
-        formatter: Box::new(Rustfmt::new(root)),
-        scanner: Box::new(SilentScanner),
-    }
-}
-
-/// What the run says of the rule a fixture is named after.
-pub fn judged(fixture: &str) -> Vec<Status> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
-    let root = root.join(fixture);
-    let rule = fixture.split('.').next().unwrap_or_default();
-    let sources = Sources {
-        code: code(root),
-        changes: Box::new(UnreadableChanges),
-        rulebook: Box::new(HookRulebook(rule.to_string())),
-        clock: Box::new(FixedClock),
-    };
-    let asked = Asked {
-        phase: "hook".to_string(),
-        base: None,
-    };
-    let lines = RunPhase::new(sources).run(&asked).expect("run");
-    lines.into_iter().map(|line| line.status).collect()
-}
+use crate::fixtures::misjudged;
 
 #[test]
-fn shouldPassLay1WhenFixtureIsLay1Pass() {
-    let expected = vec![Status::Pass];
-    let result = judged("LAY-1.pass");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldFailLay1WhenFixtureIsLay1Fail() {
-    let expected = vec![Status::Fail];
-    let result = judged("LAY-1.fail");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldPassTst2WhenFixtureIsTst2Pass() {
-    let expected = vec![Status::Pass];
-    let result = judged("TST-2.pass");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldFailTst2WhenFixtureIsTst2Fail() {
-    let expected = vec![Status::Fail];
-    let result = judged("TST-2.fail");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldPassFmt1WhenFixtureIsFmt1Pass() {
-    let expected = vec![Status::Pass];
-    let result = judged("FMT-1.pass");
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldFailFmt1WhenFixtureIsFmt1Fail() {
-    let expected = vec![Status::Fail];
-    let result = judged("FMT-1.fail");
+fn shouldMisjudgeNothingWhenEveryCheckedRuleHasFixtures() {
+    let expected: Vec<String> = Vec::new();
+    let result = misjudged();
     assert_eq!(result, expected);
 }
