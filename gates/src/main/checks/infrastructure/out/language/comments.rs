@@ -73,19 +73,24 @@ fn comment<'held>(code: &'held str) -> impl Fn(Vec<Node<'held>>) -> Result<Comme
             .iter()
             .map(|node| said(text(Source { node: *node, code })));
         let text = said.collect::<Vec<_>>().join("\n");
-        let lead = lead(Source { node: first, code });
         Ok(Comment {
             line: first.start_position().row + 1,
             code: !is_documentation(first) && is_code(&text)?,
-            around: Around {
-                follows_brace: lead.ends_with('}'),
-                next: lead
-                    .is_empty()
-                    .then(|| next_name(Source { node: last, code }))
-                    .flatten(),
-            },
+            around: around(code)((first, last)),
             text,
         })
+    }
+}
+
+/// What a comment from the first of these nodes to the last stands in.
+fn around<'held>(code: &'held str) -> impl Fn((Node<'held>, Node<'held>)) -> Around {
+    move |(first, last)| {
+        let lead = lead(Source { node: first, code });
+        let next = lead.is_empty().then_some(Source { node: last, code });
+        Around {
+            follows_brace: lead.ends_with('}'),
+            next: next.and_then(next_name),
+        }
     }
 }
 
