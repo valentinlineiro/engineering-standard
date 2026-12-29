@@ -4,12 +4,13 @@ use crate::checks::infrastructure::out::process::Feeding;
 use std::path::Path;
 use std::process::Command;
 
-pub(super) struct Git<'held>(pub &'held Path);
+pub(in crate::checks::infrastructure::out) struct Git<'held>(pub &'held Path);
 
 impl Git<'_> {
     pub fn output(&self, arguments: &[&str]) -> Result<String, ReadError> {
         let mut git = Command::new("git");
         git.arg("-C").arg(self.0).args(arguments);
+        git.env("GIT_NO_REPLACE_OBJECTS", "1");
         let output = git.output().map_err(unreadable)?;
         if !output.status.success() {
             return Err(unreadable(String::from_utf8_lossy(&output.stderr)));
@@ -21,6 +22,7 @@ impl Git<'_> {
     pub fn blobs(&self, objects: &[&str]) -> Result<Vec<Vec<u8>>, ReadError> {
         let mut git = Command::new("git");
         git.arg("-C").arg(self.0).args(["cat-file", "--batch"]);
+        git.env("GIT_NO_REPLACE_OBJECTS", "1");
         let output = fed(Feeding {
             command: git,
             text: objects.join("\n"),

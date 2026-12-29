@@ -1,5 +1,5 @@
 mod contents;
-mod git;
+pub(super) mod git;
 mod history;
 pub mod markdown;
 mod standard;

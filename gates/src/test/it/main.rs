@@ -3,7 +3,11 @@ mod changes;
 mod checks;
 #[path = "../doubles/clock.rs"]
 mod clock;
+#[path = "../kit/leaky.rs"]
+mod leaky;
 #[path = "../doubles/rulebook.rs"]
 mod rulebook;
+#[path = "../doubles/scanner.rs"]
+mod scanner;
 #[path = "../kit/scratch.rs"]
 mod scratch;

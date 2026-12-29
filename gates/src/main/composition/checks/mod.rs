@@ -9,6 +9,7 @@ use crate::checks::infrastructure::out::language::Rust;
 use crate::checks::infrastructure::out::persistence::{
     GitHistory, GitRepository, GitStandard, top_level,
 };
+use crate::checks::infrastructure::out::secrets::Betterleaks;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -28,6 +29,7 @@ fn run_phase(root: PathBuf) -> RunPhase {
             repository: Box::new(GitRepository::new(root.clone())),
             parser: Box::new(Rust),
             formatter: Box::new(Rustfmt::new(root.clone())),
+            scanner: Box::new(Betterleaks::new(root.clone())),
         },
         changes: Box::new(GitHistory::new(root.clone())),
         rulebook: Box::new(GitStandard::new(root.clone())),
