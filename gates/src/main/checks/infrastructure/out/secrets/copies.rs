@@ -35,7 +35,7 @@ pub(super) fn copied(asked: Copies<'_>) -> Result<PathBuf, ReadError> {
         entries,
     } = asked;
     let tree = folder.join("copies");
-    fs::create_dir_all(tree.join(NAMES)).map_err(unreadable)?;
+    fs::create_dir_all(tree.join(NAMES))?;
     let objects: Vec<&str> = entries.iter().map(|entry| entry.object.as_str()).collect();
     let contents = Git(root).blobs(&objects)?;
     for (number, (entry, content)) in entries.iter().zip(contents).enumerate() {
@@ -73,6 +73,6 @@ fn write(file: Written<'_>) -> Result<(), ReadError> {
     let folder = path
         .parent()
         .ok_or_else(|| unreadable("a path has no folder"))?;
-    fs::create_dir_all(folder).map_err(unreadable)?;
-    fs::write(path, content).map_err(unreadable)
+    fs::create_dir_all(folder)?;
+    Ok(fs::write(path, content)?)
 }

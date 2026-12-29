@@ -43,7 +43,7 @@ pub fn layout(found: Scanned<'_>) -> Report {
 
 /// Code that runs where the layout has no place for it.
 fn is_outside(unit: &Unit) -> bool {
-    !unit.facts.form.shape.declares_only && !is_placed(unit.name())
+    !unit.facts.shape().declares_only && !is_placed(unit.name())
 }
 
 struct Misplaced<'held> {
@@ -63,7 +63,7 @@ fn pulled(units: &[Unit]) -> Vec<Violation> {
     let mut found = Vec::new();
     for unit in units {
         let from = &unit.path;
-        let strange = unit.facts.form.shape.pulls.iter().filter(|target| {
+        let strange = unit.facts.shape().pulls.iter().filter(|target| {
             let target = resolved(Pulled { from, target });
             !target.is_some_and(|path| known.contains(path.as_str()))
         });

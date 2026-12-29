@@ -52,7 +52,7 @@ pub fn duplication(units: &[Unit]) -> Report {
 
 impl<'held> Tree<'held> {
     fn tokens(&self, unit: usize) -> &'held [Token] {
-        &self.units[unit].facts.form.measured.tokens
+        &self.units[unit].facts.measured().tokens
     }
 
     /// Each repeated run once.

@@ -33,9 +33,9 @@ impl Tool {
             directory: folder,
             arguments: ["config", "show", "toml"].map(OsString::from).to_vec(),
         })?;
-        let shown = String::from_utf8(shown.stdout).map_err(unreadable)?;
+        let shown = String::from_utf8(shown.stdout)?;
         let configuration = folder.join("open.toml");
-        fs::write(&configuration, config::open(&shown)?).map_err(unreadable)?;
+        fs::write(&configuration, config::open(&shown)?)?;
         Ok(Tool {
             configuration,
             directory: folder.to_path_buf(),
@@ -91,11 +91,14 @@ fn output(call: Call<'_>) -> Result<Output, ReadError> {
     command.env("GIT_NO_REPLACE_OBJECTS", "1");
     let passed = PASSED.iter();
     command.envs(passed.filter_map(|name| Some((name, std::env::var_os(name)?))));
-    let found = command.output();
-    let found = found.map_err(|error| unreadable(format!("{PROGRAM} cannot be run: {error}")))?;
+    let found = started(command.output())?;
     if found.status.success() {
         return Ok(found);
     }
     let log = String::from_utf8_lossy(&found.stderr);
     Err(unreadable(format!("{PROGRAM} failed: {}", log.trim())))
+}
+
+fn started(found: std::io::Result<Output>) -> Result<Output, ReadError> {
+    found.map_err(|error| unreadable(format!("{PROGRAM} cannot be run: {error}")))
 }

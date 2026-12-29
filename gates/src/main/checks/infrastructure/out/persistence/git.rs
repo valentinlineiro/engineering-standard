@@ -11,11 +11,11 @@ impl Git<'_> {
         let mut git = Command::new("git");
         git.arg("-C").arg(self.0).args(arguments);
         git.env("GIT_NO_REPLACE_OBJECTS", "1");
-        let output = git.output().map_err(unreadable)?;
+        let output = git.output()?;
         if !output.status.success() {
             return Err(unreadable(String::from_utf8_lossy(&output.stderr)));
         }
-        String::from_utf8(output.stdout).map_err(unreadable)
+        Ok(String::from_utf8(output.stdout)?)
     }
 
     /// The content of every object, read by one process.

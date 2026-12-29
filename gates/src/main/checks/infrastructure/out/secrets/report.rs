@@ -5,7 +5,7 @@ use crate::checks::domain::shared::ReadError;
 
 /// The findings of a report of a complete scan.
 pub fn leaks(json: &str) -> Result<Vec<Leak>, ReadError> {
-    let report: Value = serde_json::from_str(json).map_err(|_| refused("is not JSON"))?;
+    let report = parsed(json)?;
     if report["scan"]["state"] != "complete" {
         return Err(refused("is not of a complete scan"));
     }
@@ -14,6 +14,10 @@ pub fn leaks(json: &str) -> Result<Vec<Leak>, ReadError> {
         Value::Array(findings) => findings.iter().map(leak).collect(),
         _ => Err(refused("has findings that are not a list")),
     }
+}
+
+fn parsed(json: &str) -> Result<Value, ReadError> {
+    serde_json::from_str(json).map_err(|_| refused("is not JSON"))
 }
 
 fn leak(finding: &Value) -> Result<Leak, ReadError> {

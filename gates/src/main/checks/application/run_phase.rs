@@ -11,7 +11,7 @@ use crate::checks::domain::contents::binaries;
 use crate::checks::domain::coverage::assess::{Evidence, Line, Ran, assess};
 use crate::checks::domain::exception::{Applying, applied};
 use crate::checks::domain::secrets::secrets;
-use crate::checks::domain::shared::ReadError;
+use crate::checks::domain::shared::{ReadError, borrowed};
 
 const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9"];
 const CHANGE: &[&str] = &["DOC-5", "DOC-8"];
@@ -74,7 +74,7 @@ impl RunPhase {
     /// The rules judged on what the change does to its base.
     fn changed(&self, asked: &Asked) -> Vec<Ran> {
         let change = self.change(asked);
-        let change = change.as_ref().map_err(Clone::clone);
+        let change = borrowed(&change);
         let immutable = Ran {
             rules: CHANGE,
             outcome: change.clone().map(Change::check),

@@ -1,4 +1,4 @@
-use super::{Name, Package, Products, Role, Unit};
+use super::{Name, Package, Products, Unit};
 use crate::checks::domain::shared::{Finding, Report, Violation};
 use std::collections::BTreeSet;
 
@@ -49,10 +49,10 @@ struct Declaration<'held> {
 fn faults(asked: Declaration<'_>) -> Vec<(&'static str, &'static str)> {
     let Declaration { name, all } = asked;
     let text = bare(&name.text);
-    let indexes = name.role == Role::Index && INDEXES.contains(&text);
+    let indexes = name.role.is_index() && INDEXES.contains(&text);
     let letter = text.chars().count() == 1 && text != "_" && !indexes;
     let empty = is_empty_word(text) || is_in_series(Series { name: text, all });
-    let junk = name.role == Role::Grouping && is_drawer(text);
+    let junk = name.role.is_grouping() && is_drawer(text);
     let found = [
         letter.then_some(("NAME-1", "is a single letter")),
         empty.then_some(("NAME-2", "names nothing")),

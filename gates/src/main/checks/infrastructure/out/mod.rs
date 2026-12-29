@@ -1,4 +1,5 @@
 pub mod clock;
+mod failures;
 pub mod formatter;
 pub mod language;
 pub mod persistence;

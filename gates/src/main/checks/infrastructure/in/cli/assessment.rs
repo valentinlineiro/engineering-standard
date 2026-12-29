@@ -27,10 +27,13 @@ pub fn asked(words: &[&str]) -> Option<Asked> {
 }
 
 pub fn printed(run: Result<Vec<Line>, ReadError>) -> Outcome {
-    let found = match run {
-        Ok(found) => found,
-        Err(error) => return mapper::outcome(Err(error)),
-    };
+    match run {
+        Ok(found) => listed(found),
+        Err(error) => mapper::outcome(Err(error)),
+    }
+}
+
+fn listed(found: Vec<Line>) -> Outcome {
     let mut lines: Vec<String> = found.iter().map(written).collect();
     lines.push(summary(&found));
     Outcome {

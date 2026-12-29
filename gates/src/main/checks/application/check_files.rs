@@ -4,11 +4,11 @@ use super::run_phase::Code;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::product::{
-    Formatting, Products, Scanned, Unit, bans, bodies, comments, complexity, contracts,
+    Formatting, Products, Scanned, Unit, bans, bodies, branching, comments, complexity, contracts,
     duplication, encoding, format, isolation, layout, marks, naming, parameters, placement, reach,
     shapes, titles, units,
 };
-use crate::checks::domain::shared::{ReadError, Report};
+use crate::checks::domain::shared::{ReadError, Report, borrowed};
 
 const LAYOUT: &[&str] = &["LAY-1"];
 const PLACEMENT: &[&str] = &["TST-2"];
@@ -26,6 +26,7 @@ const PARAMETERS: &[&str] = &["PAR-1"];
 const LIMITS: &[&str] = &["CC-1"];
 const BANS: &[&str] = &["NUL-1", "TST-4", "TST-5"];
 const COMMENTS: &[&str] = &["COM-1", "COM-2"];
+const BRANCHING: &[&str] = &["DEM-1", "OCP-1", "FUN-1"];
 /// Rust has no class that extends a class: there is nothing to find.
 const INHERITANCE: &[&str] = &["INH-1"];
 
@@ -105,6 +106,10 @@ const GROUPS: &[Group] = &[
         judge: |found| comments(&found.units),
     },
     Group {
+        rules: BRANCHING,
+        judge: |found| branching(&found.units),
+    },
+    Group {
         rules: INHERITANCE,
         judge: |_| Report {
             violations: Vec::new(),
@@ -122,7 +127,7 @@ pub(super) fn check_files(code: &Code) -> Vec<Ran> {
     });
     let judged = GROUPS.iter().map(|group| Ran {
         rules: group.rules,
-        outcome: read.as_ref().map(group.judge).map_err(Clone::clone),
+        outcome: borrowed(&read).map(group.judge),
     });
     let format = Ran {
         rules: FORMAT,
@@ -161,7 +166,7 @@ struct Judging<'held> {
 
 fn formatted(asked: Judging<'_>) -> Result<Report, ReadError> {
     let Judging { formatter, read } = asked;
-    let units = &read.as_ref().map_err(Clone::clone)?.units;
+    let units = &borrowed(read)?.units;
     let unformatted = formatter.unformatted(units)?;
     Ok(format(Formatting {
         units,

@@ -4,9 +4,9 @@
 use super::arguments::{Argument, arguments};
 use super::recognition::is_in_test;
 use super::syntax::{Source, descendants};
-use crate::checks::domain::shared::ReadError;
+use crate::checks::domain::shared::{ReadError, unreadable};
 use std::ops::Range;
-use tree_sitter::{Node, Parser, Tree};
+use tree_sitter::{LanguageError, Node, Parser, Tree};
 
 pub(super) struct Fragment {
     pub tree: Tree,
@@ -62,8 +62,7 @@ fn parsed(asked: Body<'_>) -> Result<Fragment, ReadError> {
     };
     let mut parser = Parser::new();
     let grammar = tree_sitter_rust::LANGUAGE.into();
-    let loaded = parser.set_language(&grammar);
-    loaded.map_err(|error| failed(&error.to_string()))?;
+    loaded(parser.set_language(&grammar))?;
     let tree = parser.parse(code, None);
     Ok(Fragment {
         tree: tree.ok_or_else(|| failed("the source was not parsed"))?,
@@ -71,6 +70,10 @@ fn parsed(asked: Body<'_>) -> Result<Fragment, ReadError> {
         at,
         tested,
     })
+}
+
+fn loaded(grammar: Result<(), LanguageError>) -> Result<(), ReadError> {
+    grammar.map_err(unreadable)
 }
 
 /// What stands between the delimiters of each macro of the fragment.

@@ -1,4 +1,4 @@
-use super::{Products, Role, Unit};
+use super::{Products, Unit};
 use crate::checks::domain::shared::{Finding, Report, Violation};
 
 const TAGS: [&str; 10] = ["arr", "b", "bln", "dw", "lp", "lpsz", "n", "p", "str", "sz"];
@@ -19,7 +19,7 @@ fn judged(unit: &Unit) -> Vec<Violation> {
         .map(|found| (found.line, &found.name));
     let values = declared.names.iter();
     let values = values
-        .filter(|name| name.role != Role::Grouping && is_tagged(&name.text))
+        .filter(|name| !name.role.is_grouping() && is_tagged(&name.text))
         .map(|name| (name.line, &name.text));
     let found = interfaces.chain(values).map(|(line, name)| {
         let message = format!("line {line}: `{name}` encodes its type");

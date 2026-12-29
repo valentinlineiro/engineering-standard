@@ -1,7 +1,7 @@
 use std::fs::{DirBuilder, remove_dir_all};
 use std::os::unix::fs::DirBuilderExt;
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, SystemTimeError, UNIX_EPOCH};
 
 use crate::checks::domain::shared::{ReadError, unreadable};
 
@@ -14,14 +14,22 @@ pub(super) struct Folder {
 
 impl Folder {
     pub(super) fn new() -> Result<Folder, ReadError> {
-        let since = SystemTime::now().duration_since(UNIX_EPOCH);
-        let moment = since.map_err(unreadable)?.as_nanos();
+        let moment = moment()?;
         let name = format!("gate-secrets-{}-{moment}", std::process::id());
         let path = std::env::temp_dir().join(name);
         let mut builder = DirBuilder::new();
-        builder.mode(OWNER_ONLY).create(&path).map_err(unreadable)?;
+        builder.mode(OWNER_ONLY).create(&path)?;
         Ok(Folder { path })
     }
+}
+
+/// Nanoseconds since the epoch, to tell the folders of this process apart.
+fn moment() -> Result<u128, ReadError> {
+    elapsed(SystemTime::now().duration_since(UNIX_EPOCH)).map(|since| since.as_nanos())
+}
+
+fn elapsed(since: Result<Duration, SystemTimeError>) -> Result<Duration, ReadError> {
+    since.map_err(unreadable)
 }
 
 impl Drop for Folder {

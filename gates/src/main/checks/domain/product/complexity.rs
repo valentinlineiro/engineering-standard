@@ -23,7 +23,7 @@ struct Judged<'held> {
 pub fn complexity(units: &[Unit]) -> Report {
     let names = names(units);
     let judged = units.iter().flat_map(|unit| {
-        let functions = unit.facts.form.measured.functions.iter();
+        let functions = unit.facts.measured().functions.iter();
         functions.map(move |function| Judged { unit, function })
     });
     Report {
@@ -66,10 +66,16 @@ impl Names<'_> {
 
     /// By a trait or a call to a name the repo does not declare.
     fn is_imposed(&self, function: &Function) -> bool {
-        match &function.imposer {
-            Some(Imposer::Trait(name)) => !self.traits.contains(name.as_str()),
-            Some(Imposer::Callee(name)) => !self.all.contains(name.as_str()),
-            None => false,
+        let imposer = function.imposer.as_ref();
+        imposer.is_some_and(|imposer| imposer.is_outside(self))
+    }
+}
+
+impl Imposer {
+    fn is_outside(&self, names: &Names<'_>) -> bool {
+        match self {
+            Imposer::Trait(name) => !names.traits.contains(name.as_str()),
+            Imposer::Callee(name) => !names.all.contains(name.as_str()),
         }
     }
 }

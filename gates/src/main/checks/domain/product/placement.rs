@@ -57,7 +57,7 @@ fn fault(asked: Placed<'_>) -> Option<&'static str> {
         Some("a test in doubles or kit")
     } else if tested && !listed {
         Some("a test outside src/test/{unit,it,e2e,fuzz}")
-    } else if listed && !tested && !unit.facts.form.shape.declares_only {
+    } else if listed && !tested && !unit.facts.shape().declares_only {
         Some("neither a test nor only declarations")
     } else {
         unmirrored(asked)

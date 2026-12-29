@@ -19,6 +19,10 @@ pub fn policy(rule: &str) -> Option<Policy> {
 }
 
 impl Policy {
+    pub(super) fn takes_no_date(&self) -> bool {
+        matches!(self, Policy::NoDate | Policy::Secret)
+    }
+
     pub(super) fn is_subject(&self, subject: &str) -> bool {
         match self {
             Policy::NoDate => subject

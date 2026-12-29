@@ -11,6 +11,20 @@ use std::process::Command;
 /// The only configuration of the formatter that counts: a control path.
 const CONFIGS: [&str; 2] = [":rustfmt.toml", ":.rustfmt.toml"];
 
+struct Asked<'held> {
+    unit: &'held Unit,
+    command: Command,
+}
+
+/// What the formatter prints for the unit, or why, naming it.
+fn answered(asked: Asked<'_>) -> Result<Vec<u8>, ReadError> {
+    fed(Feeding {
+        command: asked.command,
+        text: asked.unit.source.text.clone(),
+    })
+    .map_err(|error| unreadable(format!("{}: {}", asked.unit.path, error.message)))
+}
+
 /// A unit and the configuration its formatter gets.
 struct Formatted<'held> {
     unit: &'held Unit,
@@ -38,8 +52,7 @@ impl Rustfmt {
         });
         let run = format!("{}-{:?}", std::process::id(), std::thread::current().id());
         let file = std::env::temp_dir().join(format!("gate-rustfmt-{run}.toml"));
-        let written = std::fs::write(&file, staged.unwrap_or_default());
-        written.map_err(unreadable)?;
+        std::fs::write(&file, staged.unwrap_or_default())?;
         Ok(file)
     }
 
@@ -52,11 +65,10 @@ impl Rustfmt {
         rustfmt.current_dir(&self.root);
         rustfmt.arg("--config-path").arg(config);
         rustfmt.args(["--edition", edition, "--emit", "stdout", "--quiet"]);
-        let output = fed(Feeding {
+        let output = answered(Asked {
+            unit,
             command: rustfmt,
-            text: unit.source.text.clone(),
-        });
-        let output = output.map_err(|error| failed(&error.message))?;
+        })?;
         Ok(output != unit.source.text.as_bytes())
     }
 }

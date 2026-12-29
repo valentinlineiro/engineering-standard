@@ -38,7 +38,7 @@ pub fn bans(units: &[Unit]) -> Report {
 }
 
 fn judged(unit: &Unit) -> impl Iterator<Item = Violation> {
-    let banned = unit.facts.declared.wiring.reach.banned.iter();
+    let banned = unit.facts.wiring().reach.banned.iter();
     banned.filter_map(|banned| violation(Named { unit, banned }))
 }
 
@@ -63,7 +63,7 @@ fn violation(found: Named<'_>) -> Option<Violation> {
 }
 
 /// `src/main/<name>/domain` or `application`, the folder or the module file.
-fn is_core(unit: &Unit) -> bool {
+pub(super) fn is_core(unit: &Unit) -> bool {
     let inside = unit.name().strip_prefix(PRODUCTION);
     let layer = inside.and_then(|path| path.split('/').nth(1));
     layer.is_some_and(|layer| CORE.contains(&layer.trim_end_matches(".rs")))

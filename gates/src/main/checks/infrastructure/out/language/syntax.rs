@@ -1,5 +1,6 @@
 //! What a syntax tree of Rust says to the checks.
 
+use super::branching::branching;
 use super::comments::comments;
 use super::fragments::{Fragment, fragments};
 use super::logic::logic;
@@ -57,6 +58,7 @@ fn form(parsed: Parsed<'_>) -> Result<Form, ReadError> {
     let Parsed { root, plain } = parsed;
     Ok(Form {
         comments: comments(root)?,
+        branching: branching(plain),
         shape: shape(root),
         measured: Measured {
             functions: functions(plain)?,

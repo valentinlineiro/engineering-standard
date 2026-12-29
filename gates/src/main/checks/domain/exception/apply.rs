@@ -1,3 +1,4 @@
+use super::unread::{Unexcepted, unexcepted};
 use super::{
     Aged, Faults, Line, Register, Review, Stated, expired, fault, fields, has_passed, malformed,
 };
@@ -6,7 +7,7 @@ use super::{unassessed, written};
 use crate::checks::domain::coverage::assess::{Ran, Window};
 use crate::checks::domain::shared::{ReadError, Report, Violation};
 
-const RULES: [&[&str]; 3] = [&["EXC-1"], &["EXC-2"], &["EXC-3"]];
+pub(super) const RULES: [&[&str]; 3] = [&["EXC-1"], &["EXC-2"], &["EXC-3"]];
 
 /// The lines of the file, what the checks found and the dates that count.
 pub struct Applying<'held> {
@@ -17,15 +18,27 @@ pub struct Applying<'held> {
 
 /// Drops the excepted findings and adds what the lines themselves break.
 pub fn applied(asked: Applying<'_>) -> Vec<Ran> {
-    let Applying { lines, ran, window } = asked;
-    let lines = match lines {
-        Ok(lines) => lines,
-        Err(error) => {
-            let error = &error;
-            let unknown = RULES.map(|rules| unread(Unread { rules, error }));
-            return ran.into_iter().chain(unknown).collect();
-        }
-    };
+    match asked.lines {
+        Ok(lines) => registered(Registered {
+            lines,
+            ran: asked.ran,
+            window: asked.window,
+        }),
+        Err(error) => unexcepted(Unexcepted {
+            ran: asked.ran,
+            error,
+        }),
+    }
+}
+
+struct Registered<'held> {
+    lines: Vec<String>,
+    ran: Vec<Ran>,
+    window: &'held Window,
+}
+
+fn registered(asked: Registered<'_>) -> Vec<Ran> {
+    let Registered { lines, ran, window } = asked;
     let register = &register(Written { lines, ran: &ran });
     under_register(Excepting {
         register,
@@ -78,19 +91,6 @@ fn register(found: Written<'_>) -> Register {
     Register {
         checked: checked.collect(),
         lines,
-    }
-}
-
-struct Unread<'held> {
-    rules: &'static [&'static str],
-    error: &'held ReadError,
-}
-
-fn unread(asked: Unread<'_>) -> Ran {
-    let Unread { rules, error } = asked;
-    Ran {
-        rules,
-        outcome: Err(error.clone()),
     }
 }
 
