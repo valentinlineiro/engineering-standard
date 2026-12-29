@@ -9,4 +9,5 @@ mod measures;
 mod parameters;
 mod paths;
 mod shapes;
+mod sweep;
 mod wiring;

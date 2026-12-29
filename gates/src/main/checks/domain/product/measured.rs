@@ -11,7 +11,7 @@ pub struct Token {
     pub line: usize,
 }
 
-/// A named function or a closure.
+/// A named function or a closure, or constructs that stand in neither.
 pub struct Function {
     pub line: usize,
     /// None for a closure.
