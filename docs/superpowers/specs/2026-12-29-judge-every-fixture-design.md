@@ -34,5 +34,11 @@ A new pair that a check judges wrongly is a bug in that check, fixed in the same
 
 ## Changed while implementing
 - **`INH-1` needs no fail fixture.** Rust has no class that extends a class, so the gate reports it as checked with nothing to find. The test names it as the one exception; it still needs its pass fixture. This is the only rule id the test holds besides `CTL-1` and `SEC-1`.
-- **`.fail` gives only `Fail` lines, one or more.** A check may report several violations of one rule, as `OCP-1` does for each arm.
 - **Scanner:** only `SEC-1` runs the real one. On every pair it made the test take 40 s.
+
+## After review
+- **`INH-1`:** a `.fail` folder for it is now reported; before, it was ignored. Its pass fixture proves nothing, because the check never finds anything. Whether `rules.md` should say so is the human's decision.
+- **Near-misses:** the `NUL-1`, `TST-4`, `TST-5` and `SEC-1` pass fixtures now resemble their fail ones, so a check that flags too much is caught.
+- **Exactly one line:** a `.fail` gives one `Fail` line, as approved, so a check that reports twice is caught. `OCP-1.fail` was changed to match.
+- **Kept test:** `EXC-1.pass` still shows that a valid exception silences its finding.
+- **Limit:** the rule list is read from the commit and the fixtures from the working tree, so a local run sees a rule leave `pending-rules` only after its commit. CI does not differ.

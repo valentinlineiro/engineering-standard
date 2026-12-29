@@ -27,6 +27,13 @@ fn failed_rules(fixture: &str) -> Vec<&'static str> {
     violations.map(|violation| violation.rule).collect()
 }
 
+#[test]
+fn shouldFailNoRuleWhenFixtureIsExc1Pass() {
+    let expected: Vec<&str> = Vec::new();
+    let result = failed_rules("EXC-1.pass");
+    assert_eq!(result, expected);
+}
+
 /// SEC-14 takes no date, so a passed one is also malformed.
 #[test]
 fn shouldFailExc2WhenFixtureIsExc2Fail() {

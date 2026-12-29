@@ -7,11 +7,12 @@ use crate::scratch::{history, tree};
 use gate::checks::application::rulebook::{Asked, Rulebook};
 use gate::checks::application::run_phase::{Code, RunPhase, Sources};
 use gate::checks::application::scanner::Scanner;
-use gate::checks::domain::coverage::assess::Status;
+use gate::checks::domain::coverage::assess::{Line, Status};
 use gate::checks::infrastructure::out::formatter::Rustfmt;
 use gate::checks::infrastructure::out::language::Rust;
 use gate::checks::infrastructure::out::persistence::{GitHistory, GitRepository, GitStandard};
 use gate::checks::infrastructure::out::secrets::Betterleaks;
+use std::fs;
 use std::path::{Path, PathBuf};
 
 /// The one rule whose failure is escalated to the human.
@@ -51,25 +52,33 @@ impl Case {
         }
     }
 
-    /// A fixture that would have to break a rule nothing can break.
-    fn is_impossible(&self) -> bool {
-        self.rule == UNBREAKABLE && self.expected != Status::Pass
-    }
-
     /// What is wrong with the fixture, if anything.
     fn fault(&self) -> Option<String> {
         let folder = fixtures().join(&self.name);
+        if self.rule == UNBREAKABLE && self.expected != Status::Pass {
+            let stray = folder.exists();
+            return stray.then(|| format!("{}: nothing can break its rule", self.name));
+        }
         if !folder.is_dir() {
             return Some(format!("{}: missing", self.name));
         }
-        let statuses = self.judged(&folder);
-        let told = statuses.iter().all(|status| *status == self.expected);
-        let wrong = statuses.is_empty() || !told;
-        wrong.then(|| format!("{}: {statuses:?}", self.name))
+        self.misread(&folder)
+    }
+
+    /// The fixture says one thing of its rule, once.
+    fn misread(&self, folder: &Path) -> Option<String> {
+        let lines = self.judged(folder);
+        if matches!(lines.as_slice(), [line] if line.status == self.expected) {
+            return None;
+        }
+        let said = lines.iter();
+        let said = said.map(|line| format!("{:?} {}", line.status, line.detail));
+        let said: Vec<String> = said.collect();
+        Some(format!("{}: {said:?}", self.name))
     }
 
     /// What the gate says of the rule on a repository made of the fixture.
-    fn judged(&self, folder: &Path) -> Vec<Status> {
+    fn judged(&self, folder: &Path) -> Vec<Line> {
         let changed = folder.join("before").is_dir();
         let root = if changed {
             history(&self.name)
@@ -81,12 +90,19 @@ impl Case {
             base: changed.then(|| "base".to_string()),
         };
         let run = RunPhase::new(sources(Judged {
-            root,
+            root: root.clone(),
             rule: &self.rule,
         }));
-        let lines = run.run(&asked).expect("run");
-        lines.into_iter().map(|line| line.status).collect()
+        let lines = run.run(&asked);
+        discard(&root);
+        lines.unwrap_or_else(|error| panic!("{}: {}", self.name, error.message))
     }
+}
+
+/// Removes a scratch repository, and its folder once no other test is in it.
+fn discard(root: &Path) {
+    let _ = fs::remove_dir_all(root);
+    let _ = root.parent().map(fs::remove_dir);
 }
 
 struct Judged<'held> {
@@ -126,7 +142,8 @@ fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures")
 }
 
-/// The A and B rules of this repository that `pending-rules` does not list.
+/// The A and B rules of this repository that `pending-rules` does not list, as
+/// committed: a rule taken off the list shows here only after its commit.
 fn checked() -> Vec<String> {
     let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     let asked = Asked {
@@ -146,6 +163,5 @@ pub fn misjudged() -> Vec<String> {
     let cases = rules
         .iter()
         .flat_map(|rule| [Case::passing(rule), Case::failing(rule)]);
-    let breakable = cases.filter(|case| !case.is_impossible());
-    breakable.filter_map(|case| case.fault()).collect()
+    cases.filter_map(|case| case.fault()).collect()
 }

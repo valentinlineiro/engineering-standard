@@ -106,7 +106,7 @@ fn commit(copy: Copied) {
     mirror(Copied { from, to: root });
     git(Run {
         root,
-        arguments: &["add", "-A"],
+        arguments: &["add", "-Af"],
     });
     git(Run {
         root,
@@ -117,7 +117,9 @@ fn commit(copy: Copied) {
 fn mirror(copy: Copied) {
     let Copied { from, to } = copy;
     fs::create_dir_all(to).expect("folder");
-    for entry in fs::read_dir(from).expect("fixture folder") {
+    let entries = fs::read_dir(from);
+    let entries = entries.unwrap_or_else(|error| panic!("{}: {error}", from.display()));
+    for entry in entries {
         let path = entry.expect("fixture entry").path();
         let target = to.join(path.file_name().expect("name"));
         if path.is_dir() {
