@@ -14,6 +14,7 @@ The 190 rules of `pending-rules` on 2026-12-29, each in one group. The group is 
 | Judgement | 8 | One judge adapter and calibrated rubrics. |
 
 ## First batches
+The order here is superseded by `docs/roadmap.md`, items 5 and 6.
 1. Syntax in one file: COM-1, COM-2, FUN-1, INH-1, TST-4, TST-5, NUL-1, DEM-1, OCP-1.
 2. Layers and roles: ARC-1, MOD-1, CMP-1, DLV-1, UC-1, LAY-3, DOM-1, DOM-2, ERR-1, ERR-3.
 3. The change record: the rules of *Change and record*.
