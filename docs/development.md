@@ -15,7 +15,7 @@ None, because the constitution and the [decision records](decisions/) hold them.
 ## Risks and Technical Debts
 
 - Only CTL-1 and some documentation rules have a check. The rest are listed in `pending-rules`; after its date, each one still listed blocks every change of its phase.
-- The gate reads the rules of the repository it runs in, so a product cannot use it before the pilot.
+- The gate reads the rules of the repository it runs in, so it cannot scan another repository (roadmap item 7) until it can take its rules from elsewhere.
 - CTL-1 is not enforced against a builder that holds the owner's credentials: it can approve its own change.
 - The required check `ctl-1` can be impersonated: a change that adds its own job with that name can be merged while the owner's approval is pending (tested on 2026-12-24). Until a code owner review with a separate builder identity replaces it, CTL-1 warns but does not block.
 - OPS-4 and OPS-5 escalate, and an escalation does not change the exit status of the gate; the approval job has to cover them when they get a check.
