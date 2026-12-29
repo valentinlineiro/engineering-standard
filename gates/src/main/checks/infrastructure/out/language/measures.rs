@@ -47,9 +47,15 @@ fn opened<'held>(functions: &'held [&Captured<'_>]) -> impl Iterator<Item = Even
             span: span(capture),
             kind: if named { Kind::Function } else { Kind::Closure },
             function,
-            line: capture.line(),
+            line: readable(capture),
         }
     })
+}
+
+/// The line of what is captured, when its code parses.
+fn readable(capture: &Captured<'_>) -> Option<usize> {
+    let broken = capture.fragment.tree.root_node().has_error();
+    (!broken).then(|| capture.line())
 }
 
 /// What a construct adds: a level, a decision, or both.
@@ -63,7 +69,7 @@ fn events(capture: &Captured<'_>) -> impl Iterator<Item = Event> {
         decides.then_some(Kind::Decision),
     ];
     let span = span(capture);
-    let line = capture.line();
+    let line = readable(capture);
     kinds.into_iter().flatten().map(move |kind| Event {
         span: span.clone(),
         kind,

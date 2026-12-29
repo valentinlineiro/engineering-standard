@@ -18,7 +18,9 @@ pub(super) struct Event {
     pub kind: Kind,
     /// The function it is, by its order.
     pub function: usize,
-    pub line: usize,
+    /// Where to judge it outside a named function; none when its code does not
+    /// parse, as the constructs read there may not be written so.
+    pub line: Option<usize>,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -32,8 +34,8 @@ pub(super) struct Tally {
 pub(super) struct Sweep {
     open: Vec<Event>,
     pub tallies: Vec<Tally>,
-    /// The depth of constructs with no function or closure around, by the line
-    /// of the outermost one.
+    /// The depth of constructs that neither a named function nor an outermost
+    /// closure holds, by the line of the outermost one.
     pub loose: BTreeMap<usize, usize>,
 }
 
@@ -55,7 +57,7 @@ impl Sweep {
         }
         match event.kind {
             Kind::Decision => self.decide(),
-            Kind::Nest => self.nest(event.line),
+            Kind::Nest => self.nest(&event),
             Kind::Function | Kind::Closure => {}
         }
         if event.kind != Kind::Decision {
@@ -72,29 +74,44 @@ impl Sweep {
         }
     }
 
-    /// The level counts for the named function around, closures or not; with
-    /// none, for the outermost closure, and with no closure either, on its own.
-    fn nest(&mut self, line: usize) {
-        let inside = self.open.iter().rev();
-        let inside = inside.take_while(|open| open.kind != Kind::Function);
-        let depth = 1 + inside.filter(|open| open.kind == Kind::Nest).count();
-        let deepest = match self.holder() {
-            Some(function) => &mut self.tallies[function].nesting,
-            None => {
-                let outermost = self.open.first().map_or(line, |open| open.line);
-                self.loose.entry(outermost).or_default()
-            }
-        };
-        *deepest = (*deepest).max(depth);
-    }
-
-    fn holder(&self) -> Option<usize> {
+    /// The level counts for the named function around, closures or not. With
+    /// none, it counts once, for the outermost closure or construct, over the
+    /// constructs that parse.
+    fn nest(&mut self, event: &Event) {
         let named = self
             .open
             .iter()
-            .rev()
-            .find(|open| open.kind == Kind::Function);
-        let closure = || self.open.iter().find(|open| open.kind == Kind::Closure);
-        named.or_else(closure).map(|open| open.function)
+            .rposition(|open| open.kind == Kind::Function);
+        let depth = match named {
+            Some(at) => return self.deepen(at),
+            None if event.line.is_none() => return,
+            None => 1 + self.open.iter().filter(|open| open.is_read_nest()).count(),
+        };
+        let nesting = self.outermost(event);
+        *nesting = (*nesting).max(depth);
+    }
+
+    /// Every level inside the named function at this place of the open ones.
+    fn deepen(&mut self, at: usize) {
+        let inside = self.open[at..].iter();
+        let depth = 1 + inside.filter(|open| open.kind == Kind::Nest).count();
+        let nesting = &mut self.tallies[self.open[at].function].nesting;
+        *nesting = (*nesting).max(depth);
+    }
+
+    fn outermost(&mut self, event: &Event) -> &mut usize {
+        match self.open.iter().find(|open| open.line.is_some()) {
+            Some(open) if open.kind == Kind::Closure => &mut self.tallies[open.function].nesting,
+            first => {
+                let line = first.and_then(|open| open.line).or(event.line);
+                self.loose.entry(line.unwrap_or_default()).or_default()
+            }
+        }
+    }
+}
+
+impl Event {
+    fn is_read_nest(&self) -> bool {
+        self.kind == Kind::Nest && self.line.is_some()
     }
 }
