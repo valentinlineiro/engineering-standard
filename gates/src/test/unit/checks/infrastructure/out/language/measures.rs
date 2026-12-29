@@ -151,3 +151,17 @@ fn shouldMeasureFunctionWhenMacroNamesIt() {
     let result = sizes("macro_rules! m {\n    () => { fn $n(a: u8, b: u8) {} };\n}\n");
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldMeasureDepthOnOutermostClosureWhenNoFunctionIsAround() {
+    let expected = vec![(1, 3, 3, 0), (1, 2, 0, 0)];
+    let result = sizes("static A: B = B::new(|| { for c in d { if e { g(|| while h {}) } } });\n");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldMeasureDepthOfBlockWhenNoFunctionOrClosureIsAround() {
+    let expected = vec![(0, 1, 3, 0)];
+    let result = sizes("const A: u8 = {\n    while b { if c { loop {} } }\n    0\n};\n");
+    assert_eq!(result, expected);
+}

@@ -3,41 +3,13 @@
 use super::fragments::Fragment;
 use super::queries::{Captured, Searched, captured};
 use super::signatures::{imposer, parameters};
+use super::sweep::{Event, Kind, Sweep, Tally};
 use super::syntax::{Source, text};
 use crate::checks::domain::product::{Function, Size};
 use crate::checks::domain::shared::ReadError;
 use std::ops::Range;
 
 const QUERY: &str = include_str!("../../../../../../../adapters/rust/measures.scm");
-
-/// What a capture is to the sweep; at one place, functions open first.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Kind {
-    Function,
-    Closure,
-    Nest,
-    Decision,
-}
-
-struct Event {
-    span: Range<usize>,
-    kind: Kind,
-    /// The function it is, by its order.
-    function: usize,
-}
-
-#[derive(Clone, Copy, Default)]
-struct Tally {
-    decisions: usize,
-    nesting: usize,
-}
-
-/// The functions and constructs open around the place reached.
-#[derive(Default)]
-struct Sweep {
-    open: Vec<Event>,
-    tallies: Vec<Tally>,
-}
 
 pub(super) fn functions(fragments: &[Fragment]) -> Result<Vec<Function>, ReadError> {
     let found = captured(Searched {
@@ -46,17 +18,16 @@ pub(super) fn functions(fragments: &[Fragment]) -> Result<Vec<Function>, ReadErr
     })?;
     let mut functions: Vec<&Captured> = found.iter().filter(|one| is_function(one)).collect();
     functions.sort_by_key(|capture| span(capture).start);
-    let mut sweep = Sweep {
-        open: Vec::new(),
-        tallies: vec![Tally::default(); functions.len()],
-    };
+    let mut sweep = Sweep::over(functions.len());
     let constructs = found.iter().flat_map(events);
     let mut ordered: Vec<Event> = opened(&functions).chain(constructs).collect();
     ordered.sort_by_key(|event| (event.span.start, event.kind));
     ordered.into_iter().for_each(|event| sweep.reach(event));
     let measured = functions.into_iter().zip(sweep.tallies);
     let measured = measured.map(|(capture, tally)| function(Measure { capture, tally }));
-    Ok(measured.collect())
+    let loose = sweep.loose.into_iter();
+    let loose = loose.map(|(line, nesting)| unheld(Loose { line, nesting }));
+    Ok(measured.chain(loose).collect())
 }
 
 fn is_function(capture: &Captured<'_>) -> bool {
@@ -76,6 +47,7 @@ fn opened<'held>(functions: &'held [&Captured<'_>]) -> impl Iterator<Item = Even
             span: span(capture),
             kind: if named { Kind::Function } else { Kind::Closure },
             function,
+            line: capture.line(),
         }
     })
 }
@@ -91,10 +63,12 @@ fn events(capture: &Captured<'_>) -> impl Iterator<Item = Event> {
         decides.then_some(Kind::Decision),
     ];
     let span = span(capture);
+    let line = capture.line();
     kinds.into_iter().flatten().map(move |kind| Event {
         span: span.clone(),
         kind,
         function: 0,
+        line,
     })
 }
 
@@ -108,52 +82,6 @@ fn is_later_arm(capture: &Captured<'_>) -> bool {
         node.prev_named_sibling()
     });
     above.any(|node| node.kind() == "match_arm")
-}
-
-impl Sweep {
-    fn reach(&mut self, event: Event) {
-        while self
-            .open
-            .last()
-            .is_some_and(|last| last.span.end <= event.span.start)
-        {
-            self.open.pop();
-        }
-        match event.kind {
-            Kind::Decision => self.decide(),
-            Kind::Nest => self.nest(),
-            Kind::Function | Kind::Closure => {}
-        }
-        if event.kind != Kind::Decision {
-            self.open.push(event);
-        }
-    }
-
-    /// The innermost function takes the decision.
-    fn decide(&mut self) {
-        let mut around = self.open.iter().rev();
-        let inner = around.find(|open| open.kind != Kind::Nest);
-        if let Some(function) = inner.map(|open| open.function) {
-            self.tallies[function].decisions += 1;
-        }
-    }
-
-    /// The level counts for the named function around, closures or not.
-    fn nest(&mut self) {
-        let around = self.open.iter().rev();
-        let mut depth = 1;
-        for open in around {
-            match open.kind {
-                Kind::Nest => depth += 1,
-                Kind::Function => {
-                    let tally = &mut self.tallies[open.function];
-                    tally.nesting = tally.nesting.max(depth);
-                    return;
-                }
-                Kind::Closure | Kind::Decision => {}
-            }
-        }
-    }
 }
 
 struct Measure<'held> {
@@ -176,5 +104,25 @@ fn function(measured: Measure<'_>) -> Function {
             parameters: parameters(node),
         },
         imposer: imposer(source),
+    }
+}
+
+struct Loose {
+    line: usize,
+    nesting: usize,
+}
+
+/// Constructs that no function holds: only their depth is judged.
+fn unheld(Loose { line, nesting }: Loose) -> Function {
+    Function {
+        line,
+        name: None,
+        size: Size {
+            lines: 0,
+            complexity: 1,
+            nesting,
+            parameters: 0,
+        },
+        imposer: None,
     }
 }

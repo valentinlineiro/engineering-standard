@@ -25,6 +25,7 @@ mod recognition;
 mod scopes;
 mod shapes;
 mod signatures;
+mod sweep;
 mod syntax;
 mod tokens;
 mod type_tests;

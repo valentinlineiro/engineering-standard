@@ -156,3 +156,10 @@ fn shouldPassParametersWhenClosureIsBorrowedOrWrapped() {
     );
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldReportNestingWhenNoFunctionIsAround() {
+    let expected = vec!["line 2: nests 3 deep".to_string()];
+    let result = one("const A: u8 = {\n    while b { if c { loop {} } }\n    0\n};\n");
+    assert_eq!(result, expected);
+}
