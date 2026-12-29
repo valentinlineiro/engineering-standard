@@ -5,6 +5,7 @@ const SHORT_COMMIT: usize = 7;
 const MESSAGE: &str = "(commit message)";
 
 /// A secret the scanner found. The fingerprint is the SHA-256 of its value.
+#[derive(Debug, PartialEq)]
 pub struct Leak {
     pub kind: String,
     pub path: Option<String>,
