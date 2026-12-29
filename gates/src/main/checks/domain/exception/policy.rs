@@ -2,13 +2,20 @@
 pub enum Policy {
     /// A path and the digest of its content, with no expiry.
     NoDate,
+    /// The SHA-256 of a secret's value, with no expiry.
+    Secret,
 }
 
 /// Git names content by a SHA-1 or a SHA-256.
 const DIGEST_DIGITS: [usize; 2] = [40, 64];
+const SHA_256_DIGITS: usize = 64;
 
 pub fn policy(rule: &str) -> Option<Policy> {
-    (rule == "SEC-14").then_some(Policy::NoDate)
+    match rule {
+        "SEC-1" => Some(Policy::Secret),
+        "SEC-14" => Some(Policy::NoDate),
+        _ => None,
+    }
 }
 
 impl Policy {
@@ -17,6 +24,7 @@ impl Policy {
             Policy::NoDate => subject
                 .rsplit_once(' ')
                 .is_some_and(|(path, digest)| is_of_content(Named { path, digest })),
+            Policy::Secret => subject.len() == SHA_256_DIGITS && is_hexadecimal(subject),
         }
     }
 }
@@ -28,6 +36,9 @@ struct Named<'held> {
 
 fn is_of_content(named: Named<'_>) -> bool {
     let Named { path, digest } = named;
-    let digits = digest.chars().all(|digit| digit.is_ascii_hexdigit());
-    !path.is_empty() && digits && DIGEST_DIGITS.contains(&digest.len())
+    !path.is_empty() && is_hexadecimal(digest) && DIGEST_DIGITS.contains(&digest.len())
+}
+
+fn is_hexadecimal(text: &str) -> bool {
+    text.chars().all(|digit| digit.is_ascii_hexdigit())
 }
