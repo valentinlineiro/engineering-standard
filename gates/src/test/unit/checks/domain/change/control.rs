@@ -10,6 +10,7 @@ fn touching(path: &str) -> Change {
             "gates/".to_string(),
             "journeys".to_string(),
         ],
+        sizes: Vec::new(),
     })
 }
 
@@ -32,6 +33,7 @@ fn unlisted() -> Change {
         paths: Vec::new(),
         records: Vec::new(),
         control: Vec::new(),
+        sizes: Vec::new(),
     })
 }
 

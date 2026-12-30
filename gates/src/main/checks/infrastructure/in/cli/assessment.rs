@@ -13,16 +13,21 @@ const COUNTED: [Status; 5] = [
     Status::NotAssessed,
 ];
 
-/// `run --phase <phase> [--base <rev>]`.
+/// `run --phase <phase> [--base <rev> [--triggered <seconds>]]`.
 pub fn asked(words: &[&str]) -> Option<Asked> {
-    let (phase, base) = match words {
-        ["run", "--phase", phase] => (phase, None),
-        ["run", "--phase", phase, "--base", base] => (phase, Some(base.to_string())),
+    let ["run", "--phase", phase, rest @ ..] = words else {
+        return None;
+    };
+    let (base, triggered) = match rest {
+        [] => (None, None),
+        ["--base", base] => (Some(base), None),
+        ["--base", base, "--triggered", at] => (Some(base), Some(at.parse().ok()?)),
         _ => return None,
     };
     PHASES.contains(phase).then(|| Asked {
         phase: phase.to_string(),
-        base,
+        base: base.map(|base| base.to_string()),
+        triggered,
     })
 }
 

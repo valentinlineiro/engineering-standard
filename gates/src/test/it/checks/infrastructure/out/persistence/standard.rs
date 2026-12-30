@@ -5,6 +5,7 @@ use gate::checks::infrastructure::out::persistence::GitStandard;
 fn asked() -> Asked {
     Asked {
         phase: "pr".to_string(),
+        triggered: None,
         base: Some("base".to_string()),
     }
 }

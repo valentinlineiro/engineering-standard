@@ -1,6 +1,9 @@
 mod control;
 mod immutable;
 mod intent;
+mod size;
+
+pub use size::Size;
 
 use super::shared::{Finding, Report, Violation, is_source};
 
@@ -14,6 +17,7 @@ pub struct Parts {
     pub paths: Vec<String>,
     pub records: Vec<Record>,
     pub control: Vec<String>,
+    pub sizes: Vec<Size>,
 }
 
 pub struct Change {
@@ -29,6 +33,13 @@ impl Change {
         let violations = [immutable::check(&self.parts), intent::check(&self.parts)];
         Report {
             violations: violations.concat(),
+        }
+    }
+
+    /// The violations of the size limit.
+    pub fn oversize(&self) -> Report {
+        Report {
+            violations: size::check(&self.parts),
         }
     }
 

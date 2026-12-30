@@ -1,5 +1,5 @@
 use gate::checks::application::changes::Changes;
-use gate::checks::domain::change::Change;
+use gate::checks::domain::change::{Change, Parts, Size};
 use gate::checks::domain::shared::ReadError;
 
 pub struct UnreadableChanges;
@@ -9,5 +9,24 @@ impl Changes for UnreadableChanges {
         Err(ReadError {
             message: "boom".to_string(),
         })
+    }
+}
+
+/// A change of which only the size of each file is stated.
+pub struct StatedChanges(pub Vec<(String, usize)>);
+
+impl Changes for StatedChanges {
+    fn since(&self, _base: &str) -> Result<Change, ReadError> {
+        let sizes = self.0.iter().map(|(path, lines)| Size {
+            path: path.clone(),
+            lines: *lines,
+            added: false,
+        });
+        Ok(Change::new(Parts {
+            paths: Vec::new(),
+            records: Vec::new(),
+            control: Vec::new(),
+            sizes: sizes.collect(),
+        }))
     }
 }

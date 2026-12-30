@@ -5,8 +5,10 @@ use super::process::fed;
 use crate::checks::application::formatter::Formatter;
 use crate::checks::domain::product::Unit;
 use crate::checks::domain::shared::{ReadError, unreadable};
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::thread::{available_parallelism, scope};
 
 /// The only configuration of the formatter that counts: a control path.
 const CONFIGS: [&str; 2] = [":rustfmt.toml", ":.rustfmt.toml"];
@@ -73,19 +75,53 @@ impl Rustfmt {
     }
 }
 
-impl Formatter for Rustfmt {
-    fn unformatted(&self, units: &[Unit]) -> Result<Vec<String>, ReadError> {
-        let config = self.config()?;
+/// The units one thread formats.
+struct Share<'held> {
+    units: &'held [&'held Unit],
+    config: &'held Path,
+}
+
+impl Rustfmt {
+    fn unformatted_of(&self, share: Share<'_>) -> Result<Vec<String>, ReadError> {
+        let Share { units, config } = share;
         let mut found = Vec::new();
-        for unit in units.iter().filter(|unit| !unit.facts.form.shape.broken) {
-            if self.changes(Formatted {
-                unit,
-                config: &config,
-            })? {
+        for unit in units {
+            if self.changes(Formatted { unit, config })? {
                 found.push(unit.path.clone());
             }
         }
-        let _ = std::fs::remove_file(config);
         Ok(found)
+    }
+
+    /// One process for each unit, as many at once as the machine runs.
+    fn formatted(&self, asked: Share<'_>) -> Result<Vec<String>, ReadError> {
+        let Share { units, config } = asked;
+        let threads = available_parallelism().map_or(1, NonZeroUsize::get);
+        let size = units.len().div_ceil(threads).max(1);
+        scope(|scope| {
+            let shares = units.chunks(size).map(|units| Share { units, config });
+            let workers: Vec<_> = shares
+                .map(|share| scope.spawn(|| self.unformatted_of(share)))
+                .collect();
+            let joined = workers.into_iter().map(|worker| {
+                let stopped = |_| Err(unreadable("a formatter thread stopped"));
+                worker.join().unwrap_or_else(stopped)
+            });
+            let found: Result<Vec<_>, _> = joined.collect();
+            found.map(|found| found.concat())
+        })
+    }
+}
+
+impl Formatter for Rustfmt {
+    fn unformatted(&self, units: &[Unit]) -> Result<Vec<String>, ReadError> {
+        let config = self.config()?;
+        let whole = units.iter().filter(|unit| !unit.facts.form.shape.broken);
+        let found = self.formatted(Share {
+            units: &whole.collect::<Vec<_>>(),
+            config: &config,
+        });
+        let _ = std::fs::remove_file(config);
+        found
     }
 }

@@ -6,6 +6,7 @@ fn touching(paths: &[&str]) -> Change {
         paths: paths.iter().map(|path| path.to_string()).collect(),
         records: Vec::new(),
         control: Vec::new(),
+        sizes: Vec::new(),
     })
 }
 

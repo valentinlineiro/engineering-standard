@@ -1,5 +1,6 @@
 pub mod change;
 pub mod contents;
+pub mod cost;
 pub mod coverage;
 pub mod exception;
 pub mod product;

@@ -4,6 +4,7 @@ use crate::clock::FixedClock;
 use crate::rulebook::HookRulebook;
 use crate::scanner::SilentScanner;
 use crate::scratch::{history, tree};
+use crate::stated::Stated;
 use gate::checks::application::rulebook::{Asked, Rulebook};
 use gate::checks::application::run_phase::{Code, RunPhase, Sources};
 use gate::checks::application::scanner::Scanner;
@@ -80,22 +81,38 @@ impl Case {
     /// What the gate says of the rule on a repository made of the fixture.
     fn judged(&self, folder: &Path) -> Vec<Line> {
         let changed = folder.join("before").is_dir();
+        let stated = Stated::read(folder);
         let root = if changed {
             history(&self.name)
         } else {
             tree(&self.name)
         };
-        let asked = Asked {
-            phase: "hook".to_string(),
-            base: changed.then(|| "base".to_string()),
-        };
-        let run = RunPhase::new(sources(Judged {
+        let asked = hooked(Based {
+            base: changed || stated.sizes.is_some(),
+            triggered: stated.clock.is_some(),
+        });
+        let measured = stated.sources(sources(Judged {
             root: root.clone(),
             rule: &self.rule,
         }));
-        let lines = run.run(&asked);
+        let lines = RunPhase::new(measured).run(&asked);
         discard(&root);
         lines.unwrap_or_else(|error| panic!("{}: {}", self.name, error.message))
+    }
+}
+
+/// Whether the run has a base to compare with and a trigger time.
+struct Based {
+    base: bool,
+    triggered: bool,
+}
+
+fn hooked(based: Based) -> Asked {
+    let Based { base, triggered } = based;
+    Asked {
+        phase: "hook".to_string(),
+        base: base.then(|| "base".to_string()),
+        triggered: triggered.then_some(0),
     }
 }
 
@@ -149,6 +166,7 @@ fn checked() -> Vec<String> {
     let asked = Asked {
         phase: "hook".to_string(),
         base: None,
+        triggered: None,
     };
     let book = GitStandard::new(repository).book(&asked).expect("rules");
     let pending: Vec<String> = book.pending.into_iter().map(|entry| entry.id).collect();

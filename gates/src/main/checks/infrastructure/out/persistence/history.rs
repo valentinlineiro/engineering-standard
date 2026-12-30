@@ -1,4 +1,5 @@
 use super::git::Git;
+use super::sizes::{Since, sizes};
 use crate::checks::application::changes::Changes;
 use crate::checks::domain::change::{Change, Parts, Record};
 use crate::checks::domain::shared::{ReadError, is_record};
@@ -75,6 +76,10 @@ impl Changes for GitHistory {
             paths: self.paths(commit)?,
             records: self.records(commit)?,
             control: self.control(commit)?,
+            sizes: sizes(Since {
+                git: self.git(),
+                commit,
+            })?,
         };
         Ok(Change::new(parts))
     }

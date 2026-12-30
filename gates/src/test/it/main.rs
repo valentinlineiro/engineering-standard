@@ -1,3 +1,5 @@
+#[path = "../doubles/changes.rs"]
+mod changes;
 mod checks;
 #[path = "../doubles/clock.rs"]
 mod clock;
@@ -11,3 +13,5 @@ mod rulebook;
 mod scanner;
 #[path = "../kit/scratch.rs"]
 mod scratch;
+#[path = "../kit/stated.rs"]
+mod stated;

@@ -1,6 +1,7 @@
 mod contents;
 
 mod history;
+mod sizes;
 mod standard;
 
 use gate::checks::domain::snapshot::{Parts, Snapshot, Violation};

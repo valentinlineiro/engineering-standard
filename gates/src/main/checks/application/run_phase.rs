@@ -6,6 +6,7 @@ use super::parser::Parser;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
 use super::scanner::Scanner;
+use super::timed::{Span, Triggered, hook_timed, run_timed};
 use crate::checks::domain::change::Change;
 use crate::checks::domain::contents::binaries;
 use crate::checks::domain::coverage::assess::{Evidence, Line, Ran, assess};
@@ -16,6 +17,7 @@ use crate::checks::domain::shared::{ReadError, borrowed};
 const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9"];
 const CHANGE: &[&str] = &["DOC-5", "DOC-8"];
 const CONTROL: &[&str] = &["CTL-1"];
+const SIZE: &[&str] = &["FLOW-1"];
 const CONTENTS: &[&str] = &["SEC-14"];
 const SECRETS: &[&str] = &["SEC-1"];
 
@@ -59,14 +61,28 @@ impl RunPhase {
         }))
     }
 
+    /// Every group, then how long they and the whole run took.
     fn ran(&self, asked: &Asked) -> Vec<Ran> {
+        let started = self.sources.clock.now();
+        let mut ran = self.held();
+        let ended = self.sources.clock.now();
+        ran.push(hook_timed(Span { started, ended }));
+        ran.extend(self.changed(asked));
+        ran.push(run_timed(Triggered {
+            at: asked.triggered,
+            verdict: self.sources.clock.now(),
+        }));
+        ran
+    }
+
+    /// The rules judged on what the repository holds.
+    fn held(&self) -> Vec<Ran> {
         let snapshot = self.sources.code.repository.snapshot();
         let documentation = Ran {
             rules: DOCUMENTATION,
             outcome: snapshot.map(|found| found.check()),
         };
         let mut ran = vec![documentation, self.contents(), self.secrets()];
-        ran.extend(self.changed(asked));
         ran.extend(check_files(&self.sources.code));
         ran
     }
@@ -81,9 +97,13 @@ impl RunPhase {
         };
         let control = Ran {
             rules: CONTROL,
-            outcome: change.map(Change::escalations),
+            outcome: change.clone().map(Change::escalations),
         };
-        vec![immutable, control]
+        let size = Ran {
+            rules: SIZE,
+            outcome: change.map(Change::oversize),
+        };
+        vec![immutable, control, size]
     }
 
     fn contents(&self) -> Ran {

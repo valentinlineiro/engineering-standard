@@ -25,6 +25,7 @@ fn changed(record: Record) -> Change {
         paths: Vec::new(),
         records: vec![record],
         control: Vec::new(),
+        sizes: Vec::new(),
     })
 }
 
@@ -103,6 +104,7 @@ fn checked(edit: Edit<'_>) -> Vec<String> {
         paths: Vec::new(),
         records: vec![record],
         control: Vec::new(),
+        sizes: Vec::new(),
     });
     messages(change.check().violations)
 }

@@ -9,10 +9,12 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   gates:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -35,6 +37,11 @@ jobs:
       - if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: cargo run --release --manifest-path gates/Cargo.toml --locked -- run --phase pr --base "origin/$BASE_REF"
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          started=$(gh api "$RUN" --jq .run_started_at)
+          triggered=$(date -d "$started" +%s)
+          cargo run --release --manifest-path gates/Cargo.toml --locked -- run --phase pr --base "refs/remotes/origin/$BASE_REF" --triggered "$triggered"
       - if: github.event_name == 'push'
         run: cargo run --release --manifest-path gates/Cargo.toml --locked -- run --phase hook

@@ -1,5 +1,6 @@
 mod change;
 mod contents;
+mod cost;
 mod coverage;
 mod exception;
 pub(crate) mod product;
