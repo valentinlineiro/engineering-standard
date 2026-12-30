@@ -4,7 +4,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here. Wh
 
 ## Words
 
-- A **change record** is one file that a change adds under `changes/`. It holds the fields below and is not a `.md` file.
+- A **change record** is one file that a change adds under `changes/`. It is one JSON object that holds the fields below, and is not a `.md` file.
 - A **source** is where the request can be read: an issue, a message, a defect report, written or approved as written by the human and not edited by a run since; a rule that fails; or an entry of the [incident](operation.md) or [vulnerability](security.md) register. It is marked `defect` when it reports behaviour that passed verification and is wrong, and always when it is an entry.
 - A **done criterion** is one observable statement that must hold for the request to be met.
 - **Evidence** is a test, by file and title, or a rule id, that passed in this run; or a path the change touches, which the judge reads. The record itself is not evidence, nor is a LOOP or JDG rule. A criterion that only an end to end test proves names that test's path.
@@ -19,6 +19,21 @@ Part of the [engineering constitution](rules.md); its conventions apply here. Wh
 | replaces | one line per test or fixture of the trace that the change moves or retires: old and new, or old and nothing |
 | lesson | only for a change [FLOW-4](flow.md) asks it of |
 | decision | only for a change that CTL-1 escalates: the decision of intent needed |
+
+```json
+{
+  "source": { "ref": "#63", "defect": false },
+  "asked": "Check the form of the change record",
+  "done": [{ "criterion": "A change without a record fails", "evidence": "src/test/record failsWhenThereIsNoRecord" }],
+  "scope": ["gates/", "pending-rules"],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "Records are JSON"
+}
+```
+
+`source`, `asked`, `done` and `scope` are required and the others may be left out; `defect` left out is false. A field not shown here, a value of another kind than the one shown, or a key written twice is an error. In `scope` a path covers itself, and one ending in `/` covers everything under it.
 
 A run resumes an unmerged change from its record: a criterion without evidence is what is left.
 

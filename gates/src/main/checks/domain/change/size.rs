@@ -1,9 +1,7 @@
-use super::{Finding, Parts, Violation};
+use super::{Finding, Parts, Violation, is_declaration};
 
 const LIMIT: usize = 1000;
 const LISTS: [&str; 2] = ["pending-rules", "exceptions"];
-const RECORDS: &str = "changes/";
-const MARKDOWN: &str = ".md";
 
 /// The lines a change adds and removes in one file.
 pub struct Size {
@@ -14,7 +12,7 @@ pub struct Size {
 }
 
 fn is_under_records(size: &Size) -> bool {
-    size.added && size.path.starts_with(RECORDS) && !size.path.ends_with(MARKDOWN)
+    size.added && is_declaration(&size.path)
 }
 
 /// The change record: the one file the change adds under `changes/`. With more

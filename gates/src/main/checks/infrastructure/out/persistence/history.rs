@@ -1,7 +1,8 @@
+use super::declarations::added;
 use super::git::Git;
 use super::sizes::{Since, sizes};
 use crate::checks::application::changes::Changes;
-use crate::checks::domain::change::{Change, Parts, Record};
+use crate::checks::domain::change::{Change, Parts, Record, Records};
 use crate::checks::domain::shared::{ReadError, is_record};
 use std::path::PathBuf;
 
@@ -74,7 +75,13 @@ impl Changes for GitHistory {
         let commit = commit.as_str();
         let parts = Parts {
             paths: self.paths(commit)?,
-            records: self.records(commit)?,
+            records: Records {
+                decisions: self.records(commit)?,
+                declarations: added(Since {
+                    git: self.git(),
+                    commit,
+                })?,
+            },
             control: self.control(commit)?,
             sizes: sizes(Since {
                 git: self.git(),

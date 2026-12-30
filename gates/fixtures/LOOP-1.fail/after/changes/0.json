@@ -1,0 +1,6 @@
+{
+  "source": { "ref": "#1", "defect": false },
+  "asked": "Say even more",
+  "done": [{ "criterion": "The page says more", "evidence": "docs/a.md" }],
+  "scope": ["docs/"]
+}

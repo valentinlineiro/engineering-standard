@@ -31,6 +31,34 @@ pub fn history(fixture: &str) -> PathBuf {
     root
 }
 
+const OLD: &str = "{\n\"a\": 1,\n\"b\": 2,\n\"c\": 3,\n\"d\": 4,\n\"e\": 5\n}\n";
+
+/// A repository whose base lists a control path and holds `old.json`, with an
+/// empty `changes/` for the change to fill.
+pub fn based(name: &str) -> PathBuf {
+    let root = empty(name);
+    fs::write(root.join("control-paths"), "gates/\n").expect("control paths");
+    fs::write(root.join("old.json"), OLD).expect("old file");
+    committed(&root);
+    git(Run {
+        root: &root,
+        arguments: &["tag", "base"],
+    });
+    fs::create_dir_all(root.join("changes")).expect("records folder");
+    root
+}
+
+pub fn committed(root: &Path) {
+    git(Run {
+        root,
+        arguments: &["add", "-A"],
+    });
+    git(Run {
+        root,
+        arguments: &["commit", "-qm", "state"],
+    });
+}
+
 /// One commit holding the fixture as it is.
 pub fn tree(fixture: &str) -> PathBuf {
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");

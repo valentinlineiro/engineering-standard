@@ -1,10 +1,10 @@
 use crate::kit::messages;
-use gate::checks::domain::change::{Change, Parts};
+use gate::checks::domain::change::{Change, Parts, Records};
 
 fn touching(paths: &[&str]) -> Change {
     Change::new(Parts {
         paths: paths.iter().map(|path| path.to_string()).collect(),
-        records: Vec::new(),
+        records: Records::default(),
         control: Vec::new(),
         sizes: Vec::new(),
     })

@@ -1,5 +1,5 @@
 use crate::kit::messages;
-use gate::checks::domain::change::{Change, Parts, Size};
+use gate::checks::domain::change::{Change, Parts, Records, Size};
 
 fn changing(sizes: &[(&str, usize)]) -> Change {
     let sizes = sizes.iter().map(|&(path, lines)| Size {
@@ -13,7 +13,7 @@ fn changing(sizes: &[(&str, usize)]) -> Change {
 fn sized(sizes: Vec<Size>) -> Change {
     Change::new(Parts {
         paths: Vec::new(),
-        records: Vec::new(),
+        records: Records::default(),
         control: Vec::new(),
         sizes,
     })

@@ -1,4 +1,6 @@
 mod contents;
+mod declaration;
+mod declarations;
 pub(super) mod git;
 mod history;
 pub mod markdown;
@@ -6,6 +8,7 @@ mod sizes;
 mod standard;
 pub mod tables;
 
+pub use declaration::declaration;
 pub use history::GitHistory;
 pub use standard::GitStandard;
 
