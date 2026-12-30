@@ -4,10 +4,10 @@ mod immutable;
 mod intent;
 mod size;
 
-pub use declared::Declaration;
+pub use declared::{Declaration, Recorded};
 pub use size::Size;
 
-use super::shared::{Finding, ReadError, Report, Violation, is_declaration, is_source};
+use super::shared::{Finding, Report, Violation, is_declaration, is_source};
 
 pub struct Record {
     pub path: String,
@@ -59,15 +59,7 @@ impl Change {
         }
     }
 
-    /// The violations of the change record's form.
-    pub fn declared(&self) -> Report {
-        Report {
-            violations: declared::check(&self.parts),
-        }
-    }
-
-    pub fn strays(&self) -> Result<Report, ReadError> {
-        let violations = declared::strays(&self.parts)?;
-        Ok(Report { violations })
+    pub fn recorded(&self) -> Recorded<'_> {
+        Recorded::new(&self.parts)
     }
 }

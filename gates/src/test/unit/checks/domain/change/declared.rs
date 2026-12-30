@@ -47,18 +47,18 @@ fn change(touching: Touching) -> Change {
 fn declared(declarations: Vec<Declaration>) -> Vec<String> {
     let path = "docs/a.md";
     let change = change(Touching { path, declarations });
-    messages(change.declared().violations)
+    messages(change.recorded().form().violations)
 }
 
 fn escalated(declarations: Vec<Declaration>) -> Vec<String> {
     let path = "gates/a.rs";
     let change = change(Touching { path, declarations });
-    messages(change.declared().violations)
+    messages(change.recorded().form().violations)
 }
 
 fn strays(path: &'static str) -> Vec<String> {
     let declarations = vec![record()];
-    let report = change(Touching { path, declarations }).strays();
+    let report = change(Touching { path, declarations }).recorded().scope();
     let violations = report.expect("a record states a scope").violations;
     violations.into_iter().map(|found| found.path).collect()
 }
@@ -119,11 +119,15 @@ fn shouldReportNothingWhenTheFileIsUnderTheScope() {
     assert_eq!(result, expected);
 }
 
+fn is_scope_unassessed(declarations: Vec<Declaration>) -> bool {
+    let path = "docs/a.md";
+    let change = change(Touching { path, declarations });
+    change.recorded().scope().is_err()
+}
+
 #[test]
 fn shouldNotAssessTheScopeWhenThereIsNoRecord() {
-    let path = "docs/a.md";
-    let declarations = Vec::new();
     let expected = true;
-    let result = change(Touching { path, declarations }).strays().is_err();
+    let result = is_scope_unassessed(Vec::new());
     assert_eq!(result, expected);
 }

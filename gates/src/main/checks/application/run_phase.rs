@@ -24,16 +24,16 @@ const CONTENTS: &[&str] = &["SEC-14"];
 const SECRETS: &[&str] = &["SEC-1"];
 
 /// The rules judged on what the change record states.
-fn stated(change: Result<&Change, ReadError>) -> [Ran; 2] {
+fn stated(change: Result<&Change, ReadError>) -> Vec<Ran> {
     let form = Ran {
         rules: RECORD,
-        outcome: change.clone().map(Change::declared),
+        outcome: change.clone().map(|found| found.recorded().form()),
     };
     let scope = Ran {
         rules: SCOPE,
-        outcome: change.and_then(Change::strays),
+        outcome: change.and_then(|found| found.recorded().scope()),
     };
-    [form, scope]
+    vec![form, scope]
 }
 
 pub struct Sources {
