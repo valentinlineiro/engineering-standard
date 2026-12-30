@@ -5,7 +5,7 @@ use super::syntax::{Source, descendants};
 use crate::checks::domain::shared::{ReadError, unreadable};
 use std::collections::HashMap;
 use std::ops::Range;
-use std::sync::{Arc, LazyLock, Mutex, PoisonError};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 use tree_sitter::{Node, Query, QueryCursor, StreamingIterator};
 
 pub(super) struct Captured<'tree> {
@@ -51,14 +51,22 @@ pub(super) fn captured<'tree>(asked: Searched<'tree>) -> Result<Vec<Captured<'tr
 static COMPILED: LazyLock<Mutex<HashMap<String, Arc<Query>>>> = LazyLock::new(Mutex::default);
 
 fn compiled(written: &str) -> Result<Arc<Query>, ReadError> {
-    let mut kept = COMPILED.lock().unwrap_or_else(PoisonError::into_inner);
-    if let Some(query) = kept.get(written) {
+    let mut queries = kept();
+    if let Some(query) = queries.get(written) {
         return Ok(Arc::clone(query));
     }
-    let language = tree_sitter_rust::LANGUAGE.into();
-    let query = Arc::new(Query::new(&language, written).map_err(unreadable)?);
-    kept.insert(written.to_string(), Arc::clone(&query));
+    let query = Arc::new(built(written)?);
+    queries.insert(written.to_string(), Arc::clone(&query));
     Ok(query)
+}
+
+/// The compiled queries: a thread that stopped left nothing half written.
+fn kept() -> MutexGuard<'static, HashMap<String, Arc<Query>>> {
+    COMPILED.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn built(written: &str) -> Result<Query, ReadError> {
+    Query::new(&tree_sitter_rust::LANGUAGE.into(), written).map_err(unreadable)
 }
 
 struct Running<'query, 'tree> {
