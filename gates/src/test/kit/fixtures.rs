@@ -1,10 +1,10 @@
 //! Every checked A and B rule, judged on its `.pass` and `.fail` fixtures.
 
-use crate::changes::StatedChanges;
-use crate::clock::{FixedClock, StatedClock};
+use crate::clock::FixedClock;
 use crate::rulebook::HookRulebook;
 use crate::scanner::SilentScanner;
 use crate::scratch::{history, tree};
+use crate::stated::Stated;
 use gate::checks::application::rulebook::{Asked, Rulebook};
 use gate::checks::application::run_phase::{Code, RunPhase, Sources};
 use gate::checks::application::scanner::Scanner;
@@ -87,11 +87,10 @@ impl Case {
         } else {
             tree(&self.name)
         };
-        let asked = Asked {
-            phase: "hook".to_string(),
-            base: (changed || stated.sizes.is_some()).then(|| "base".to_string()),
-            triggered: stated.clock.is_some().then_some(0),
-        };
+        let asked = hooked(Based {
+            base: changed || stated.sizes.is_some(),
+            triggered: stated.clock.is_some(),
+        });
         let measured = stated.sources(sources(Judged {
             root: root.clone(),
             rule: &self.rule,
@@ -103,35 +102,18 @@ impl Case {
     }
 }
 
-/// The values a fixture states instead of making them: the lines of each file
-/// in `sizes`, the moments the clock reads in `clock`.
-struct Stated {
-    sizes: Option<String>,
-    clock: Option<String>,
+/// Whether the run has a base to compare with and a trigger time.
+struct Based {
+    base: bool,
+    triggered: bool,
 }
 
-impl Stated {
-    fn read(folder: &Path) -> Self {
-        Self {
-            sizes: fs::read_to_string(folder.join("sizes")).ok(),
-            clock: fs::read_to_string(folder.join("clock")).ok(),
-        }
-    }
-
-    fn sources(&self, mut sources: Sources) -> Sources {
-        if let Some(sizes) = &self.sizes {
-            let sizes = sizes.lines().map(|line| {
-                let (lines, path) = line.split_once(' ').expect("lines and path");
-                (path.to_string(), lines.parse().expect("lines"))
-            });
-            sources.changes = Box::new(StatedChanges(sizes.collect()));
-        }
-        if let Some(clock) = &self.clock {
-            let moments = clock.lines().map(|line| line.parse().expect("seconds"));
-            let moments: Vec<u64> = moments.collect();
-            sources.clock = Box::new(StatedClock::of(&moments));
-        }
-        sources
+fn hooked(based: Based) -> Asked {
+    let Based { base, triggered } = based;
+    Asked {
+        phase: "hook".to_string(),
+        base: base.then(|| "base".to_string()),
+        triggered: triggered.then_some(0),
     }
 }
 

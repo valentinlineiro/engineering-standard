@@ -13,3 +13,5 @@ mod rulebook;
 mod scanner;
 #[path = "../kit/scratch.rs"]
 mod scratch;
+#[path = "../kit/stated.rs"]
+mod stated;

@@ -2,7 +2,7 @@ use crate::scratch::{Run, empty, git};
 use gate::checks::application::changes::Changes;
 use gate::checks::infrastructure::out::persistence::GitHistory;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 fn lines(count: usize) -> String {
     (0..count)
@@ -21,25 +21,75 @@ fn committed(root: &Path) {
     });
 }
 
-#[test]
-fn shouldCountLinesDeletionsAndMovesWhenAChangeIsMeasured() {
+/// A file of the scratch repository and what it holds.
+struct Held {
+    path: &'static str,
+    text: String,
+}
+
+impl Held {
+    fn written(&self, root: &Path) {
+        fs::write(root.join(self.path), &self.text).expect("file");
+    }
+}
+
+/// An edited, a moved and a deleted file on the base.
+fn based() -> PathBuf {
     let root = empty("sizes");
-    let write = |path: &str, text: String| fs::write(root.join(path), text).expect("file");
-    write("edited", lines(3));
-    write("moved", lines(5));
-    write("deleted", lines(50));
+    let edited = Held {
+        path: "edited",
+        text: lines(3),
+    };
+    let moved = Held {
+        path: "moved",
+        text: lines(5),
+    };
+    let deleted = Held {
+        path: "deleted",
+        text: lines(50),
+    };
+    [edited, moved, deleted]
+        .iter()
+        .for_each(|file| file.written(&root));
     committed(&root);
     git(Run {
         root: &root,
         arguments: &["tag", "base"],
     });
-    write("edited", lines(3).replace("line 1", "other"));
+    root
+}
+
+/// One line changed, a move, a deletion, a new file, a lock and a binary.
+fn changed() -> PathBuf {
+    let root = based();
+    let edited = Held {
+        path: "edited",
+        text: lines(3).replace("line 1", "other"),
+    };
+    let added = Held {
+        path: "added",
+        text: lines(1000),
+    };
+    let lock = Held {
+        path: "Cargo.lock",
+        text: "locked\n".repeat(70),
+    };
+    let binary = Held {
+        path: "binary",
+        text: "a\0b".to_string(),
+    };
+    [edited, added, lock, binary]
+        .iter()
+        .for_each(|file| file.written(&root));
     fs::rename(root.join("moved"), root.join("elsewhere")).expect("rename");
     fs::remove_file(root.join("deleted")).expect("remove");
-    write("added", lines(1000));
-    write("Cargo.lock", "locked\n".repeat(70));
-    write("binary", "a\0b".to_string());
     committed(&root);
+    root
+}
+
+#[test]
+fn shouldCountLinesDeletionsAndMovesWhenAChangeIsMeasured() {
+    let root = changed();
     let change = GitHistory::new(root.clone())
         .since("base")
         .expect("history");

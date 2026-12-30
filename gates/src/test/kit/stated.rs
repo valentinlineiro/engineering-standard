@@ -1,0 +1,53 @@
+//! The values a fixture states instead of making them: the lines of each file
+//! in `sizes`, the moments the clock reads in `clock`.
+
+use crate::changes::StatedChanges;
+use crate::clock::StatedClock;
+use gate::checks::application::run_phase::Sources;
+use std::fs;
+use std::path::Path;
+
+pub struct Stated {
+    pub sizes: Option<String>,
+    pub clock: Option<String>,
+}
+
+impl Stated {
+    pub fn read(folder: &Path) -> Self {
+        Self {
+            sizes: fs::read_to_string(folder.join("sizes")).ok(),
+            clock: fs::read_to_string(folder.join("clock")).ok(),
+        }
+    }
+
+    /// The sources with what the fixture states in place of what is measured.
+    pub fn sources(&self, sources: Sources) -> Sources {
+        self.timed(self.sized(sources))
+    }
+
+    fn sized(&self, sources: Sources) -> Sources {
+        let Some(sizes) = &self.sizes else {
+            return sources;
+        };
+        let sizes = sizes.lines().map(|line| {
+            let (lines, path) = line.split_once(' ').expect("lines and path");
+            (path.to_string(), lines.parse().expect("lines"))
+        });
+        Sources {
+            changes: Box::new(StatedChanges(sizes.collect())),
+            ..sources
+        }
+    }
+
+    fn timed(&self, sources: Sources) -> Sources {
+        let Some(clock) = &self.clock else {
+            return sources;
+        };
+        let moments = clock.lines().map(|line| line.parse().expect("seconds"));
+        let moments: Vec<u64> = moments.collect();
+        Sources {
+            clock: Box::new(StatedClock::of(&moments)),
+            ..sources
+        }
+    }
+}

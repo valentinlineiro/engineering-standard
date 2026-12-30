@@ -14,6 +14,12 @@ fn changing(sizes: &[(&str, usize)]) -> Change {
     })
 }
 
+const UNCOUNTED: [(&str, usize); 3] = [
+    ("changes/63", 900),
+    ("pending-rules", 900),
+    ("exceptions", 900),
+];
+
 #[test]
 fn shouldReportNothingWhenTheSizeIsTheLimit() {
     let expected: Vec<String> = Vec::new();
@@ -39,12 +45,7 @@ fn shouldReportTheSizeWhenItIsOverTheLimit() {
 #[test]
 fn shouldNotCountWhenTheFileIsARecordOrAList() {
     let expected: Vec<String> = Vec::new();
-    let sizes = [
-        ("changes/63", 900),
-        ("pending-rules", 900),
-        ("exceptions", 900),
-    ];
-    let result = messages(changing(&sizes).oversize().violations);
+    let result = messages(changing(&UNCOUNTED).oversize().violations);
     assert_eq!(result, expected);
 }
 
