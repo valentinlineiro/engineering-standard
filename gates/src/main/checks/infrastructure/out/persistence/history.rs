@@ -66,13 +66,17 @@ impl GitHistory {
             let fault = "not a regular file";
             return Ok(unread(Unread { path, fault }));
         }
-        Ok(match self.git().text(format!("HEAD:{path}")) {
+        Ok(self.written(path))
+    }
+
+    fn written(&self, path: String) -> Declaration {
+        match self.git().text(format!("HEAD:{path}")) {
             Ok(text) => declaration(Source { path, text }),
             Err(_) => unread(Unread {
                 path,
                 fault: "cannot be read",
             }),
-        })
+        }
     }
 
     fn control(&self, commit: &str) -> Result<Vec<String>, ReadError> {

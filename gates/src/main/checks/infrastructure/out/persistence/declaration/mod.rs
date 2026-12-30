@@ -11,17 +11,14 @@ use serde_json::Value;
 
 pub fn declaration(source: Source) -> Declaration {
     let record: Value = serde_json::from_str(&source.text).unwrap_or_default();
-    if !record.is_object() {
-        return unread(Unread {
-            path: source.path,
-            fault: "not a JSON object",
-        });
-    }
-    if repeats_a_key(&source.text) {
-        return unread(Unread {
-            path: source.path,
-            fault: "a key is repeated",
-        });
+    let refused = if record.is_object() {
+        repeats_a_key(&source.text).then_some("a key is repeated")
+    } else {
+        Some("not a JSON object")
+    };
+    if let Some(fault) = refused {
+        let path = source.path;
+        return unread(Unread { path, fault });
     }
     Declaration {
         path: source.path,
