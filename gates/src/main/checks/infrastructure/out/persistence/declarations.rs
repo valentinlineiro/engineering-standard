@@ -1,16 +1,16 @@
 //! The change records a repository's head holds and its base does not.
 
-use super::super::git::Git;
-use super::super::markdown::Source;
-use super::super::sizes::Since;
-use super::{Unread, declaration, unread};
+use super::declaration::{Unread, declaration, unread};
+use super::git::Git;
+use super::markdown::Source;
+use super::sizes::Since;
 use crate::checks::domain::change::Declaration;
 use crate::checks::domain::shared::{ReadError, is_declaration};
 
 /// How git starts the mode of a file that is not a link or a submodule.
 const REGULAR: &str = "100";
 
-pub(in super::super) fn added(since: Since<'_>) -> Result<Vec<Declaration>, ReadError> {
+pub(super) fn added(since: Since<'_>) -> Result<Vec<Declaration>, ReadError> {
     let Since { git, commit } = since;
     let base = git.files(commit)?;
     let head = git.files("HEAD")?;
@@ -38,11 +38,13 @@ fn declared(held: Held<'_>) -> Result<Declaration, ReadError> {
 }
 
 fn written(held: Held<'_>) -> Declaration {
-    let Held { git, path } = held;
-    match git.text(format!("HEAD:{path}")) {
-        Ok(text) => declaration(Source { path, text }),
+    match held.git.text(format!("HEAD:{}", held.path)) {
+        Ok(text) => declaration(Source {
+            path: held.path,
+            text,
+        }),
         Err(_) => unread(Unread {
-            path,
+            path: held.path,
             fault: "cannot be read",
         }),
     }

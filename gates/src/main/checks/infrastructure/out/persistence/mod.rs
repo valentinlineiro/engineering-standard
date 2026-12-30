@@ -1,5 +1,6 @@
 mod contents;
 mod declaration;
+mod declarations;
 pub(super) mod git;
 mod history;
 pub mod markdown;

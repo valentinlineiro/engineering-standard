@@ -1,4 +1,4 @@
-use super::declaration::added;
+use super::declarations::added;
 use super::git::Git;
 use super::sizes::{Since, sizes};
 use crate::checks::application::changes::Changes;

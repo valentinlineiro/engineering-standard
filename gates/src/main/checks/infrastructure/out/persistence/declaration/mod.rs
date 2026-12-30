@@ -2,13 +2,11 @@
 
 mod fields;
 mod keys;
-mod read;
 
 use super::markdown::Source;
 use crate::checks::domain::change::Declaration;
 use fields::{mistyped, unknown};
 use keys::repeats_a_key;
-pub(super) use read::added;
 use serde_json::Value;
 
 pub fn declaration(source: Source) -> Declaration {
@@ -31,12 +29,12 @@ pub fn declaration(source: Source) -> Declaration {
 }
 
 /// A record nothing of which is taken, and why.
-struct Unread {
-    path: String,
-    fault: &'static str,
+pub(super) struct Unread {
+    pub(super) path: String,
+    pub(super) fault: &'static str,
 }
 
-fn unread(found: Unread) -> Declaration {
+pub(super) fn unread(found: Unread) -> Declaration {
     let Unread { path, fault } = found;
     Declaration {
         path,
