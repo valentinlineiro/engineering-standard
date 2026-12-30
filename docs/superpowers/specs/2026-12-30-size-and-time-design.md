@@ -19,7 +19,7 @@ The gate stops a change that is too large and a run that is too slow, with no hu
 
 ## Design
 
-**FLOW-1.** Size is added plus removed lines from the merge base, with rename detection: a deleted file is 1, a moved file its edited lines or 1. Not counted: files under `changes/`, `pending-rules`, `exceptions`, and the locks and generated files the adapter lists (today `gates/Cargo.lock`). Binary files have no lines. Over 1000 fails. No exception applies to it.
+**FLOW-1.** Size is added plus removed lines from the merge base, with rename detection: a deleted file is 1, a moved file its edited lines or 1. Not counted: the change record (the one file the change adds under `changes/`), `pending-rules`, `exceptions`, and the locks and generated files the adapter lists (today `gates/Cargo.lock`). Binary files have no lines. Over 1000 fails. No exception applies to it.
 
 **COST-7.** The gate times the checks whose rules are in `hook` while running `pr`. Over 10 s fails.
 
