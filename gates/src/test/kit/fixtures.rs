@@ -95,8 +95,7 @@ impl Case {
             root: root.clone(),
             rule: &self.rule,
         }));
-        let run = RunPhase::new(measured);
-        let lines = run.run(&asked);
+        let lines = RunPhase::new(measured).run(&asked);
         discard(&root);
         lines.unwrap_or_else(|error| panic!("{}: {}", self.name, error.message))
     }

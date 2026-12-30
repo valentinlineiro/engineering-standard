@@ -93,19 +93,33 @@ struct Measured {
     moments: &'static [u64],
 }
 
-fn measured(run: Measured) -> RunPhase {
+fn measured(run: Measured) -> Sources {
     let Measured { rule, moments } = run;
-    RunPhase::new(Sources {
+    Sources {
         clock: Box::new(StatedClock::of(moments)),
         ..sources(Box::new(HookRulebook(rule.to_string())))
-    })
+    }
 }
 
-fn triggered(at: Option<u64>) -> Asked {
+fn untriggered() -> Asked {
     Asked {
         phase: "hook".to_string(),
         base: None,
-        triggered: at,
+        triggered: None,
+    }
+}
+
+fn triggered_at_the_epoch() -> Asked {
+    Asked {
+        triggered: Some(0),
+        ..untriggered()
+    }
+}
+
+fn triggered_after_the_verdict() -> Asked {
+    Asked {
+        triggered: Some(10),
+        ..untriggered()
     }
 }
 
@@ -117,43 +131,51 @@ fn statuses(run: Result<Vec<Line>, ReadError>) -> Vec<Status> {
 #[test]
 fn shouldFailCost7WhenHookRulesAreOverTheLimit() {
     let expected = vec![Status::Fail];
-    let run = Measured {
-        rule: "COST-7",
-        moments: &[0, 11],
-    };
-    let result = statuses(measured(run).run(&triggered(None)));
+    let result = statuses(
+        RunPhase::new(measured(Measured {
+            rule: "COST-7",
+            moments: &[0, 11],
+        }))
+        .run(&untriggered()),
+    );
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldNotAssessCost8WhenNoTriggerTimeIsGiven() {
     let expected = vec![Status::NotAssessed];
-    let run = Measured {
-        rule: "COST-8",
-        moments: &[0],
-    };
-    let result = statuses(measured(run).run(&triggered(None)));
+    let result = statuses(
+        RunPhase::new(measured(Measured {
+            rule: "COST-8",
+            moments: &[0],
+        }))
+        .run(&untriggered()),
+    );
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldFailCost8WhenTheVerdictComesLateAfterTheTrigger() {
     let expected = vec![Status::Fail];
-    let run = Measured {
-        rule: "COST-8",
-        moments: &[600, 600, 601],
-    };
-    let result = statuses(measured(run).run(&triggered(Some(0))));
+    let result = statuses(
+        RunPhase::new(measured(Measured {
+            rule: "COST-8",
+            moments: &[600, 600, 601],
+        }))
+        .run(&triggered_at_the_epoch()),
+    );
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldNotAssessCost8WhenTheTriggerIsAfterTheVerdict() {
     let expected = vec![Status::NotAssessed];
-    let run = Measured {
-        rule: "COST-8",
-        moments: &[5],
-    };
-    let result = statuses(measured(run).run(&triggered(Some(10))));
+    let result = statuses(
+        RunPhase::new(measured(Measured {
+            rule: "COST-8",
+            moments: &[5],
+        }))
+        .run(&triggered_after_the_verdict()),
+    );
     assert_eq!(result, expected);
 }

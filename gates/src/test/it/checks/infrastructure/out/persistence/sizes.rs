@@ -33,9 +33,7 @@ impl Held {
     }
 }
 
-/// An edited, a moved and a deleted file on the base.
-fn based() -> PathBuf {
-    let root = empty("sizes");
+fn on_the_base() -> Vec<Held> {
     let edited = Held {
         path: "edited",
         text: lines(3),
@@ -48,20 +46,11 @@ fn based() -> PathBuf {
         path: "deleted",
         text: lines(50),
     };
-    [edited, moved, deleted]
-        .iter()
-        .for_each(|file| file.written(&root));
-    committed(&root);
-    git(Run {
-        root: &root,
-        arguments: &["tag", "base"],
-    });
-    root
+    vec![edited, moved, deleted]
 }
 
-/// One line changed, a move, a deletion, a new file, a lock and a binary.
-fn changed() -> PathBuf {
-    let root = based();
+/// A changed line, a new file, a lock and a binary.
+fn in_the_change() -> Vec<Held> {
     let edited = Held {
         path: "edited",
         text: lines(3).replace("line 1", "other"),
@@ -78,9 +67,24 @@ fn changed() -> PathBuf {
         path: "binary",
         text: "a\0b".to_string(),
     };
-    [edited, added, lock, binary]
-        .iter()
-        .for_each(|file| file.written(&root));
+    vec![edited, added, lock, binary]
+}
+
+fn based() -> PathBuf {
+    let root = empty("sizes");
+    on_the_base().iter().for_each(|file| file.written(&root));
+    committed(&root);
+    git(Run {
+        root: &root,
+        arguments: &["tag", "base"],
+    });
+    root
+}
+
+/// The base, then the change, with one file moved and one deleted.
+fn changed() -> PathBuf {
+    let root = based();
+    in_the_change().iter().for_each(|file| file.written(&root));
     fs::rename(root.join("moved"), root.join("elsewhere")).expect("rename");
     fs::remove_file(root.join("deleted")).expect("remove");
     committed(&root);
