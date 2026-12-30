@@ -5,20 +5,35 @@ fn changing(sizes: &[(&str, usize)]) -> Change {
     let sizes = sizes.iter().map(|&(path, lines)| Size {
         path: path.to_string(),
         lines,
+        added: true,
     });
+    sized(sizes.collect())
+}
+
+fn sized(sizes: Vec<Size>) -> Change {
     Change::new(Parts {
         paths: Vec::new(),
         records: Vec::new(),
         control: Vec::new(),
-        sizes: sizes.collect(),
+        sizes,
     })
 }
 
 const UNCOUNTED: [(&str, usize); 3] = [
-    ("changes/63", 900),
+    ("changes/63", 1900),
     ("pending-rules", 900),
     ("exceptions", 900),
 ];
+
+const TWO_RECORDS: [(&str, usize); 2] = [("changes/63", 600), ("changes/64", 600)];
+
+fn edited() -> Size {
+    Size {
+        path: "changes/63".to_string(),
+        lines: 1001,
+        added: false,
+    }
+}
 
 #[test]
 fn shouldReportNothingWhenTheSizeIsTheLimit() {
@@ -57,5 +72,19 @@ fn shouldCountWhenTheFileUnderChangesIsMarkdown() {
             .oversize()
             .violations,
     );
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldCountWhenMoreThanOneFileIsAddedUnderChanges() {
+    let expected = vec!["1200 lines, limit 1000"];
+    let result = messages(changing(&TWO_RECORDS).oversize().violations);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldCountWhenTheFileUnderChangesWasNotAdded() {
+    let expected = vec!["1001 lines, limit 1000"];
+    let result = messages(sized(vec![edited()]).oversize().violations);
     assert_eq!(result, expected);
 }

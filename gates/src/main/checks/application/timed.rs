@@ -8,16 +8,24 @@ use std::time::Duration;
 const HOOK_TIME: &[&str] = &["COST-7"];
 const RUN_TIME: &[&str] = &["COST-8"];
 
+/// The clock before and after the checks of `hook`.
+pub(super) struct Span {
+    pub(super) started: Duration,
+    pub(super) ended: Duration,
+}
+
 /// When the run was triggered, if its environment says, and its verdict's time.
 pub(super) struct Triggered {
     pub(super) at: Option<u64>,
     pub(super) verdict: Duration,
 }
 
-pub(super) fn hook_timed(taken: Duration) -> Ran {
+pub(super) fn hook_timed(span: Span) -> Ran {
+    let taken = span.ended.checked_sub(span.started);
+    let taken = taken.ok_or_else(|| unreadable("the clock went backwards"));
     Ran {
         rules: HOOK_TIME,
-        outcome: Ok(hook_time(taken)),
+        outcome: taken.map(hook_time),
     }
 }
 

@@ -20,6 +20,7 @@ impl Changes for StatedChanges {
         let sizes = self.0.iter().map(|(path, lines)| Size {
             path: path.clone(),
             lines: *lines,
+            added: false,
         });
         Ok(Change::new(Parts {
             paths: Vec::new(),

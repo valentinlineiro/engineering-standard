@@ -42,6 +42,6 @@ jobs:
         run: |
           started=$(gh api "$RUN" --jq .run_started_at)
           triggered=$(date -d "$started" +%s)
-          cargo run --release --manifest-path gates/Cargo.toml --locked -- run --phase pr --base "origin/$BASE_REF" --triggered "$triggered"
+          cargo run --release --manifest-path gates/Cargo.toml --locked -- run --phase pr --base "refs/remotes/origin/$BASE_REF" --triggered "$triggered"
       - if: github.event_name == 'push'
         run: cargo run --release --manifest-path gates/Cargo.toml --locked -- run --phase hook

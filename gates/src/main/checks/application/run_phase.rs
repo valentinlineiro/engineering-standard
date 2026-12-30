@@ -6,7 +6,7 @@ use super::parser::Parser;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
 use super::scanner::Scanner;
-use super::timed::{Triggered, hook_timed, run_timed};
+use super::timed::{Span, Triggered, hook_timed, run_timed};
 use crate::checks::domain::change::Change;
 use crate::checks::domain::contents::binaries;
 use crate::checks::domain::coverage::assess::{Evidence, Line, Ran, assess};
@@ -65,8 +65,8 @@ impl RunPhase {
     fn ran(&self, asked: &Asked) -> Vec<Ran> {
         let started = self.sources.clock.now();
         let mut ran = self.held();
-        let taken = self.sources.clock.now().saturating_sub(started);
-        ran.push(hook_timed(taken));
+        let ended = self.sources.clock.now();
+        ran.push(hook_timed(Span { started, ended }));
         ran.extend(self.changed(asked));
         ran.push(run_timed(Triggered {
             at: asked.triggered,

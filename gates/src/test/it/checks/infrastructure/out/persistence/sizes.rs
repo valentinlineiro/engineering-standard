@@ -29,7 +29,10 @@ struct Held {
 
 impl Held {
     fn written(&self, root: &Path) {
-        fs::write(root.join(self.path), &self.text).expect("file");
+        let file = root.join(self.path);
+        let folder = file.parent().expect("folder");
+        fs::create_dir_all(folder).expect("folder");
+        fs::write(file, &self.text).expect("file");
     }
 }
 
@@ -60,7 +63,7 @@ fn in_the_change() -> Vec<Held> {
         text: lines(1000),
     };
     let lock = Held {
-        path: "Cargo.lock",
+        path: "gates/Cargo.lock",
         text: "locked\n".repeat(70),
     };
     let binary = Held {
@@ -68,6 +71,19 @@ fn in_the_change() -> Vec<Held> {
         text: "a\0b".to_string(),
     };
     vec![edited, added, lock, binary]
+}
+
+/// Text an attribute calls binary, and a lock that is not the adapter's.
+fn in_disguise() -> Vec<Held> {
+    let hidden = Held {
+        path: ".gitattributes",
+        text: "added -diff\n".to_string(),
+    };
+    let elsewhere = Held {
+        path: "notes/Cargo.lock",
+        text: "lock\n".repeat(7),
+    };
+    vec![hidden, elsewhere]
 }
 
 fn based() -> PathBuf {
@@ -84,7 +100,8 @@ fn based() -> PathBuf {
 /// The base, then the change, with one file moved and one deleted.
 fn changed() -> PathBuf {
     let root = based();
-    in_the_change().iter().for_each(|file| file.written(&root));
+    let written = in_the_change().into_iter().chain(in_disguise());
+    written.for_each(|file| file.written(&root));
     fs::rename(root.join("moved"), root.join("elsewhere")).expect("rename");
     fs::remove_file(root.join("deleted")).expect("remove");
     committed(&root);
@@ -98,7 +115,7 @@ fn shouldCountLinesDeletionsAndMovesWhenAChangeIsMeasured() {
         .since("base")
         .expect("history");
     let _ = fs::remove_dir_all(&root);
-    let expected = vec!["1004 lines, limit 1000"];
+    let expected = vec!["1012 lines, limit 1000"];
     let violations = change.oversize().violations.into_iter();
     let result: Vec<String> = violations.map(|found| found.message).collect();
     assert_eq!(result, expected);

@@ -179,3 +179,16 @@ fn shouldNotAssessCost8WhenTheTriggerIsAfterTheVerdict() {
     );
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldNotAssessCost7WhenTheClockGoesBackwards() {
+    let expected = vec![Status::NotAssessed];
+    let result = statuses(
+        RunPhase::new(measured(Measured {
+            rule: "COST-7",
+            moments: &[100, 50],
+        }))
+        .run(&untriggered()),
+    );
+    assert_eq!(result, expected);
+}

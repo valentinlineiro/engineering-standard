@@ -5,12 +5,17 @@ use crate::checks::domain::change::Size;
 use crate::checks::domain::shared::{ReadError, unreadable};
 
 /// The locks of the adapter: written by a tool, never part of a size.
-const LOCKS: [&str; 1] = ["Cargo.lock"];
+const LOCKS: [&str; 1] = ["gates/Cargo.lock"];
+
+/// Attributes are read from the empty tree: no `.gitattributes` a change brings
+/// can make git take its text for binary and count no lines.
+const NO_ATTRIBUTES: &str = "--attr-source=4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 
 /// Added, removed and path.
 const FIELDS: usize = 3;
 
-const DIFF: [&str; 7] = [
+const DIFF: [&str; 8] = [
+    NO_ATTRIBUTES,
     "diff",
     "-z",
     "--find-renames",
@@ -40,17 +45,23 @@ impl Since<'_> {
         self.git.output(&arguments)
     }
 
+    fn paths(&self, filter: &str) -> Result<Vec<String>, ReadError> {
+        let listed = self.listed(Listed {
+            format: "--name-only",
+            filter,
+        })?;
+        Ok(listed.split_terminator('\0').map(str::to_string).collect())
+    }
+
     /// A file deleted counts as one line.
     fn deleted(&self) -> Result<Vec<Size>, ReadError> {
-        let paths = self.listed(Listed {
-            format: "--name-only",
-            filter: "--diff-filter=D",
-        })?;
-        let paths = paths.split_terminator('\0').map(|path| Size {
-            path: path.to_string(),
+        let paths = self.paths("--diff-filter=D")?;
+        let sizes = paths.into_iter().map(|path| Size {
+            path,
             lines: 1,
+            added: false,
         });
-        Ok(paths.collect())
+        Ok(sizes.collect())
     }
 
     fn kept(&self) -> Result<Vec<Size>, ReadError> {
@@ -88,16 +99,17 @@ fn size(record: &str) -> Result<Size, ReadError> {
     Ok(Size {
         path: path.to_string(),
         lines: lines.iter().sum(),
+        added: false,
     })
 }
 
-fn is_lock(path: &str) -> bool {
-    LOCKS.contains(&path.rsplit('/').next().unwrap_or(path))
-}
-
 pub(super) fn sizes(since: Since<'_>) -> Result<Vec<Size>, ReadError> {
+    let added = since.paths("--diff-filter=A")?;
     let mut found = since.kept()?;
+    for size in &mut found {
+        size.added = added.contains(&size.path);
+    }
     found.extend(since.deleted()?);
-    found.retain(|size| !is_lock(&size.path));
+    found.retain(|size| !LOCKS.contains(&size.path.as_str()));
     Ok(found)
 }

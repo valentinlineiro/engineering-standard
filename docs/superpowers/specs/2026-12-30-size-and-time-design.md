@@ -25,7 +25,7 @@ The gate stops a change that is too large and a run that is too slow, with no hu
 
 **COST-8.** `gate run --phase pr` takes `--triggered <seconds since the epoch>` next to `--base`. The run time is from then to the verdict. Without it COST-8 is not assessed, which stops the run, so a local run passes it as `--triggered $(date +%s)`. Over 10 minutes fails. In CI the value is the run attempt's start time, read by the workflow with the job's own token (`actions: read`), and the gate job gets `timeout-minutes: 10`. The gate step stays last. The workflow is a control path, so CTL-1 guards both.
 
-**Speed fix, first.** One formatter process for all files instead of one per file, with the same findings per file. `hook` takes 10.3 to 10.9 s in release today.
+**Speed fix.** One formatter process per file, as many at once as the machine runs. One process for all files would follow `mod` declarations into other files and could change the findings.
 
 **Fixtures.** Each rule's pair states the measured values (the per-file line counts, a duration) instead of building them: a real 1001-line fixture would itself break FLOW-1.
 
