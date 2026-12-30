@@ -24,7 +24,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here. Wh
 {
   "source": { "ref": "#63", "defect": false },
   "asked": "Check the form of the change record",
-  "done": [{ "criterion": "A change without a record fails", "evidence": "LOOP-1" }],
+  "done": [{ "criterion": "A change without a record fails", "evidence": "src/test/record failsWhenThereIsNoRecord" }],
   "scope": ["gates/", "pending-rules"],
   "dependencies": [],
   "replaces": [],
@@ -33,7 +33,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here. Wh
 }
 ```
 
-`source`, `asked`, `done` and `scope` are required, the others may be left out, and a field not shown here is an error. In `scope` a path covers itself, and one ending in `/` covers everything under it.
+`source`, `asked`, `done` and `scope` are required and the others may be left out; `defect` left out is false. A field not shown here, a value of another kind than the one shown, or a key written twice is an error. In `scope` a path covers itself, and one ending in `/` covers everything under it.
 
 A run resumes an unmerged change from its record: a criterion without evidence is what is left.
 

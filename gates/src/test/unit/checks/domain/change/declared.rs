@@ -131,3 +131,10 @@ fn shouldNotAssessTheScopeWhenThereIsNoRecord() {
     let result = is_scope_unassessed(Vec::new());
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldReportAnotherRecordWhenItIsOutsideTheScope() {
+    let expected = vec!["changes/0.json"];
+    let result = strays("changes/0.json");
+    assert_eq!(result, expected);
+}

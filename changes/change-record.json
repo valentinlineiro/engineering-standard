@@ -2,9 +2,9 @@
   "source": { "ref": "#63", "defect": false },
   "asked": "Check the form of the change record: LOOP-1, LOOP-3 and WF-2",
   "done": [
-    { "criterion": "A change without exactly one whole record fails", "evidence": "LOOP-1" },
-    { "criterion": "An escalated change whose record names no decision fails", "evidence": "LOOP-3" },
-    { "criterion": "A changed file outside the scope fails", "evidence": "WF-2" }
+    { "criterion": "A change without exactly one whole record fails", "evidence": "gates/src/test/unit/checks/domain/change/declared.rs shouldReportTheRecordWhenThereIsNone" },
+    { "criterion": "An escalated change whose record names no decision fails", "evidence": "gates/src/test/unit/checks/domain/change/declared.rs shouldReportTheDecisionWhenAnEscalatedChangeNamesNone" },
+    { "criterion": "A changed file outside the scope fails", "evidence": "gates/src/test/unit/checks/domain/change/declared.rs shouldReportTheFileWhenItIsOutsideTheScope" }
   ],
   "scope": ["gates/", "constitution/work.md", "docs/superpowers/specs/", "pending-rules"],
   "decision": "A change record is one JSON object, and a field not listed is an error"

@@ -1,4 +1,4 @@
-use super::declaration::declaration;
+use super::declaration::{Unread, declaration, unread};
 use super::git::Git;
 use super::markdown::Source;
 use super::sizes::{Since, sizes};
@@ -8,6 +8,8 @@ use crate::checks::domain::shared::{ReadError, is_declaration, is_record};
 use std::path::PathBuf;
 
 const CONTROL: &str = "control-paths";
+/// How git starts the mode of a file that is not a link or a submodule.
+const REGULAR: &str = "100";
 
 /// A path as a commit holds it.
 struct Kept<'held> {
@@ -53,11 +55,24 @@ impl GitHistory {
         let head = self.git().files("HEAD")?;
         let records = head.into_iter().filter(|path| is_declaration(path));
         let added = records.filter(|path| !base.contains(path));
-        let read = added.map(|path| {
-            let text = self.git().text(format!("HEAD:{path}"))?;
-            Ok(declaration(Source { path, text }))
-        });
-        read.collect()
+        added.map(|path| self.declared(path)).collect()
+    }
+
+    /// One record. A file that cannot be one is its own fault, so that the
+    /// other checks of the change still run.
+    fn declared(&self, path: String) -> Result<Declaration, ReadError> {
+        let entry = self.git().output(&["ls-tree", "HEAD", "--", &path])?;
+        if !entry.starts_with(REGULAR) {
+            let fault = "not a regular file";
+            return Ok(unread(Unread { path, fault }));
+        }
+        Ok(match self.git().text(format!("HEAD:{path}")) {
+            Ok(text) => declaration(Source { path, text }),
+            Err(_) => unread(Unread {
+                path,
+                fault: "cannot be read",
+            }),
+        })
     }
 
     fn control(&self, commit: &str) -> Result<Vec<String>, ReadError> {

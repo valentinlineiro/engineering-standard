@@ -28,7 +28,7 @@ The record's format. The rules fix its fields, not its syntax.
 {
   "source": { "ref": "#63", "defect": false },
   "asked": "Check the form of the change record",
-  "done": [{ "criterion": "A change without a record fails", "evidence": "LOOP-1" }],
+  "done": [{ "criterion": "A change without a record fails", "evidence": "src/test/record failsWhenThereIsNoRecord" }],
   "scope": ["gates/", "pending-rules"],
   "dependencies": [],
   "replaces": [],
@@ -37,7 +37,7 @@ The record's format. The rules fix its fields, not its syntax.
 }
 ```
 
-`source`, `asked`, `done` and `scope` are required; the rest may be left out. A field not listed is an error, so a misspelt one is not silently absent. `evidence` may be left out here: LOOP-2 judges it.
+`source`, `asked`, `done` and `scope` are required; the rest may be left out. A field not listed, a value of another kind or a key written twice is an error, so nothing is silently absent or overridden. A file that is not a readable regular file is a fault of LOOP-1 alone. `evidence` may be left out here: LOOP-2 judges it.
 
 **LOOP-1.** Fails when the change does not add exactly one non-`.md` file under `changes/`, when that file is not the object above, or when `source.ref`, `asked`, `done` (each with its `criterion`) or `scope` is empty.
 

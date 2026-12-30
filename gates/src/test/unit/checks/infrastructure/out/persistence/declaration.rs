@@ -7,6 +7,9 @@ const MISSPELT: &str = r##"{"source":{"ref":"#63","defct":true},"asked":"a","don
 const BLANK: &str =
     r##"{"source":{"ref":" ","defect":"yes"},"asked":"","done":[{}],"scope":[""]}"##;
 const PROSE: &str = "what was asked";
+const REPEATED: &str = r##"{"source":{"ref":"#63"},"asked":"a","done":[{"criterion":"c"}],"scope":["docs/"],"scope":["gates/"]}"##;
+const NESTED: &str = r##"{"source":{"ref":"#63"},"asked":"a","done":[{"criterion":"c","criterion":"d"}],"scope":["gates/"]}"##;
+const MISTYPED: &str = r##"{"source":{"ref":"#63"},"asked":"a","done":[{"criterion":"c","evidence":7}],"scope":["gates/"],"dependencies":"none","replaces":[5],"lesson":{},"decision":[]}"##;
 
 fn faults(text: &str) -> Vec<String> {
     let source = Source {
@@ -58,5 +61,32 @@ fn shouldFindEachFieldWhenItsValueIsBlank() {
 fn shouldFindOneFaultWhenTheRecordIsNotAnObject() {
     let expected = vec!["not a JSON object"];
     let result = faults(PROSE);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFindOneFaultWhenAKeyIsRepeated() {
+    let expected = vec!["a key is repeated"];
+    let result = faults(REPEATED);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFindOneFaultWhenANestedKeyIsRepeated() {
+    let expected = vec!["a key is repeated"];
+    let result = faults(NESTED);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFindEachFieldWhenItsTypeIsWrong() {
+    let expected = vec![
+        "lesson is not text",
+        "decision is not text",
+        "dependencies is not a list of text",
+        "replaces is not a list of text",
+        "evidence is not text",
+    ];
+    let result = faults(MISTYPED);
     assert_eq!(result, expected);
 }
