@@ -28,12 +28,12 @@ fn entry(line: &str) -> Option<&str> {
     (!text.is_empty() && !text.starts_with('#')).then_some(text)
 }
 
-struct Listing<'held> {
-    path: &'held str,
-    entries: &'held [&'held str],
+pub(super) struct Listing<'held> {
+    pub(super) path: &'held str,
+    pub(super) entries: &'held [&'held str],
 }
 
-fn is_listed(asked: Listing<'_>) -> bool {
+pub(super) fn is_listed(asked: Listing<'_>) -> bool {
     let Listing { path, entries } = asked;
     entries.iter().any(|listed| {
         let inside = listed.ends_with('/') && path.starts_with(listed);

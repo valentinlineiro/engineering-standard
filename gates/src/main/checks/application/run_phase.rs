@@ -18,8 +18,23 @@ const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9"];
 const CHANGE: &[&str] = &["DOC-5", "DOC-8"];
 const CONTROL: &[&str] = &["CTL-1"];
 const SIZE: &[&str] = &["FLOW-1"];
+const RECORD: &[&str] = &["LOOP-1", "LOOP-3"];
+const SCOPE: &[&str] = &["WF-2"];
 const CONTENTS: &[&str] = &["SEC-14"];
 const SECRETS: &[&str] = &["SEC-1"];
+
+/// The rules judged on what the change record states.
+fn stated(change: Result<&Change, ReadError>) -> [Ran; 2] {
+    let form = Ran {
+        rules: RECORD,
+        outcome: change.clone().map(Change::declared),
+    };
+    let scope = Ran {
+        rules: SCOPE,
+        outcome: change.and_then(Change::strays),
+    };
+    [form, scope]
+}
 
 pub struct Sources {
     pub code: Code,
@@ -101,9 +116,11 @@ impl RunPhase {
         };
         let size = Ran {
             rules: SIZE,
-            outcome: change.map(Change::oversize),
+            outcome: change.clone().map(Change::oversize),
         };
-        vec![immutable, control, size]
+        let mut ran = vec![immutable, control, size];
+        ran.extend(stated(change));
+        ran
     }
 
     fn contents(&self) -> Ran {

@@ -1,8 +1,10 @@
+use super::declaration::declaration;
 use super::git::Git;
+use super::markdown::Source;
 use super::sizes::{Since, sizes};
 use crate::checks::application::changes::Changes;
-use crate::checks::domain::change::{Change, Parts, Record};
-use crate::checks::domain::shared::{ReadError, is_record};
+use crate::checks::domain::change::{Change, Declaration, Parts, Record, Records};
+use crate::checks::domain::shared::{ReadError, is_declaration, is_record};
 use std::path::PathBuf;
 
 const CONTROL: &str = "control-paths";
@@ -45,6 +47,19 @@ impl GitHistory {
             .collect()
     }
 
+    /// The change records the head holds and the base does not.
+    fn declarations(&self, commit: &str) -> Result<Vec<Declaration>, ReadError> {
+        let base = self.git().files(commit)?;
+        let head = self.git().files("HEAD")?;
+        let records = head.into_iter().filter(|path| is_declaration(path));
+        let added = records.filter(|path| !base.contains(path));
+        let read = added.map(|path| {
+            let text = self.git().text(format!("HEAD:{path}"))?;
+            Ok(declaration(Source { path, text }))
+        });
+        read.collect()
+    }
+
     fn control(&self, commit: &str) -> Result<Vec<String>, ReadError> {
         if !self.git().files(commit)?.iter().any(|file| file == CONTROL) {
             return Ok(Vec::new());
@@ -74,7 +89,10 @@ impl Changes for GitHistory {
         let commit = commit.as_str();
         let parts = Parts {
             paths: self.paths(commit)?,
-            records: self.records(commit)?,
+            records: Records {
+                decisions: self.records(commit)?,
+                declarations: self.declarations(commit)?,
+            },
             control: self.control(commit)?,
             sizes: sizes(Since {
                 git: self.git(),

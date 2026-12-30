@@ -1,5 +1,10 @@
 const RECORD_DIGITS: usize = 4;
 
+/// Whether the path is a change record: under `changes/` and not a `.md` file.
+pub fn is_declaration(path: &str) -> bool {
+    path.starts_with("changes/") && !path.ends_with(".md")
+}
+
 pub fn is_record(path: &str) -> bool {
     let name = path.strip_prefix("docs/decisions/").unwrap_or_default();
     let digits = name.chars().take_while(char::is_ascii_digit).count();

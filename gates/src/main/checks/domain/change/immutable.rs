@@ -11,7 +11,7 @@ struct Version<'held> {
 }
 
 pub fn check(parts: &Parts) -> Vec<Violation> {
-    parts.records.iter().filter_map(broken).collect()
+    parts.records.decisions.iter().filter_map(broken).collect()
 }
 
 fn broken(record: &Record) -> Option<Violation> {

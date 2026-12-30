@@ -1,10 +1,10 @@
 use crate::kit::messages;
-use gate::checks::domain::change::{Change, Parts};
+use gate::checks::domain::change::{Change, Parts, Records};
 
 fn touching(path: &str) -> Change {
     Change::new(Parts {
         paths: vec![path.to_string()],
-        records: Vec::new(),
+        records: Records::default(),
         control: vec![
             "# comment".to_string(),
             "gates/".to_string(),
@@ -31,7 +31,7 @@ fn shouldEscalateNothingWhenPathOnlySharesAPrefix() {
 fn unlisted() -> Change {
     Change::new(Parts {
         paths: Vec::new(),
-        records: Vec::new(),
+        records: Records::default(),
         control: Vec::new(),
         sizes: Vec::new(),
     })

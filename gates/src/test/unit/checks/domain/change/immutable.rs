@@ -1,5 +1,5 @@
 use crate::kit::{ACCEPTED, messages};
-use gate::checks::domain::change::{Change, Parts, Record};
+use gate::checks::domain::change::{Change, Parts, Record, Records};
 
 fn record() -> Record {
     Record {
@@ -23,7 +23,10 @@ fn deleted() -> Change {
 fn changed(record: Record) -> Change {
     Change::new(Parts {
         paths: Vec::new(),
-        records: vec![record],
+        records: Records {
+            decisions: vec![record],
+            ..Records::default()
+        },
         control: Vec::new(),
         sizes: Vec::new(),
     })
@@ -102,7 +105,10 @@ fn checked(edit: Edit<'_>) -> Vec<String> {
     };
     let change = Change::new(Parts {
         paths: Vec::new(),
-        records: vec![record],
+        records: Records {
+            decisions: vec![record],
+            ..Records::default()
+        },
         control: Vec::new(),
         sizes: Vec::new(),
     });

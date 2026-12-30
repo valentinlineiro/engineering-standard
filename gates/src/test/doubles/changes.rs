@@ -1,5 +1,5 @@
 use gate::checks::application::changes::Changes;
-use gate::checks::domain::change::{Change, Parts, Size};
+use gate::checks::domain::change::{Change, Parts, Records, Size};
 use gate::checks::domain::shared::ReadError;
 
 pub struct UnreadableChanges;
@@ -24,7 +24,7 @@ impl Changes for StatedChanges {
         });
         Ok(Change::new(Parts {
             paths: Vec::new(),
-            records: Vec::new(),
+            records: Records::default(),
             control: Vec::new(),
             sizes: sizes.collect(),
         }))

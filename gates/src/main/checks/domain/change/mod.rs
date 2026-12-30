@@ -1,11 +1,13 @@
 mod control;
+mod declared;
 mod immutable;
 mod intent;
 mod size;
 
+pub use declared::Declaration;
 pub use size::Size;
 
-use super::shared::{Finding, Report, Violation, is_source};
+use super::shared::{Finding, ReadError, Report, Violation, is_declaration, is_source};
 
 pub struct Record {
     pub path: String,
@@ -13,9 +15,17 @@ pub struct Record {
     pub after: Option<String>,
 }
 
+/// The records a change touches: decisions the base holds, and the change
+/// records it adds.
+#[derive(Default)]
+pub struct Records {
+    pub decisions: Vec<Record>,
+    pub declarations: Vec<Declaration>,
+}
+
 pub struct Parts {
     pub paths: Vec<String>,
-    pub records: Vec<Record>,
+    pub records: Records,
     pub control: Vec<String>,
     pub sizes: Vec<Size>,
 }
@@ -47,5 +57,17 @@ impl Change {
         Report {
             violations: control::check(&self.parts),
         }
+    }
+
+    /// The violations of the change record's form.
+    pub fn declared(&self) -> Report {
+        Report {
+            violations: declared::check(&self.parts),
+        }
+    }
+
+    pub fn strays(&self) -> Result<Report, ReadError> {
+        let violations = declared::strays(&self.parts)?;
+        Ok(Report { violations })
     }
 }
