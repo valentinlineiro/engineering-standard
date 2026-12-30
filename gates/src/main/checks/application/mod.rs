@@ -10,3 +10,4 @@ pub mod repository;
 pub mod rulebook;
 pub mod run_phase;
 pub mod scanner;
+mod timed;

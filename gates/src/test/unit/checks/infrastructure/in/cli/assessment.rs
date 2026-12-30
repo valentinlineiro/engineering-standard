@@ -71,3 +71,29 @@ fn shouldCountRuleOnceWhenItHasSeveralFailures() {
         .pop();
     assert_eq!(result, expected);
 }
+
+fn triggered(words: &[&str]) -> Option<Option<u64>> {
+    asked(words).map(|asked| asked.triggered)
+}
+
+#[test]
+fn shouldReadTheTriggerTimeWhenItFollowsTheBase() {
+    let expected = Some(Some(5));
+    let result = triggered(&["run", "--phase", "pr", "--base", "main", "--triggered", "5"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldAskNothingWhenTheTriggerTimeIsNotANumber() {
+    let expected = None;
+    let result = triggered(&[
+        "run",
+        "--phase",
+        "pr",
+        "--base",
+        "main",
+        "--triggered",
+        "now",
+    ]);
+    assert_eq!(result, expected);
+}

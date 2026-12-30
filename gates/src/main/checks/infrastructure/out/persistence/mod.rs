@@ -2,6 +2,7 @@ mod contents;
 pub(super) mod git;
 mod history;
 pub mod markdown;
+mod sizes;
 mod standard;
 pub mod tables;
 

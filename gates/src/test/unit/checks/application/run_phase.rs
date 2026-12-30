@@ -1,5 +1,5 @@
 use crate::doubles::changes::UnreadableChanges;
-use crate::doubles::clock::FixedClock;
+use crate::doubles::clock::{FixedClock, StatedClock};
 use crate::doubles::formatter::SilentFormatter;
 use crate::doubles::parser::SilentParser;
 use crate::doubles::repository::EmptyRepository;
@@ -38,6 +38,7 @@ fn pr() -> Asked {
     Asked {
         phase: "pr".to_string(),
         base: None,
+        triggered: None,
     }
 }
 
@@ -81,6 +82,77 @@ fn shouldNotAssessSec1WhenTheScannerCannotRead() {
     let result = RunPhase::new(without_a_scanner()).run(&Asked {
         phase: "hook".to_string(),
         base: None,
+        triggered: None,
+    });
+    assert_eq!(result, expected);
+}
+
+/// What a run says of one rule when the clock reads the moments.
+struct Measured {
+    rule: &'static str,
+    moments: &'static [u64],
+    triggered: Option<u64>,
+}
+
+fn statuses(measured: Measured) -> Vec<Status> {
+    let Measured {
+        rule,
+        moments,
+        triggered,
+    } = measured;
+    let sources = Sources {
+        clock: Box::new(StatedClock::of(moments)),
+        ..sources(Box::new(HookRulebook(rule.to_string())))
+    };
+    let asked = Asked {
+        phase: "hook".to_string(),
+        base: None,
+        triggered,
+    };
+    let lines = RunPhase::new(sources).run(&asked).expect("rules");
+    lines.iter().map(|line| line.status).collect()
+}
+
+#[test]
+fn shouldFailCost7WhenHookRulesAreOverTheLimit() {
+    let expected = vec![Status::Fail];
+    let result = statuses(Measured {
+        rule: "COST-7",
+        moments: &[0, 11],
+        triggered: None,
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldNotAssessCost8WhenNoTriggerTimeIsGiven() {
+    let expected = vec![Status::NotAssessed];
+    let result = statuses(Measured {
+        rule: "COST-8",
+        moments: &[0],
+        triggered: None,
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFailCost8WhenTheVerdictComesLateAfterTheTrigger() {
+    let expected = vec![Status::Fail];
+    let result = statuses(Measured {
+        rule: "COST-8",
+        moments: &[600, 600, 601],
+        triggered: Some(0),
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldNotAssessCost8WhenTheTriggerIsAfterTheVerdict() {
+    let expected = vec![Status::NotAssessed];
+    let result = statuses(Measured {
+        rule: "COST-8",
+        moments: &[5],
+        triggered: Some(10),
     });
     assert_eq!(result, expected);
 }

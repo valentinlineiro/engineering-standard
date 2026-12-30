@@ -1,3 +1,5 @@
+#[path = "../doubles/changes.rs"]
+mod changes;
 mod checks;
 #[path = "../doubles/clock.rs"]
 mod clock;

@@ -1,6 +1,7 @@
 //! Every checked A and B rule, judged on its `.pass` and `.fail` fixtures.
 
-use crate::clock::FixedClock;
+use crate::changes::StatedChanges;
+use crate::clock::{FixedClock, StatedClock};
 use crate::rulebook::HookRulebook;
 use crate::scanner::SilentScanner;
 use crate::scratch::{history, tree};
@@ -80,6 +81,7 @@ impl Case {
     /// What the gate says of the rule on a repository made of the fixture.
     fn judged(&self, folder: &Path) -> Vec<Line> {
         let changed = folder.join("before").is_dir();
+        let stated = Stated::read(folder);
         let root = if changed {
             history(&self.name)
         } else {
@@ -87,15 +89,49 @@ impl Case {
         };
         let asked = Asked {
             phase: "hook".to_string(),
-            base: changed.then(|| "base".to_string()),
+            base: (changed || stated.sizes.is_some()).then(|| "base".to_string()),
+            triggered: stated.clock.is_some().then_some(0),
         };
-        let run = RunPhase::new(sources(Judged {
+        let measured = stated.sources(sources(Judged {
             root: root.clone(),
             rule: &self.rule,
         }));
+        let run = RunPhase::new(measured);
         let lines = run.run(&asked);
         discard(&root);
         lines.unwrap_or_else(|error| panic!("{}: {}", self.name, error.message))
+    }
+}
+
+/// The values a fixture states instead of making them: the lines of each file
+/// in `sizes`, the moments the clock reads in `clock`.
+struct Stated {
+    sizes: Option<String>,
+    clock: Option<String>,
+}
+
+impl Stated {
+    fn read(folder: &Path) -> Self {
+        Self {
+            sizes: fs::read_to_string(folder.join("sizes")).ok(),
+            clock: fs::read_to_string(folder.join("clock")).ok(),
+        }
+    }
+
+    fn sources(&self, mut sources: Sources) -> Sources {
+        if let Some(sizes) = &self.sizes {
+            let sizes = sizes.lines().map(|line| {
+                let (lines, path) = line.split_once(' ').expect("lines and path");
+                (path.to_string(), lines.parse().expect("lines"))
+            });
+            sources.changes = Box::new(StatedChanges(sizes.collect()));
+        }
+        if let Some(clock) = &self.clock {
+            let moments = clock.lines().map(|line| line.parse().expect("seconds"));
+            let moments: Vec<u64> = moments.collect();
+            sources.clock = Box::new(StatedClock::of(&moments));
+        }
+        sources
     }
 }
 
@@ -149,6 +185,7 @@ fn checked() -> Vec<String> {
     let asked = Asked {
         phase: "hook".to_string(),
         base: None,
+        triggered: None,
     };
     let book = GitStandard::new(repository).book(&asked).expect("rules");
     let pending: Vec<String> = book.pending.into_iter().map(|entry| entry.id).collect();
