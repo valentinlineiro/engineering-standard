@@ -3,7 +3,7 @@ use crate::doubles::clock::FixedClock;
 use gate::checks::application::clock::Clock;
 use gate::checks::domain::coverage::assess::Ran;
 use gate::checks::domain::exception::{Applying, applied};
-use gate::checks::domain::shared::{Report, Violation};
+use gate::checks::domain::shared::{ReadError, Report, Violation};
 
 const RECORD: &str = "LOOP-5\tchanges/1.json\t-\ta secret";
 
@@ -19,24 +19,28 @@ fn violation(rule: &'static str) -> Violation {
 /// A line, whether the base held it and what its rule found.
 struct Judged {
     line: String,
-    standing: Vec<String>,
+    standing: Result<Vec<String>, ReadError>,
     ran: Ran,
 }
 
-/// The messages left once the line is applied.
-fn left(judged: Judged) -> Vec<String> {
+/// Every run once the line is applied.
+fn after(judged: Judged) -> Vec<Ran> {
     let Judged {
         line,
         standing,
         ran,
     } = judged;
-    let after = applied(Applying {
+    applied(Applying {
         lines: Ok(vec![line]),
         standing,
         ran: vec![ran],
         window: &FixedClock.window(),
-    });
-    let reports = after.into_iter().filter_map(|ran| ran.outcome.ok());
+    })
+}
+
+/// The messages left once the line is applied.
+fn left(judged: Judged) -> Vec<String> {
+    let reports = after(judged).into_iter().filter_map(|ran| ran.outcome.ok());
     let violations = reports.flat_map(|report| report.violations);
     violations.map(|violation| violation.message).collect()
 }
@@ -45,7 +49,7 @@ fn left(judged: Judged) -> Vec<String> {
 fn of_the_record(violations: Vec<Violation>) -> Judged {
     Judged {
         line: RECORD.to_string(),
-        standing: Vec::new(),
+        standing: Ok(Vec::new()),
         ran: Ran {
             rules: &["LOOP-5"],
             outcome: Ok(Report { violations }),
@@ -55,7 +59,7 @@ fn of_the_record(violations: Vec<Violation>) -> Judged {
 
 fn merged(violations: Vec<Violation>) -> Judged {
     Judged {
-        standing: vec![RECORD.to_string()],
+        standing: Ok(vec![RECORD.to_string()]),
         ..of_the_record(violations)
     }
 }
@@ -63,7 +67,7 @@ fn merged(violations: Vec<Violation>) -> Judged {
 fn of_a_file_the_base_excepted() -> Judged {
     let line = ["SEC-14", BINARY, "-", "needed"].join("\t");
     Judged {
-        standing: vec![line.clone()],
+        standing: Ok(vec![line.clone()]),
         line,
         ran: Ran {
             rules: &["SEC-14"],
@@ -106,5 +110,36 @@ fn shouldExceptNothingWhenTheBaseHeldTheLine() {
 fn shouldReportAStandingLineWhenItsRuleJudgesTheWholeRepository() {
     let expected = vec!["line 1: excepts nothing".to_string()];
     let result = left(of_a_file_the_base_excepted());
+    assert_eq!(result, expected);
+}
+
+fn without_the_base_lines(judged: Judged) -> Judged {
+    let fault = ReadError {
+        message: "boom".to_string(),
+    };
+    Judged {
+        standing: Err(fault),
+        ..judged
+    }
+}
+
+/// Why each rule that was not assessed was not.
+fn unread(judged: Judged) -> Vec<String> {
+    let ran = after(judged).into_iter();
+    let faults = ran.filter_map(|ran| ran.outcome.err());
+    faults.map(|fault| fault.message).collect()
+}
+
+#[test]
+fn shouldNotAssessExc3WhenTheBaseCannotTellWhetherARecordLineIsNew() {
+    let expected = vec!["boom".to_string()];
+    let result = unread(without_the_base_lines(of_the_record(Vec::new())));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldAssessEveryRuleWhenNoLineNeedsTheBase() {
+    let expected: Vec<String> = Vec::new();
+    let result = unread(without_the_base_lines(of_a_file_the_base_excepted()));
     assert_eq!(result, expected);
 }

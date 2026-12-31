@@ -17,7 +17,7 @@ impl Environments {
     pub fn unlisted(&self) -> Report {
         let found = self.found.iter().filter(|path| !self.is_stated(path));
         Report {
-            violations: found.map(|path| unlisted(path)).collect(),
+            violations: found.map(|path| self.unlisted_at(path)).collect(),
         }
     }
 
@@ -33,14 +33,22 @@ impl Environments {
         let brought = self.changed.iter().any(|changed| changed == path);
         in_the_change && (on_the_base || !brought)
     }
+
+    fn unlisted_at(&self, path: &str) -> Violation {
+        let message =
+            "agent environment that agents does not list; what a change brings is listed first";
+        let found = Finding {
+            path,
+            message: format!("{message}{}", explained(&self.base)),
+        };
+        found.under("AGT-8")
+    }
 }
 
-fn unlisted(path: &str) -> Violation {
-    let message =
-        "agent environment that agents does not list; what a change brings is listed first";
-    let found = Finding {
-        path,
-        message: message.to_string(),
-    };
-    found.under("AGT-8")
+/// Why nothing counts as listed on the base, when its list cannot be read.
+fn explained(base: &Result<Vec<String>, ReadError>) -> String {
+    match base {
+        Ok(_) => String::new(),
+        Err(fault) => format!("; agents of the base cannot be read: {}", fault.message),
+    }
 }

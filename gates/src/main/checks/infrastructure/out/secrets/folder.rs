@@ -23,7 +23,10 @@ impl Folder {
     }
 
     pub(super) fn removed(self) -> Result<(), ReadError> {
-        Ok(remove_dir_all(&self.path)?)
+        remove_dir_all(&self.path).map_err(|fault| {
+            let folder = self.path.display();
+            unreadable(format!("secret copies left in {folder}: {fault}"))
+        })
     }
 }
 

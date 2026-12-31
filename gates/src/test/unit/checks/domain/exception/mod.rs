@@ -12,7 +12,7 @@ fn register(line: String) -> Register {
     Register {
         lines: vec![line],
         checked: vec!["CTL-1", "LOOP-5", "SEC-14"],
-        standing: Vec::new(),
+        standing: Ok(Vec::new()),
     }
 }
 

@@ -160,3 +160,16 @@ fn shouldPassExc3WhenTheBaseAlreadyHeldTheLine() {
     }));
     assert_eq!(result, expected);
 }
+
+/// Else no change could be assessed, the one that repairs the file included.
+#[test]
+fn shouldAssessTheRunWhenTheBaseExceptionsCannotBeRead() {
+    let expected = true;
+    let result = RunPhase::new(sources(Box::new(OneRulebook)))
+        .run(&Asked {
+            base: Some("main".to_string()),
+            ..untriggered()
+        })
+        .is_ok();
+    assert_eq!(result, expected);
+}

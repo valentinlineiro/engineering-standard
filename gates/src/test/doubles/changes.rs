@@ -25,7 +25,9 @@ impl Changes for UnreadableChanges {
     }
 
     fn standing(&self, _base: &str) -> Result<Vec<String>, ReadError> {
-        Ok(Vec::new())
+        Err(ReadError {
+            message: "boom".to_string(),
+        })
     }
 }
 

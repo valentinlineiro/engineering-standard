@@ -22,5 +22,5 @@
   "dependencies": [],
   "replaces": [],
   "lesson": "",
-  "decision": "An Err arm that gives a value passes only when it uses the error. Findings for a file that cannot be read now end with the cause. A failure that was silent now stops the run: git not starting, an unreadable line count, the temporary secrets folder or the formatter configuration not removed. The secrets folder is no longer removed when the run panics."
+  "decision": "An Err arm that gives a value passes only when it uses the error. Findings for a file that cannot be read now end with the cause. A failure that was silent now stops the run: git not starting, an unreadable line count, the temporary secrets folder or the formatter configuration not removed. The secrets folder is no longer removed when the run panics. An unreadable exceptions file on the base stops only a run that holds a line of a rule judged on one change. A base change record that cannot be read proves nothing, so LOOP-5 takes no exception for its rewrite."
 }

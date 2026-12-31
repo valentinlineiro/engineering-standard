@@ -9,7 +9,7 @@ pub(super) const RULES: [&[&str]; 3] = [&["EXC-1"], &["EXC-2"], &["EXC-3"]];
 /// The lines of the file, what the checks found and the dates that count.
 pub struct Applying<'held> {
     pub lines: Result<Vec<String>, ReadError>,
-    pub standing: Vec<String>,
+    pub standing: Result<Vec<String>, ReadError>,
     pub ran: Vec<Ran>,
     pub window: &'held Window,
 }
@@ -32,7 +32,7 @@ pub fn applied(asked: Applying<'_>) -> Vec<Ran> {
 
 struct Registered<'held> {
     lines: Vec<String>,
-    standing: Vec<String>,
+    standing: Result<Vec<String>, ReadError>,
     ran: Vec<Ran>,
     window: &'held Window,
 }
@@ -44,8 +44,11 @@ fn registered(asked: Registered<'_>) -> Vec<Ran> {
         ran,
         window,
     } = asked;
-    let mut register = register(Written { lines, ran: &ran });
-    register.standing = standing;
+    let register = register(Written {
+        lines,
+        standing,
+        ran: &ran,
+    });
     let register = &register;
     under_register(Excepting {
         register,
@@ -69,7 +72,7 @@ fn under_register(asked: Excepting<'_>) -> Vec<Ran> {
 struct Lines<'held> {
     register: &'held Register,
     window: &'held Window,
-    unused: Report,
+    unused: Result<Report, ReadError>,
 }
 
 /// What the lines themselves break, one run for each exception rule.
@@ -81,23 +84,28 @@ fn of_the_lines(asked: Lines<'_>) -> impl Iterator<Item = Ran> {
     } = asked;
     let review = || Review { register, window };
     let first = unassessed(register).map_or_else(|| Ok(malformed(review())), Err);
-    let outcomes = [first, Ok(expired(review())), Ok(unused)];
+    let outcomes = [first, Ok(expired(review())), unused];
     let judged = RULES.into_iter().zip(outcomes);
     judged.map(|(rules, outcome)| Ran { rules, outcome })
 }
 
 struct Written<'held> {
     lines: Vec<String>,
+    standing: Result<Vec<String>, ReadError>,
     ran: &'held [Ran],
 }
 
 fn register(found: Written<'_>) -> Register {
-    let Written { lines, ran } = found;
+    let Written {
+        lines,
+        standing,
+        ran,
+    } = found;
     let checked = ran.iter().flat_map(|ran| ran.rules.iter());
     let checked = checked.chain(RULES.into_iter().flatten()).copied();
     Register {
         checked: checked.collect(),
         lines,
-        standing: Vec::new(),
+        standing,
     }
 }
