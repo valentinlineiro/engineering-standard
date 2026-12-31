@@ -7,7 +7,7 @@ use super::markdown::Source;
 use crate::checks::domain::change::Declaration;
 use fields::{mistyped, unknown};
 use keys::repeats_a_key;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 pub fn declaration(source: Source) -> Declaration {
     let record: Value = serde_json::from_str(&source.text).unwrap_or_default();
@@ -26,6 +26,15 @@ pub fn declaration(source: Source) -> Declaration {
         scope: texts(&record["scope"]),
         decision: has_text(&record["decision"]),
     }
+}
+
+/// What an exception to LOOP-5 may not take from a record.
+pub(super) fn proof(text: &str) -> Value {
+    let record: Value = serde_json::from_str(text).unwrap_or_default();
+    let done = record["done"].as_array().into_iter().flatten();
+    let evidence: Vec<&Value> = done.filter_map(|item| item.get("evidence")).collect();
+    let replaces = record["replaces"].as_array().cloned();
+    json!([evidence, replaces.unwrap_or_default()])
 }
 
 /// A record nothing of which is taken, and why.

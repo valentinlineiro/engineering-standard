@@ -1,4 +1,4 @@
-use super::declarations::added;
+use super::declarations::touched;
 use super::git::Git;
 use super::sizes::{Since, sizes};
 use crate::checks::application::changes::Changes;
@@ -7,6 +7,7 @@ use crate::checks::domain::shared::{ReadError, is_record};
 use std::path::PathBuf;
 
 const CONTROL: &str = "control-paths";
+const EXCEPTIONS: &str = "exceptions";
 
 /// A path as a commit holds it.
 struct Kept<'held> {
@@ -46,12 +47,35 @@ impl GitHistory {
             .collect()
     }
 
-    fn control(&self, commit: &str) -> Result<Vec<String>, ReadError> {
-        if !self.git().files(commit)?.iter().any(|file| file == CONTROL) {
+    /// The lines a commit holds in a file, none when it does not hold it.
+    fn lines(&self, named: Kept<'_>) -> Result<Vec<String>, ReadError> {
+        let Kept { commit, path } = named;
+        if !self.git().files(commit)?.iter().any(|file| file == path) {
             return Ok(Vec::new());
         }
-        let text = self.git().text(format!("{commit}:{CONTROL}"))?;
+        let text = self.git().text(format!("{commit}:{path}"))?;
         Ok(text.lines().map(str::to_string).collect())
+    }
+
+    fn parts(&self, commit: &str) -> Result<Parts, ReadError> {
+        Ok(Parts {
+            paths: self.paths(commit)?,
+            records: Records {
+                decisions: self.records(commit)?,
+                ..touched(Since {
+                    git: self.git(),
+                    commit,
+                })?
+            },
+            control: self.lines(Kept {
+                commit,
+                path: CONTROL,
+            })?,
+            sizes: sizes(Since {
+                git: self.git(),
+                commit,
+            })?,
+        })
     }
 
     fn paths(&self, commit: &str) -> Result<Vec<String>, ReadError> {
@@ -72,22 +96,16 @@ impl GitHistory {
 impl Changes for GitHistory {
     fn since(&self, base: &str) -> Result<Change, ReadError> {
         let commit = self.git().merge_base(base)?;
-        let commit = commit.as_str();
-        let parts = Parts {
-            paths: self.paths(commit)?,
-            records: Records {
-                decisions: self.records(commit)?,
-                declarations: added(Since {
-                    git: self.git(),
-                    commit,
-                })?,
-            },
-            control: self.control(commit)?,
-            sizes: sizes(Since {
-                git: self.git(),
-                commit,
-            })?,
-        };
+        let parts = self.parts(commit.as_str())?;
         Ok(Change::new(parts))
+    }
+
+    fn standing(&self, base: &str) -> Result<Vec<String>, ReadError> {
+        let commit = self.git().merge_base(base)?;
+        let commit = commit.as_str();
+        self.lines(Kept {
+            commit,
+            path: EXCEPTIONS,
+        })
     }
 }

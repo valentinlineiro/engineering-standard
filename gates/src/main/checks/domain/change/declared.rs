@@ -14,6 +14,13 @@ pub struct Declaration {
     pub decision: bool,
 }
 
+/// A change record of the base that the change edits, renames or deletes.
+pub struct Amended {
+    pub path: String,
+    /// Whether it is still a record with the same evidence and `replaces`.
+    pub kept: bool,
+}
+
 /// The change record of a change, judged.
 pub struct Recorded<'held> {
     parts: &'held Parts,
@@ -24,7 +31,7 @@ impl<'held> Recorded<'held> {
         Self { parts }
     }
 
-    /// LOOP-1 and LOOP-3.
+    /// LOOP-1, LOOP-3 and LOOP-5.
     pub fn form(&self) -> Report {
         let declarations = self.parts.records.declarations.as_slice();
         let mut violations = match declarations {
@@ -36,6 +43,7 @@ impl<'held> Recorded<'held> {
         if !decided && !control::check(self.parts).is_empty() {
             violations.push(undecided());
         }
+        violations.extend(self.parts.records.amended.iter().map(rewritten));
         Report { violations }
     }
 
@@ -69,6 +77,20 @@ fn faults(declaration: &Declaration) -> Vec<Violation> {
     let faults = declaration.faults.iter().cloned();
     let found = faults.map(|message| Finding { path, message }.under("LOOP-1"));
     found.collect()
+}
+
+/// Only a record that keeps its proof names a subject a line can except.
+fn rewritten(amended: &Amended) -> Violation {
+    let path = amended.path.as_str();
+    let message = "a change record of the base is edited, renamed or deleted".to_string();
+    let found = Finding { path, message }.under("LOOP-5");
+    if !amended.kept {
+        return found;
+    }
+    Violation {
+        subject: amended.path.clone(),
+        ..found
+    }
 }
 
 fn undecided() -> Violation {

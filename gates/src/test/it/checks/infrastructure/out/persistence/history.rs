@@ -1,4 +1,4 @@
-use crate::scratch::{based, committed, history, submodule};
+use crate::scratch::{Run, based, committed, git, history, submodule};
 use gate::checks::application::changes::Changes;
 use gate::checks::application::check_change::CheckChange;
 use gate::checks::application::check_control::CheckControl;
@@ -96,4 +96,20 @@ fn shouldCountNoRecordWhenGitReadsItAsAMovedFile() {
     let expected: Vec<String> = Vec::new();
     let result = messages(change(moved()).oversize());
     assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReadTheLinesTheBaseHeldWhenTheChangeAddsAnother() {
+    let root = based("record-standing");
+    fs::write(root.join("exceptions"), "old\n").expect("exceptions");
+    committed(&root);
+    git(Run {
+        root: &root,
+        arguments: &["tag", "-f", "base"],
+    });
+    fs::write(root.join("exceptions"), "old\nnew\n").expect("exceptions");
+    committed(&root);
+    let expected = vec!["old".to_string()];
+    let result = GitHistory::new(root).standing("base");
+    assert_eq!(result.expect("history is readable"), expected);
 }

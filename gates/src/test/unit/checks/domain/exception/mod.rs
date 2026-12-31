@@ -1,5 +1,6 @@
 mod apply;
 mod policy;
+mod unused;
 
 use crate::doubles::clock::FixedClock;
 use gate::checks::application::clock::Clock;
@@ -10,7 +11,8 @@ pub const BINARY: &str = "a.bin 0123456789012345678901234567890123456789";
 fn register(line: String) -> Register {
     Register {
         lines: vec![line],
-        checked: vec!["CTL-1", "SEC-14"],
+        checked: vec!["CTL-1", "LOOP-5", "SEC-14"],
+        standing: Vec::new(),
     }
 }
 

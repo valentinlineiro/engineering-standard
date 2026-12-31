@@ -1,0 +1,11 @@
+{
+  "source": { "ref": "#63", "defect": false },
+  "asked": "Check LOOP-5 and its exception, as the approved change-record design states",
+  "done": [
+    { "criterion": "A record of the base that is edited, renamed or deleted fails", "evidence": "gates/src/test/it/checks/infrastructure/out/persistence/history.rs shouldLoseTheProofWhenTheRecordIsDeleted" },
+    { "criterion": "A line of exceptions excepts only a record that keeps its evidence and replaces lines", "evidence": "gates/src/test/unit/checks/domain/change/declared.rs shouldNameNoSubjectWhenTheRecordLosesItsProof" },
+    { "criterion": "EXC-3 judges the line only in the change that adds it", "evidence": "gates/src/test/unit/checks/domain/exception/apply.rs shouldNotReportUnusedWhenTheBaseHeldTheLine" }
+  ],
+  "scope": ["gates/", "pending-rules", "constitution/exceptions.md"],
+  "decision": "An amended record must still be a whole record to be excepted, and a line of LOOP-5 excepts only in the change that adds or edits it"
+}

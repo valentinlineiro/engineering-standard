@@ -1,23 +1,61 @@
-//! The change records a repository's head holds and its base does not.
+//! The change records a change adds to its base, and those of the base it
+//! amends.
 
-use super::declaration::{Unread, declaration, unread};
+use super::declaration::{Unread, declaration, proof, unread};
 use super::git::Git;
 use super::markdown::Source;
 use super::sizes::Since;
-use crate::checks::domain::change::Declaration;
+use crate::checks::domain::change::{Amended, Declaration, Records};
 use crate::checks::domain::shared::{ReadError, is_declaration};
 
 /// How git starts the mode of a file that is not a link or a submodule.
 const REGULAR: &str = "100";
 
-pub(super) fn added(since: Since<'_>) -> Result<Vec<Declaration>, ReadError> {
+/// The change records a change adds or amends.
+pub(super) fn touched(since: Since<'_>) -> Result<Records, ReadError> {
+    Ok(Records {
+        declarations: added(&since)?,
+        amended: amended(&since)?,
+        ..Records::default()
+    })
+}
+
+fn added(since: &Since<'_>) -> Result<Vec<Declaration>, ReadError> {
     let Since { git, commit } = since;
     let base = git.files(commit)?;
     let head = git.files("HEAD")?;
     let records = head.into_iter().filter(|path| is_declaration(path));
     let added = records.filter(|path| !base.contains(path));
-    let git = &git;
     added.map(|path| declared(Held { git, path })).collect()
+}
+
+/// Every file the base holds under `changes/` and the head no longer as it was.
+fn amended(since: &Since<'_>) -> Result<Vec<Amended>, ReadError> {
+    let changed = since.unrenamed("--diff-filter=a")?;
+    let records = changed.into_iter().filter(|path| is_declaration(path));
+    records
+        .map(|path| rewritten(Rewritten { since, path }))
+        .collect()
+}
+
+struct Rewritten<'held> {
+    since: &'held Since<'held>,
+    path: String,
+}
+
+fn rewritten(asked: Rewritten<'_>) -> Result<Amended, ReadError> {
+    let Rewritten { since, path } = asked;
+    let git = &since.git;
+    let after = declared(Held {
+        git,
+        path: path.clone(),
+    })?;
+    let before = git.text(format!("{}:{path}", since.commit)).ok();
+    let kept = after.faults.is_empty() && {
+        let head = proof(&git.text(format!("HEAD:{path}"))?);
+        before.is_some_and(|text| proof(&text) == head)
+    };
+    Ok(Amended { path, kept })
 }
 
 struct Held<'held> {

@@ -13,7 +13,7 @@ An **exception** is the human's decision to accept one finding. A finding that c
 
 An expired line excepts nothing. There is one delay: for a change that answers an [incident](operation.md) or a [vulnerability entry](security.md), and for the runs that deliver it, a line that had not expired when the entry was dated counts until 14 days after its date, and EXC-2 does not stop them.
 
-EXC-2 and EXC-3 are judged in every phase that runs the line's rule, and not where the rule could not run. A line is unused only when every rule it covers ran and none found it. A rule that judges one change, or compares it with an earlier version, finds nothing once the change has merged: EXC-3 judges its line only in the change that adds or edits it. EXC-3 does not stop a change that answers an incident or a vulnerability entry.
+EXC-2 and EXC-3 are judged in every phase that runs the line's rule, and not where the rule could not run. A line is unused only when every rule it covers ran and none found it. A rule that judges one change, or compares it with an earlier version, finds nothing once the change has merged: its line excepts, and EXC-3 judges it, only in the change that adds or edits it. EXC-3 does not stop a change that answers an incident or a vulnerability entry.
 
 EXC-4 runs on main and on every supported [LTS branch](release.md). It stops the nightly run and escalates, and blocks no change: the human renews the line, removes it or lets it end. A later date is a new line to approve.
 

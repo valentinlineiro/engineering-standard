@@ -41,6 +41,7 @@ fn left(asked: Applied<'_>) -> Vec<String> {
     let Applied { rule, lines, ran } = asked;
     let after = applied(Applying {
         lines: Ok(lines),
+        standing: Vec::new(),
         ran,
         window: &FixedClock.window(),
     });
@@ -138,6 +139,7 @@ fn shouldNotAssessEveryExceptionRuleWhenTheFileCannotBeRead() {
         lines: Err(ReadError {
             message: "boom".to_string(),
         }),
+        standing: Vec::new(),
         ran: Vec::new(),
         window: &FixedClock.window(),
     })
