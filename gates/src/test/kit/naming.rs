@@ -15,6 +15,7 @@ pub fn said(found: Written<'_>) -> Vec<String> {
         units: product(&[(found.path, found.text)]),
         strays: Vec::new(),
         packages: Vec::new(),
+        allowed: Vec::new(),
     };
     messages(&products)
 }

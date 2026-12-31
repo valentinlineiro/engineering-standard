@@ -1,5 +1,6 @@
 //! The source units of each product, as the Rust adapter recognises them.
 
+mod architecture;
 mod bans;
 mod body;
 mod branches;
@@ -16,6 +17,7 @@ mod isolation;
 mod judged;
 mod language;
 mod layout;
+mod location;
 mod manifest;
 mod markers;
 mod marks;
@@ -24,6 +26,7 @@ mod modules;
 mod naming;
 mod parameters;
 mod placement;
+mod products;
 mod reach;
 mod resolution;
 mod shapes;
@@ -34,6 +37,7 @@ mod types;
 mod use_cases;
 mod wiring;
 
+pub use architecture::architecture;
 pub use bans::bans;
 pub use body::bodies;
 pub use branches::{Branch, Branching, On};
@@ -54,6 +58,7 @@ pub use measured::{Function, Imposer, Measured, Size, Token};
 pub use naming::naming;
 pub use parameters::parameters;
 pub use placement::placement;
+pub use products::{Package, Products};
 pub use reach::reach;
 pub use shapes::shapes;
 pub use signature::{Fault, Parameter};
@@ -66,6 +71,8 @@ pub use wiring::{Banned, Entry, Implementation, Offered, Reach, Uses, Wiring};
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::shared::{ReadError, is_fixture};
 use manifest::{Editing, Rooting};
+
+const ALLOWED: &str = "dependencies";
 
 pub struct Unit {
     /// The path in the repository.
@@ -96,38 +103,6 @@ pub struct Stray {
     pub fault: &'static str,
 }
 
-pub struct Products {
-    pub units: Vec<Unit>,
-    pub strays: Vec<Stray>,
-    /// The package each manifest names.
-    pub packages: Vec<Package>,
-}
-
-impl Products {
-    /// Each unit with what its source says.
-    pub fn described(
-        self,
-        facts: impl Fn(&str) -> Result<Facts, ReadError>,
-    ) -> Result<Products, ReadError> {
-        let units = self.units.into_iter().map(|unit| {
-            let facts = facts(&unit.source.text)?;
-            Ok(Unit { facts, ..unit })
-        });
-        Ok(Products {
-            units: units.collect::<Result<_, ReadError>>()?,
-            ..self
-        })
-    }
-}
-
-pub struct Package {
-    /// The path of its manifest.
-    pub path: String,
-    pub name: String,
-    /// The name its library is imported by.
-    pub library: String,
-}
-
 pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
     let judged = || files.iter().filter(|file| !is_fixture(&file.path));
     if let Some(file) = judged().find(|file| language::is_unadapted(file)) {
@@ -144,7 +119,15 @@ pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
         packages: packages
             .filter_map(|file| manifest::package(file))
             .collect(),
+        allowed: allowed(files),
     })
+}
+
+fn allowed(files: &[Tracked]) -> Vec<String> {
+    let found = files.iter().find(|file| file.path == ALLOWED);
+    let text = found.map(|file| String::from_utf8_lossy(&file.bytes));
+    let text = text.unwrap_or_default();
+    text.lines().map(str::to_string).collect()
 }
 
 fn stray(file: &Tracked) -> Option<Stray> {

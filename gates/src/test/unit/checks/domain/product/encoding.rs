@@ -8,6 +8,7 @@ fn found(text: &str) -> usize {
         units,
         strays,
         packages,
+        allowed: Vec::new(),
     };
     encoding(&products).violations.len()
 }

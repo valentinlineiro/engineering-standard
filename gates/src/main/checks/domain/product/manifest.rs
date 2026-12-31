@@ -8,6 +8,8 @@ const MANIFEST: &str = "Cargo.toml";
 const WORKSPACE: &str = "[workspace.package]";
 /// Cargo takes it when a manifest names none.
 const UNNAMED: &str = "2015";
+const TABLE: &str = "dependencies";
+const UNDER: &str = "dependencies.";
 
 pub(super) fn is_manifest(path: &str) -> bool {
     path.rsplit('/').next() == Some(MANIFEST)
@@ -60,7 +62,25 @@ pub(super) fn package(manifest: &Tracked) -> Option<Package> {
         path: manifest.path.clone(),
         name,
         library,
+        dependencies: dependencies(&text),
     })
+}
+
+/// The keys of `[dependencies]` and the tables under it.
+fn dependencies(text: &str) -> Vec<String> {
+    let mut listing = false;
+    let mut found = Vec::new();
+    for line in text.lines().map(str::trim) {
+        if let Some(header) = line.strip_prefix('[') {
+            let header = header.trim_end_matches(']');
+            listing = header == TABLE;
+            found.extend(header.strip_prefix(UNDER).map(str::to_string));
+        } else if let Some((key, _)) = line.split_once('=').filter(|_| listing) {
+            let key = key.split('.').next().unwrap_or(key);
+            found.push(key.trim().to_string());
+        }
+    }
+    found.iter().map(|name| name.replace('-', "_")).collect()
 }
 
 struct Sectioned<'held> {

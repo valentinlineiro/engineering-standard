@@ -1,0 +1,3 @@
+# The crates domain and application may use (ARC-1), one `<layer> <crate>` a line.
+domain percent_encoding
+domain spdx

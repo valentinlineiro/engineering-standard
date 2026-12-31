@@ -1,3 +1,4 @@
+mod architecture;
 mod bans;
 mod body;
 mod branching;

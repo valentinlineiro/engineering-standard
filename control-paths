@@ -19,6 +19,7 @@ fixtures/
 control-paths
 pending-rules
 exceptions
+dependencies
 sensitive
 slo/
 standard-version

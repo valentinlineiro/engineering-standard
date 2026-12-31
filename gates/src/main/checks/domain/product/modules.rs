@@ -9,7 +9,7 @@ const SAME: &str = "self";
 const ABOVE: &str = "super";
 
 /// The segments a unit is reached by: its path, without its `mod`.
-fn module(unit: &Unit) -> Vec<&str> {
+pub(super) fn module(unit: &Unit) -> Vec<&str> {
     let name = unit.name();
     let name = name.strip_prefix(SOURCES).unwrap_or(name);
     let name = name.strip_suffix(".rs").unwrap_or(name);
@@ -18,13 +18,13 @@ fn module(unit: &Unit) -> Vec<&str> {
         .collect()
 }
 
-struct Written<'held> {
-    from: &'held [&'held str],
-    path: &'held str,
+pub(super) struct Written<'held> {
+    pub from: &'held [&'held str],
+    pub path: &'held str,
 }
 
 /// A written path from the root of the crate; a bare one starts at a child.
-fn resolved<'held>(written: Written<'held>) -> Vec<&'held str> {
+pub(super) fn resolved<'held>(written: Written<'held>) -> Vec<&'held str> {
     let Written { from, path } = written;
     let mut segments = path.split("::").peekable();
     let mut found = from.to_vec();
