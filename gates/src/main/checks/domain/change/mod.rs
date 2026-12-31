@@ -3,6 +3,7 @@ mod declared;
 mod immutable;
 mod intent;
 mod size;
+mod unproven;
 
 pub use declared::{Amended, Declaration, Recorded};
 pub use size::Size;
@@ -51,6 +52,13 @@ impl Change {
     pub fn oversize(&self) -> Report {
         Report {
             violations: size::check(&self.parts),
+        }
+    }
+
+    /// The violations of a change that no test comes with.
+    pub fn unproven(&self) -> Report {
+        Report {
+            violations: unproven::check(&self.parts),
         }
     }
 
