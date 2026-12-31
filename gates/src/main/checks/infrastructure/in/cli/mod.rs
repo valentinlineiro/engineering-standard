@@ -1,4 +1,4 @@
-pub mod assessment;
+pub mod assessment_mapper;
 pub mod mapper;
 
 use crate::checks::application::check_change::CheckChange;
@@ -38,8 +38,8 @@ struct Command<'held> {
 
 fn dispatched(asked: Command<'_>) -> mapper::Outcome {
     let Command { checks, words } = asked;
-    match assessment::asked(words) {
-        Some(run) => assessment::printed(checks.phase.run(&run)),
+    match assessment_mapper::asked(words) {
+        Some(run) => assessment_mapper::printed(checks.phase.run(&run)),
         None => compared(asked),
     }
 }
@@ -47,10 +47,23 @@ fn dispatched(asked: Command<'_>) -> mapper::Outcome {
 fn compared(asked: Command<'_>) -> mapper::Outcome {
     let Command { checks, words } = asked;
     match words {
-        ["change", "--base", base] => mapper::outcome(checks.change.run(base)),
-        ["control", "--base", base] => mapper::outcome(checks.control.run(base)),
+        ["change", "--base", base] => changed(Based { checks, base }),
+        ["control", "--base", base] => controlled(Based { checks, base }),
         other => mapper::usage(other),
     }
+}
+
+struct Based<'held> {
+    checks: &'held Checks,
+    base: &'held str,
+}
+
+fn changed(asked: Based<'_>) -> mapper::Outcome {
+    mapper::outcome(asked.checks.change.run(asked.base))
+}
+
+fn controlled(asked: Based<'_>) -> mapper::Outcome {
+    mapper::outcome(asked.checks.control.run(asked.base))
 }
 
 fn answer(outcome: mapper::Outcome) -> ExitCode {

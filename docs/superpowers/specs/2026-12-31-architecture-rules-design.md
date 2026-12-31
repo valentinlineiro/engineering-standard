@@ -36,7 +36,7 @@ What an `infrastructure/` class is in a language without classes:
 
 ## Changes to the gate itself
 
-- `check_agents`, `check_files`, `standing` and `timed` leave `application/`; their tests move with them. Reading the units behind the parser moves to the `Parser` implementation.
+- `check_agents`, `check_files`, `standing` and `timed` leave `application/`; their tests move with them. What describes each unit with its parsed source moves to `Products`.
 - `infrastructure/in/cli/assessment.rs` becomes a mapper, and the function that calls two use cases is split.
 - The variables `secrets/tool.rs` passes to the scanner are read in `out/config/`.
 

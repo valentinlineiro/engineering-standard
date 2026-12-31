@@ -13,6 +13,8 @@ const INBOUND: &str = "in";
 const OUTBOUND: &str = "out::";
 const MAPPER: &str = "mapper.rs";
 const COMPLEXITY: usize = 3;
+/// A receiver, what joins it, a name and what follows.
+const WINDOW: usize = 4;
 
 /// Outside mappers a function stays simple and calls one use case; a mapper
 /// calls none and nothing in `out/`.
@@ -63,7 +65,7 @@ struct Judged<'held> {
 
 impl Judged<'_> {
     /// What the function calls by the name of an entry, one per receiver.
-    fn called(&self, function: &Function) -> BTreeSet<(&str, &str)> {
+    fn called<'held>(&'held self, function: &Function) -> BTreeSet<(&'held str, &'held str)> {
         let lines = function.line..function.line + function.size.lines;
         let tokens = &self.unit.facts.measured().tokens;
         let within: Vec<&Token> = tokens
@@ -71,14 +73,19 @@ impl Judged<'_> {
             .filter(|token| lines.contains(&token.line))
             .collect();
         within
-            .windows(4)
-            .filter(|four| self.entries.contains(four[2].text.as_str()))
-            .filter(|four| four[3].text == "(" && four[1].text != "fn")
-            .map(|four| {
-                let receiver = (four[1].text == ".").then(|| four[0].text.as_str());
-                (receiver.unwrap_or_default(), four[2].text.as_str())
-            })
+            .windows(WINDOW)
+            .filter_map(|seen| self.call(seen))
             .collect()
+    }
+
+    /// The receiver and the entry, when the tokens call one.
+    fn call<'held>(&self, seen: &[&'held Token]) -> Option<(&'held str, &'held str)> {
+        let [receiver, way, entry, open] = seen else {
+            return None;
+        };
+        let called = self.entries.contains(entry.text.as_str()) && open.text == "(";
+        let through = (way.text == ".").then_some(receiver.text.as_str());
+        (called && way.text != "fn").then(|| (through.unwrap_or_default(), entry.text.as_str()))
     }
 }
 

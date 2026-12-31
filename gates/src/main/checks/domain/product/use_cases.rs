@@ -15,6 +15,8 @@ const BANNED: [&str; 7] = [
     "saga",
 ];
 const SERVICE: &str = "service";
+/// A segment and the one it enters.
+const PAIR: usize = 2;
 const WAYS: [&str; 2] = ["super", "application"];
 
 /// Each use case has one entry, depends on no other and says its purpose.
@@ -73,12 +75,13 @@ fn depended(asked: Among<'_>) -> Vec<Violation> {
 /// The segments a path enters `application` or a sibling by.
 fn leads(path: &str) -> impl Iterator<Item = &str> {
     let segments: Vec<&str> = path.split("::").collect();
-    let pairs: Vec<&str> = segments
-        .windows(2)
-        .filter(|pair| WAYS.contains(&pair[0]))
-        .map(|pair| pair[1])
-        .collect();
-    pairs.into_iter()
+    let entered = segments.windows(PAIR).filter_map(|pair| {
+        let [way, to] = pair else {
+            return None;
+        };
+        WAYS.contains(way).then_some(*to)
+    });
+    entered.collect::<Vec<_>>().into_iter()
 }
 
 /// The name a unit is reached by: its file, or the folder of its `mod.rs`.

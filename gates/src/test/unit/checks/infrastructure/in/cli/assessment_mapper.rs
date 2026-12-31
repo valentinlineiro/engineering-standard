@@ -1,6 +1,6 @@
 use gate::checks::domain::coverage::Rule;
 use gate::checks::domain::coverage::assess::{Line, Status};
-use gate::checks::infrastructure::r#in::cli::assessment::{asked, printed};
+use gate::checks::infrastructure::r#in::cli::assessment_mapper::{asked, printed};
 
 fn line(status: Status) -> Line {
     Line {

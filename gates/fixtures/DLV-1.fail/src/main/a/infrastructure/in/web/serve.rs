@@ -1,0 +1,4 @@
+fn serve() {
+    pay();
+    refund();
+}
