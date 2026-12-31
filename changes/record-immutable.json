@@ -6,6 +6,6 @@
     { "criterion": "A line of exceptions excepts only a record that keeps its evidence and replaces lines", "evidence": "gates/src/test/unit/checks/domain/change/declared.rs shouldNameNoSubjectWhenTheRecordLosesItsProof" },
     { "criterion": "EXC-3 judges the line only in the change that adds it", "evidence": "gates/src/test/unit/checks/domain/exception/apply.rs shouldNotReportUnusedWhenTheBaseHeldTheLine" }
   ],
-  "scope": ["gates/", "pending-rules"],
-  "decision": "An amended record must still be a whole record to be excepted"
+  "scope": ["gates/", "pending-rules", "constitution/exceptions.md"],
+  "decision": "An amended record must still be a whole record to be excepted, and a line of LOOP-5 excepts only in the change that adds or edits it"
 }

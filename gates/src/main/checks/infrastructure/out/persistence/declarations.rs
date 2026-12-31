@@ -50,9 +50,10 @@ fn rewritten(asked: Rewritten<'_>) -> Result<Amended, ReadError> {
         git,
         path: path.clone(),
     })?;
+    let before = git.text(format!("{}:{path}", since.commit)).ok();
     let kept = after.faults.is_empty() && {
-        let before = git.text(format!("{}:{path}", since.commit))?;
-        proof(&before) == proof(&git.text(format!("HEAD:{path}"))?)
+        let head = proof(&git.text(format!("HEAD:{path}"))?);
+        before.is_some_and(|text| proof(&text) == head)
     };
     Ok(Amended { path, kept })
 }

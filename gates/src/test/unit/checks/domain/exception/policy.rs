@@ -46,3 +46,10 @@ fn shouldRefuseRecordWhenSubjectIsAnotherPath() {
     let result = faults(line(["LOOP-5", "docs/a.md", "-", "a secret"]));
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldRefuseRecordWhenItHasADate() {
+    let expected = vec!["line 1: LOOP-5 takes no date".to_string()];
+    let result = faults(line(["LOOP-5", "changes/1.json", "2020-01-01", "a secret"]));
+    assert_eq!(result, expected);
+}

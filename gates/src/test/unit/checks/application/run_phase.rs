@@ -1,8 +1,8 @@
-use crate::doubles::changes::UnreadableChanges;
+use crate::doubles::changes::{SettledChanges, UnreadableChanges};
 use crate::doubles::clock::{FixedClock, StatedClock};
 use crate::doubles::formatter::SilentFormatter;
 use crate::doubles::parser::SilentParser;
-use crate::doubles::repository::EmptyRepository;
+use crate::doubles::repository::{EmptyRepository, LinedRepository};
 use crate::doubles::rulebook::{HookRulebook, OneRulebook, UnreadableRulebook};
 use crate::doubles::scanner::{SilentScanner, UnreadableScanner};
 use gate::checks::application::rulebook::{Asked, Rulebook};
@@ -190,5 +190,30 @@ fn shouldNotAssessCost7WhenTheClockGoesBackwards() {
         }))
         .run(&untriggered()),
     );
+    assert_eq!(result, expected);
+}
+
+const MERGED: &str = "LOOP-5\tchanges/1.json\t-\ta secret";
+
+fn merged() -> Sources {
+    let sources = sources(Box::new(HookRulebook("EXC-3".to_string())));
+    let code = Code {
+        repository: Box::new(LinedRepository(vec![MERGED.to_string()])),
+        ..sources.code
+    };
+    Sources {
+        code,
+        changes: Box::new(SettledChanges(vec![MERGED.to_string()])),
+        ..sources
+    }
+}
+
+#[test]
+fn shouldPassExc3WhenTheBaseAlreadyHeldTheLine() {
+    let expected = vec![Status::Pass];
+    let result = statuses(RunPhase::new(merged()).run(&Asked {
+        base: Some("base".to_string()),
+        ..untriggered()
+    }));
     assert_eq!(result, expected);
 }

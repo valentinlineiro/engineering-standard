@@ -192,3 +192,61 @@ fn shouldReadTheLinesTheBaseHeldWhenTheChangeAddsAnother() {
     let result = GitHistory::new(root).standing("base");
     assert_eq!(result.expect("history is readable"), expected);
 }
+
+#[test]
+fn shouldAllowAnEmptyListWhenTheFieldWasAbsent() {
+    let expected = vec!["changes/1.json"];
+    let after = Some(PROOF.replace(r#""scope""#, r#""replaces": [], "scope""#));
+    let result = amending(Amending {
+        name: "record-empty-list",
+        after,
+    });
+    assert_eq!(result, expected);
+}
+
+/// The subjects LOOP-5 names once the one record of the base is replaced.
+fn replaced(name: &str) -> Vec<String> {
+    let root = holding(name);
+    let path = root.join("changes/1.json");
+    fs::remove_file(&path).expect("record removed");
+    symlink("{}", &path).expect("link");
+    committed(&root);
+    let violations = change(root).recorded().form().violations;
+    let amended = violations
+        .into_iter()
+        .filter(|found| found.rule == "LOOP-5");
+    amended.map(|found| found.subject).collect()
+}
+
+#[test]
+fn shouldLoseTheProofWhenTheRecordBecomesALink() {
+    let expected = vec![""];
+    let result = replaced("record-type");
+    assert_eq!(result, expected);
+}
+
+/// The same, for a record of the base that is not text.
+fn rewritten(name: &str) -> Vec<String> {
+    let root = based(name);
+    let path = root.join("changes/1.json");
+    fs::write(&path, [0xff]).expect("record");
+    committed(&root);
+    git(Run {
+        root: &root,
+        arguments: &["tag", "-f", "base"],
+    });
+    fs::write(&path, PROOF).expect("record");
+    committed(&root);
+    let violations = change(root).recorded().form().violations;
+    let amended = violations
+        .into_iter()
+        .filter(|found| found.rule == "LOOP-5");
+    amended.map(|found| found.subject).collect()
+}
+
+#[test]
+fn shouldLoseTheProofWhenTheBaseRecordCannotBeRead() {
+    let expected = vec![""];
+    let result = rewritten("record-base-bytes");
+    assert_eq!(result, expected);
+}

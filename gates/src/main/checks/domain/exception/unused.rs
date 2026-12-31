@@ -20,9 +20,11 @@ pub(super) fn excepted(asked: Excepting<'_>) -> (Vec<Ran>, Report) {
         window,
     } = asked;
     let mut unused = Vec::new();
-    for line in &in_force(Dates { register, window }) {
+    let mut lines = in_force(Dates { register, window });
+    lines.retain(|line| !is_settled(Settled { line, register }));
+    for line in &lines {
         let claim = Claim { line, ran: &ran };
-        let finds_nothing = is_idle(claim) && !is_settled(Settled { line, register });
+        let finds_nothing = is_idle(claim);
         let runs = ran.into_iter();
         ran = runs.map(|ran| without(Removal { line, ran })).collect();
         unused.extend(finds_nothing.then(|| (line.number, "excepts nothing".to_string())));
@@ -84,7 +86,8 @@ struct Settled<'held> {
     register: &'held Register,
 }
 
-/// EXC-3 judges a line of a rule on one change only where it is added or edited.
+/// A line of a rule on one change counts only where it is added or edited: left
+/// to except later changes, it would let them rewrite what it named.
 fn is_settled(asked: Settled<'_>) -> bool {
     let Settled { line, register } = asked;
     let text = register.lines.get(line.number - 1);

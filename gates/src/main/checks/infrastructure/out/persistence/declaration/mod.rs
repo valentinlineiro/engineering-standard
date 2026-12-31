@@ -32,8 +32,9 @@ pub fn declaration(source: Source) -> Declaration {
 pub(super) fn proof(text: &str) -> Value {
     let record: Value = serde_json::from_str(text).unwrap_or_default();
     let done = record["done"].as_array().into_iter().flatten();
-    let evidence: Vec<&Value> = done.map(|item| &item["evidence"]).collect();
-    json!([evidence, record["replaces"]])
+    let evidence: Vec<&Value> = done.filter_map(|item| item.get("evidence")).collect();
+    let replaces = record["replaces"].as_array().cloned();
+    json!([evidence, replaces.unwrap_or_default()])
 }
 
 /// A record nothing of which is taken, and why.

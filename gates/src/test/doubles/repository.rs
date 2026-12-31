@@ -43,3 +43,20 @@ impl Repository for EmptyRepository {
         Ok(Vec::new())
     }
 }
+
+/// A repository holding only these lines of `exceptions`.
+pub struct LinedRepository(pub Vec<String>);
+
+impl Repository for LinedRepository {
+    fn snapshot(&self) -> Result<Snapshot, ReadError> {
+        EmptyRepository.snapshot()
+    }
+
+    fn tracked(&self) -> Result<Vec<Tracked>, ReadError> {
+        EmptyRepository.tracked()
+    }
+
+    fn exceptions(&self) -> Result<Vec<String>, ReadError> {
+        Ok(self.0.clone())
+    }
+}
