@@ -1,0 +1,27 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Declare the agent environments in agents and fix the builder's models.",
+  "done": [
+    {
+      "criterion": "agents declares the builder and the local session",
+      "evidence": "agents parses as JSON with both; the builder's entry matches builder.yml and the pinned action"
+    },
+    {
+      "criterion": "the builder names its models",
+      "evidence": "builder.yml passes --model claude-opus-5-5 and sets ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-haiku-5-5; Claude Code 2.1.345 has both"
+    }
+  ],
+  "scope": [
+    "agents",
+    ".github/workflows/builder.yml",
+    "docs/superpowers/specs/2026-12-31-agent-environment-design.md",
+    "changes/agent-environments.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The local session is listed with its harness and models only, and AGT-1 stays pending."
+}
