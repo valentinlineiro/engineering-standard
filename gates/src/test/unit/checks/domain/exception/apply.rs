@@ -45,8 +45,10 @@ fn left(asked: Applied<'_>) -> Vec<String> {
         ran,
         window: &FixedClock.window(),
     });
-    let reports = after.into_iter().filter_map(|ran| ran.outcome.ok());
-    let violations = reports.flat_map(|report| report.violations);
+    let judged = after
+        .into_iter()
+        .filter(|ran| ran.rules.iter().any(|name| *name == rule));
+    let violations = judged.flat_map(|ran| ran.outcome.expect("judged").violations);
     let kept = violations.filter(|violation| violation.rule == rule);
     kept.map(|violation| violation.message).collect()
 }

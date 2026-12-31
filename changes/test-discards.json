@@ -1,0 +1,21 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Stop the tests discarding errors, before ERR-3 judges them.",
+  "done": [
+    {
+      "criterion": "Clippy reports no discarded error in any target",
+      "evidence": "gates/src/test/kit/scratch.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "changes/test-discards.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "Tests are judged by ERR-3 as the rest: the rule says anywhere. A test that expected nothing on a failure now expects the message."
+}

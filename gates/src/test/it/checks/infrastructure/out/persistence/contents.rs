@@ -1,4 +1,5 @@
 use crate::scratch::{Run, empty, git};
+use crate::told::told;
 use gate::checks::application::repository::Repository;
 use gate::checks::domain::contents::binaries;
 use gate::checks::infrastructure::out::persistence::GitRepository;
@@ -30,8 +31,8 @@ fn binaries_of(root: PathBuf) -> usize {
     binaries(&files).violations.len()
 }
 
-fn lines_of(root: PathBuf) -> Option<Vec<String>> {
-    GitRepository::new(root).exceptions().ok()
+fn lines_of(root: PathBuf) -> Result<Vec<String>, String> {
+    told(GitRepository::new(root).exceptions())
 }
 
 #[test]
@@ -88,7 +89,7 @@ fn blob_of(root: &Path) -> String {
 
 #[test]
 fn shouldReadTheStagedExceptionsWhenTheFileIsGone() {
-    let expected = Some(vec!["bad".to_string()]);
+    let expected = Ok(vec!["bad".to_string()]);
     let root = written(Written {
         name: "lines",
         path: "exceptions",
@@ -101,7 +102,7 @@ fn shouldReadTheStagedExceptionsWhenTheFileIsGone() {
 
 #[test]
 fn shouldNotReadExceptionsWhenItIsALink() {
-    let expected = None;
+    let expected = Err("exceptions: not a plain file".to_string());
     let root = empty("linked");
     symlink("nowhere", root.join("exceptions")).expect("link");
     git(Run {
@@ -114,7 +115,7 @@ fn shouldNotReadExceptionsWhenItIsALink() {
 
 #[test]
 fn shouldNotReadExceptionsWhenItIsAFolder() {
-    let expected = None;
+    let expected = Err("exceptions: not a plain file".to_string());
     let root = empty("folder");
     fs::create_dir(root.join("exceptions")).expect("folder");
     fs::write(root.join("exceptions/a"), "a").expect("file");

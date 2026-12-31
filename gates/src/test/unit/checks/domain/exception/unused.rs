@@ -40,7 +40,9 @@ fn after(judged: Judged) -> Vec<Ran> {
 
 /// The messages left once the line is applied.
 fn left(judged: Judged) -> Vec<String> {
-    let reports = after(judged).into_iter().filter_map(|ran| ran.outcome.ok());
+    let reports = after(judged)
+        .into_iter()
+        .map(|ran| ran.outcome.expect("judged"));
     let violations = reports.flat_map(|report| report.violations);
     violations.map(|violation| violation.message).collect()
 }

@@ -1,3 +1,4 @@
+use crate::kit::told::told;
 use gate::checks::domain::coverage::Rule;
 use gate::checks::infrastructure::out::persistence::tables::{entries, rules, unique};
 
@@ -66,20 +67,20 @@ fn shouldReadOneEntryWhenListHasCommentsAndBlankLines() {
     assert_eq!(result, expected);
 }
 
-fn count(text: &str) -> Option<usize> {
-    rules(text).ok().map(|found| found.len())
+fn count(text: &str) -> Result<usize, String> {
+    told(rules(text)).map(|found| found.len())
 }
 
 #[test]
 fn shouldReadRuleWhenTableIsIndented() {
-    let expected = Some(1);
+    let expected = Ok(1);
     let result = count(&TABLE.replace("| ", "  | ").replace("\n|---", "\n  |---"));
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldReadRuleWhenHeaderIsCapitalised() {
-    let expected = Some(1);
+    let expected = Ok(1);
     let result = count(&TABLE.replace("id | class | phase", "ID | Class | Phase"));
     assert_eq!(result, expected);
 }
