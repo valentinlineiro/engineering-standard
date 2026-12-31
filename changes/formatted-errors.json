@@ -1,0 +1,21 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Read from the tree the errors ERR-3 says in/ formats outside its error mapper.",
+  "done": [
+    {
+      "criterion": "Formatting an error is reported in in/ only outside the error mapper",
+      "evidence": "gates/src/test/unit/checks/domain/product/swallowing.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "changes/formatted-errors.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The rule is still not registered: it leaves pending-rules with the Clippy part. Anything an Err arm formats in in/ is reported, the error or not, as the design says formats."
+}

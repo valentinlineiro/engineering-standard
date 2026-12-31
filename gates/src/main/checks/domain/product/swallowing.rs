@@ -1,25 +1,45 @@
-//! ERR-3: no error is swallowed.
+//! ERR-3: no error is swallowed, and in/ formats errors only in its mapper.
 
-use super::Unit;
+use super::modules::module;
+use super::{Mark, Unit};
 use crate::checks::domain::shared::{Finding, Report, Violation};
 
 const RULE: &str = "ERR-3";
+const INBOUND: [&str; 2] = ["infrastructure", "in"];
+const MAPPER: &str = "error_mapper";
 
-/// What drops an error.
+/// What drops an error, and what formats one in in/ outside the mapper.
 pub fn swallowing(units: &[Unit]) -> Report {
     Report {
         violations: units.iter().flat_map(faults).collect(),
     }
 }
 
-fn faults(unit: &Unit) -> impl Iterator<Item = Violation> + '_ {
-    let dropped = unit.facts.branching().handling.swallowed.iter();
-    dropped.map(|mark| {
+fn faults(unit: &Unit) -> Vec<Violation> {
+    let handling = &unit.facts.branching().handling;
+    let formatted: &[Mark] = if is_outside(unit) {
+        &handling.formatted
+    } else {
+        &[]
+    };
+    let dropped = handling.swallowed.iter().map(|mark| {
         let (line, text) = (mark.line, &mark.text);
-        let finding = Finding {
-            path: &unit.path,
-            message: format!("line {line}: `{text}` swallows the error"),
-        };
-        finding.under(RULE)
-    })
+        format!("line {line}: `{text}` swallows the error")
+    });
+    let written = formatted.iter().map(|mark| {
+        let (line, text) = (mark.line, &mark.text);
+        format!("line {line}: `{text}` formats an error outside the error mapper")
+    });
+    let path = &unit.path;
+    let said = dropped.chain(written);
+    said.map(|message| Finding { path, message }.under(RULE))
+        .collect()
+}
+
+/// In in/, and not the error mapper.
+fn is_outside(unit: &Unit) -> bool {
+    let segments = module(unit);
+    let inside = segments.get(1..);
+    let inbound = inside.is_some_and(|inner| inner.starts_with(&INBOUND));
+    inbound && segments.last() != Some(&MAPPER)
 }

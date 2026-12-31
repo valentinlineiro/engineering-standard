@@ -1,6 +1,6 @@
 //! What an arm does with the error it takes.
 
-use super::gives::errs;
+use super::gives::{errs, formats};
 use super::handling::is_outcome;
 use super::syntax::{Source, descendants, last_segment, text};
 use tree_sitter::Node;
@@ -24,6 +24,10 @@ impl Arm<'_> {
     /// Whether the error is used, or an error is given instead.
     pub fn keeps(&self) -> bool {
         self.uses() || self.body.is_some_and(errs)
+    }
+
+    pub fn formats(&self) -> bool {
+        self.body.is_some_and(formats)
     }
 
     fn uses(&self) -> bool {

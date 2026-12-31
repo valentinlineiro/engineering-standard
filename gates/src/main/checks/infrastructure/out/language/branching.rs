@@ -5,7 +5,7 @@ use super::dispatch::{Sought, branches};
 use super::fragments::Fragment;
 use super::handling::handling;
 use super::owners::Owners;
-use super::swallowing::swallowed;
+use super::swallowing::{formatted, swallowed};
 use super::syntax::{Source, descendants};
 use super::variants::variants;
 use crate::checks::domain::product::{Branching, Handling, Mark};
@@ -59,6 +59,7 @@ fn handled(nodes: &[Found<'_>]) -> Handling {
     Handling {
         crowded: nodes.iter().copied().filter_map(handling).collect(),
         swallowed: nodes.iter().copied().flat_map(swallowed).collect(),
+        formatted: nodes.iter().copied().filter_map(formatted).collect(),
     }
 }
 
