@@ -112,24 +112,10 @@ impl<'held> Judged<'held> {
         deep.then(|| format!("`{}` is not in the public entry of module {to}", found.said))
     }
 
-    /// What a unit of `shared/` holds that is no value and no error.
-    fn unshared(self) -> Vec<String> {
-        if module(self.unit).first() != Some(&SHARED) {
-            return Vec::new();
-        }
-        let types = self.unit.facts.types();
-        let traits = types.interfaces.iter();
-        let traits = traits.map(|found| format!("`{}` is a trait: {HELD}", found.name));
-        let loose = types.builds.loose.iter();
-        let loose =
-            loose.map(|Mark { text, .. }| format!("`{text}` is free or mutates its value: {HELD}"));
-        traits.chain(loose).collect()
-    }
-
     fn violations(self) -> Vec<Violation> {
         let crossings = self.crossings().into_iter();
         let mut said: Vec<String> = crossings.filter_map(|found| self.crossed(found)).collect();
-        said.extend(self.unshared());
+        said.extend(unshared(self.unit));
         said.sort();
         said.dedup();
         let path = &self.unit.path;
@@ -138,4 +124,18 @@ impl<'held> Judged<'held> {
             .map(|message| Finding { path, message }.under(RULE));
         broken.collect()
     }
+}
+
+/// What a unit of `shared/` holds that is no value and no error.
+fn unshared(unit: &Unit) -> Vec<String> {
+    if module(unit).first() != Some(&SHARED) {
+        return Vec::new();
+    }
+    let types = unit.facts.types();
+    let traits = types.interfaces.iter();
+    let traits = traits.map(|found| format!("`{}` is a trait: {HELD}", found.name));
+    let loose = types.builds.loose.iter();
+    let loose =
+        loose.map(|Mark { text, .. }| format!("`{text}` is free or mutates its value: {HELD}"));
+    traits.chain(loose).collect()
 }
