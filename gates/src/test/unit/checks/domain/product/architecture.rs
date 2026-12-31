@@ -21,21 +21,11 @@ const HALF: &str = "use crate::a::infrastructure::*;\n";
 const SIDELESS: &str = "use crate::a::infrastructure::Thing;\n";
 const CATALOGUED: &str = "use crate::catalogs::Text;\n";
 const LATEST: &str = "#[path = \"latest/x.rs\"]\nmod x;\n";
-const SHADOWING: &str = "mod percent_encoding;\nuse percent_encoding::go;\n";
 const ITSELF: &str = "use self::composition::a::app;\n";
-const COMMENTED: &str =
-    "[package]\nname = \"sample\"\n\n[ dependencies ] # used\n\"percent-encoding\" = \"2\"\n";
-const TARGETED: &str = "[package]\nname = \"sample\"\n\n[target.'cfg(unix)'.dependencies.percent-encoding] # used\nversion = \"2\"\n";
-const MEMBER: (&str, &str) = ("other/Cargo.toml", "[package]\nname = \"other\"\n");
-const DEPENDING: &str =
-    "[package]\nname = \"sample\"\n\n[dependencies]\nother = { path = \"other\" }\n";
-const FOREIGN: &str = "use other::a::infrastructure::out::db::Db;\n";
-const DERIVED: &str = "#[derive(percent_encoding::Thing)]\nstruct Order;\n";
 const WIRED: &str = "use crate::composition::a::wire;\n";
 const FAKE: &str = "use crate::a::infrastructure::out::db::fakes::Fake;\n";
 const CLOCKED: &str = "use std::time::SystemTime;\n";
 const FILED: &str = "use std::fs::read;\n";
-const EXTERNAL: &str = "use percent_encoding::percent_decode_str;\n";
 const MANIFEST: &str = "[package]\nname = \"sample\"\nedition = \"2024\"\n\n[dependencies]\npercent-encoding = \"2\"\n";
 
 fn told(files: &[(&str, &str)]) -> Vec<String> {
@@ -130,26 +120,6 @@ fn shouldReportTheDomainWhenItDoesInputOrOutput() {
 }
 
 #[test]
-fn shouldReportTheCrateWhenTheLayerDoesNotListIt() {
-    let expected = vec!["domain does not list the crate `percent_encoding`"];
-    let result = told(&[
-        (DOMAIN, EXTERNAL),
-        ("dependencies", "application percent_encoding\n"),
-    ]);
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportNothingWhenTheLayerListsTheCrate() {
-    let expected: Vec<String> = Vec::new();
-    let result = told(&[
-        (DOMAIN, EXTERNAL),
-        ("dependencies", "domain percent_encoding\n"),
-    ]);
-    assert_eq!(result, expected);
-}
-
-#[test]
 fn shouldReportProductionWhenItTakesCodeFromTheTests() {
     let expected = vec!["production may not depend on src/test/"];
     let result = told(&[(MAIN, BORROWED)]);
@@ -199,53 +169,8 @@ fn shouldReportNothingWhenAPathOnlyEndsInTest() {
 }
 
 #[test]
-fn shouldReportNothingWhenALocalModuleHidesACrate() {
-    let expected: Vec<String> = Vec::new();
-    let result = told(&[(DOMAIN, SHADOWING)]);
-    assert_eq!(result, expected);
-}
-
-#[test]
 fn shouldReportNothingWhenMainNamesTheWiringThroughSelf() {
     let expected: Vec<String> = Vec::new();
     let result = told(&[(MAIN, ITSELF)]);
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportTheCrateWhenItsTableIsCommented() {
-    let expected = vec!["domain does not list the crate `percent_encoding`"];
-    let result = told(&[("Cargo.toml", COMMENTED), (DOMAIN, EXTERNAL)]);
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportTheCrateWhenItIsOfOneTarget() {
-    let expected = vec!["domain does not list the crate `percent_encoding`"];
-    let result = told(&[("Cargo.toml", TARGETED), (DOMAIN, EXTERNAL)]);
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportTheInboundSideWhenItReachesAnotherCrateOfTheWorkspace() {
-    let expected = vec!["in/ may not depend on `crate::a::infrastructure::out::db::Db`"];
-    let result = told(&[("Cargo.toml", DEPENDING), MEMBER, (INBOUND, FOREIGN)]);
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportNothingWhenTheListWritesTheCrateWithAHyphen() {
-    let expected: Vec<String> = Vec::new();
-    let result = told(&[
-        (DOMAIN, EXTERNAL),
-        ("dependencies", "domain percent-encoding \n"),
-    ]);
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportTheCrateWhenADeriveNamesIt() {
-    let expected = vec!["domain does not list the crate `percent_encoding`"];
-    let result = told(&[(DOMAIN, DERIVED)]);
     assert_eq!(result, expected);
 }

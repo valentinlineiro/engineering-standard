@@ -5,6 +5,7 @@ mod branching;
 mod comments;
 mod complexity;
 mod contracts;
+mod crates;
 mod delivery;
 mod duplication;
 mod encoding;
