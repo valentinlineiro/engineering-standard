@@ -88,7 +88,7 @@ fn tail(block: Node<'_>) -> Option<Node<'_>> {
         .last()
 }
 
-fn named<'held>(said: Source<'held>) -> impl Fn(&str) -> &'held str {
+pub(super) fn named<'held>(said: Source<'held>) -> impl Fn(&str) -> &'held str {
     move |field| {
         let node = said.node.child_by_field_name(field);
         let path = node.map(|node| text(Source { node, ..said }));

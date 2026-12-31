@@ -47,4 +47,6 @@ pub struct Handling {
     pub crowded: Vec<Mark>,
     /// The places that drop an error.
     pub swallowed: Vec<Mark>,
+    /// The places that format an error.
+    pub formatted: Vec<Mark>,
 }

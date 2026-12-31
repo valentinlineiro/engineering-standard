@@ -13,6 +13,7 @@ mod dispatch;
 mod doctests;
 mod entries;
 mod errors;
+mod formatting;
 mod fragments;
 mod gives;
 mod handling;

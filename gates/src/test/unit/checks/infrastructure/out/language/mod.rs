@@ -1,6 +1,7 @@
 mod bodies;
 mod chains;
 mod dispatch;
+mod formatting;
 mod fragments;
 mod gives;
 mod handling;

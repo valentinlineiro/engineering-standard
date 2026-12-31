@@ -1,5 +1,6 @@
 //! What an arm does with the error it takes.
 
+use super::formatting::formats;
 use super::gives::errs;
 use super::handling::is_outcome;
 use super::syntax::{Source, descendants, last_segment, text};
@@ -26,11 +27,18 @@ impl Arm<'_> {
         self.uses() || self.body.is_some_and(errs)
     }
 
+    pub fn formats(&self) -> bool {
+        self.said().any(formats)
+    }
+
+    /// The guard and the body.
+    fn said(&self) -> impl Iterator<Item = Source<'_>> {
+        self.guard.iter().copied().chain(self.body)
+    }
+
     fn uses(&self) -> bool {
         let names = self.bound.map(names).unwrap_or_default();
-        let guarded = self.guard.iter().copied();
-        let mut said = guarded.chain(self.body);
-        said.any(|source| {
+        self.said().any(|source| {
             let mut nodes = descendants(source.node).into_iter();
             nodes.any(|node| {
                 let part = Source { node, ..source };
