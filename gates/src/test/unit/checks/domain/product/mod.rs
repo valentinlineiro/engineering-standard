@@ -4,6 +4,7 @@ mod branching;
 mod comments;
 mod complexity;
 mod contracts;
+mod delivery;
 mod duplication;
 mod encoding;
 mod format;
@@ -18,6 +19,7 @@ mod resolution;
 mod shapes;
 mod tested;
 mod titles;
+mod use_cases;
 
 use gate::checks::application::parser::Parser;
 use gate::checks::domain::contents::Tracked;

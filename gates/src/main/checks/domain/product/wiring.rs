@@ -16,6 +16,8 @@ pub struct Offered {
     pub contracts: Vec<Mark>,
     /// The types and functions at the top of the unit.
     pub exports: Vec<String>,
+    /// The public functions that are no constructor, `new` or its like.
+    pub entries: Vec<String>,
     /// The line of each function with a body.
     pub bodies: Vec<usize>,
 }

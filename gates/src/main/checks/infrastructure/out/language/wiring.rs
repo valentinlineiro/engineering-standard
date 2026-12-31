@@ -71,6 +71,7 @@ impl Read {
         let Source { node, code } = capture.source();
         self.wiring.offered.bodies.push(capture.line());
         self.wiring.offered.exports.extend(export(capture.source()));
+        self.wiring.offered.entries.extend(entry(capture.source()));
         if is_test_function(capture.source()) {
             let body = node.child_by_field_name("body");
             let spoken = body.map(|node| every_name(Source { node, code }));
@@ -103,6 +104,16 @@ fn export(source: Source<'_>) -> Option<String> {
     let above = source.node.parent();
     let top = above.is_some_and(|above| above.kind() == "source_file");
     own_name(source).filter(|_| top && is_public(source))
+}
+
+/// A public function at the top, or a public method that takes `self`.
+fn entry(source: Source<'_>) -> Option<String> {
+    let above = source.node.parent();
+    let top = above.is_some_and(|above| above.kind() == "source_file");
+    let listed = source.node.child_by_field_name("parameters");
+    let listed = listed.map(children).unwrap_or_default();
+    let method = listed.iter().any(|node| node.kind() == "self_parameter");
+    own_name(source).filter(|_| (top || method) && is_public(source))
 }
 
 /// Whether the node is seen outside its unit.
