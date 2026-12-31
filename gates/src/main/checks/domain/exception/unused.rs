@@ -103,16 +103,16 @@ fn judges_one_change(line: &Line<'_>) -> bool {
 /// Without the lines of the base, whether a line of a rule on one change is
 /// new cannot be told; no other line asks.
 fn dated_by_the_base(register: &Register) -> Result<(), ReadError> {
-    match &register.standing {
-        Err(fault)
-            if written(register)
-                .filter_map(fields)
-                .any(|line| judges_one_change(&line)) =>
-        {
-            Err(fault.clone())
-        }
-        _ => Ok(()),
+    let mut lines = written(register).filter_map(fields);
+    if lines.any(|line| judges_one_change(&line)) {
+        read_base(register)
+    } else {
+        Ok(())
     }
+}
+
+fn read_base(register: &Register) -> Result<(), ReadError> {
+    register.standing.as_ref().map(drop).map_err(Clone::clone)
 }
 
 struct Matching<'held> {

@@ -10,7 +10,7 @@ pub struct Branching {
     /// Each variant of an enumeration declared here, `Kind::One`.
     pub variants: Vec<String>,
     /// The functions that handle an error and do more.
-    pub handling: Vec<Mark>,
+    pub handling: Handling,
 }
 
 pub struct Branch {
@@ -38,4 +38,13 @@ impl On {
             }
         }
     }
+}
+
+/// How errors are handled.
+#[derive(Default)]
+pub struct Handling {
+    /// The functions that handle an error and do more.
+    pub crowded: Vec<Mark>,
+    /// The places that drop an error.
+    pub swallowed: Vec<Mark>,
 }

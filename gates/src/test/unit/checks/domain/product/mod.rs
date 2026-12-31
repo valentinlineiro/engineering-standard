@@ -26,6 +26,7 @@ mod raising;
 mod reach;
 mod resolution;
 mod shapes;
+mod swallowing;
 mod tested;
 mod titles;
 mod use_cases;

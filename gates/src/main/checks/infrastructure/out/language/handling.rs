@@ -80,7 +80,7 @@ fn takes_a_result(said: Source<'_>) -> bool {
 }
 
 /// Bare, or of `Result`: an own enumeration may use the names.
-fn is_outcome(path: &str) -> bool {
+pub(super) fn is_outcome(path: &str) -> bool {
     let mut parts = path.rsplit("::").map(str::trim);
     let name = parts.next().unwrap_or_default();
     let holder = parts.next();

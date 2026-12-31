@@ -82,7 +82,7 @@ fn dispatched<'held>(judged: Judged<'held>) -> impl Iterator<Item = Violation> +
 }
 
 fn handled(unit: &Unit) -> impl Iterator<Item = Violation> {
-    let functions: &[Mark] = &unit.facts.branching().handling;
+    let functions: &[Mark] = &unit.facts.branching().handling.crowded;
     functions.iter().map(|function| {
         violation(Fault {
             unit,
