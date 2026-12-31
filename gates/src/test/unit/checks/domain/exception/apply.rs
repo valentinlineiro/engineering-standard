@@ -33,21 +33,15 @@ fn excepting(subject: &str) -> String {
 struct Applied<'held> {
     rule: &'held str,
     lines: Vec<String>,
-    standing: Vec<String>,
     ran: Vec<Ran>,
 }
 
 /// The messages left under a rule once the lines are applied.
 fn left(asked: Applied<'_>) -> Vec<String> {
-    let Applied {
-        rule,
-        lines,
-        standing,
-        ran,
-    } = asked;
+    let Applied { rule, lines, ran } = asked;
     let after = applied(Applying {
         lines: Ok(lines),
-        standing,
+        standing: Vec::new(),
         ran,
         window: &FixedClock.window(),
     });
@@ -63,7 +57,6 @@ fn shouldDropFindingWhenLineNamesItsRuleAndSubject() {
     let result = left(Applied {
         rule: "SEC-14",
         lines: vec![excepting(BINARY)],
-        standing: Vec::new(),
         ran: one_binary(),
     });
     assert_eq!(result, expected);
@@ -75,7 +68,6 @@ fn shouldKeepFindingWhenLineIsExpired() {
     let result = left(Applied {
         rule: "SEC-14",
         lines: vec![["SEC-14", BINARY, "2026-12-31", "needed"].join("\t")],
-        standing: Vec::new(),
         ran: one_binary(),
     });
     assert_eq!(result, expected);
@@ -87,7 +79,6 @@ fn shouldKeepFindingWhenSubjectDiffers() {
     let result = left(Applied {
         rule: "SEC-14",
         lines: vec![excepting("b.bin 0123456789012345678901234567890123456789")],
-        standing: Vec::new(),
         ran: one_binary(),
     });
     assert_eq!(result, expected);
@@ -99,7 +90,6 @@ fn shouldReportUnusedLineWhenNoFindingMatches() {
     let result = left(Applied {
         rule: "EXC-3",
         lines: vec![excepting(BINARY)],
-        standing: Vec::new(),
         ran: contents(Ok(Report {
             violations: Vec::new(),
         })),
@@ -113,7 +103,6 @@ fn shouldReportSecondLineWhenTwoAreIdentical() {
     let result = left(Applied {
         rule: "EXC-3",
         lines: vec![excepting(BINARY), excepting(BINARY)],
-        standing: Vec::new(),
         ran: one_binary(),
     });
     assert_eq!(result, expected);
@@ -125,7 +114,6 @@ fn shouldNotReportUnusedWhenItsRuleCouldNotRun() {
     let result = left(Applied {
         rule: "EXC-3",
         lines: vec![excepting(BINARY)],
-        standing: Vec::new(),
         ran: contents(Err(ReadError {
             message: "boom".to_string(),
         })),
@@ -139,7 +127,6 @@ fn shouldFailExc1WhenLineIsMalformed() {
     let result = left(Applied {
         rule: "EXC-1",
         lines: vec!["SEC-14".to_string()],
-        standing: Vec::new(),
         ran: one_binary(),
     });
     assert_eq!(result, expected);
@@ -160,87 +147,5 @@ fn shouldNotAssessEveryExceptionRuleWhenTheFileCannotBeRead() {
     .filter(|ran| ran.outcome.is_err())
     .flat_map(|ran| ran.rules.to_vec())
     .collect();
-    assert_eq!(result, expected);
-}
-
-/// What EXC-3 says of a line of LOOP-5 that finds nothing.
-fn idle(standing: Vec<String>) -> Vec<String> {
-    let line = ["LOOP-5", "changes/1.json", "-", "a secret"].join("\t");
-    let violations = Vec::new();
-    let after = applied(Applying {
-        lines: Ok(vec![line]),
-        standing,
-        ran: vec![Ran {
-            rules: &["LOOP-5"],
-            outcome: Ok(Report { violations }),
-        }],
-        window: &FixedClock.window(),
-    });
-    let reports = after.into_iter().filter_map(|ran| ran.outcome.ok());
-    let violations = reports.flat_map(|report| report.violations);
-    violations.map(|violation| violation.message).collect()
-}
-
-#[test]
-fn shouldReportUnusedWhenTheChangeAddsTheLine() {
-    let expected = vec!["line 1: excepts nothing".to_string()];
-    let result = idle(Vec::new());
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldNotReportUnusedWhenTheBaseHeldTheLine() {
-    let expected: Vec<String> = Vec::new();
-    let result = idle(vec!["LOOP-5\tchanges/1.json\t-\ta secret".to_string()]);
-    assert_eq!(result, expected);
-}
-
-/// What LOOP-5 still says once a line has been applied to its finding.
-fn after_the_line(standing: Vec<String>) -> Vec<String> {
-    let line = "LOOP-5\tchanges/1.json\t-\ta secret".to_string();
-    let violations = vec![Violation {
-        rule: "LOOP-5",
-        path: "changes/1.json".to_string(),
-        message: "edited".to_string(),
-        subject: "changes/1.json".to_string(),
-    }];
-    let after = applied(Applying {
-        lines: Ok(vec![line]),
-        standing,
-        ran: vec![Ran {
-            rules: &["LOOP-5"],
-            outcome: Ok(Report { violations }),
-        }],
-        window: &FixedClock.window(),
-    });
-    let reports = after.into_iter().filter_map(|ran| ran.outcome.ok());
-    let violations = reports.flat_map(|report| report.violations);
-    violations.map(|violation| violation.message).collect()
-}
-
-#[test]
-fn shouldExceptTheRecordWhenTheChangeAddsTheLine() {
-    let expected: Vec<String> = Vec::new();
-    let result = after_the_line(Vec::new());
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldExceptNothingWhenTheBaseHeldTheLine() {
-    let expected = vec!["edited".to_string()];
-    let result = after_the_line(vec!["LOOP-5\tchanges/1.json\t-\ta secret".to_string()]);
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportAStandingLineWhenItsRuleJudgesTheWholeRepository() {
-    let expected = vec!["line 1: excepts nothing".to_string()];
-    let violations = Vec::new();
-    let result = left(Applied {
-        rule: "EXC-3",
-        lines: vec![excepting(BINARY)],
-        standing: vec![excepting(BINARY)],
-        ran: contents(Ok(Report { violations })),
-    });
     assert_eq!(result, expected);
 }

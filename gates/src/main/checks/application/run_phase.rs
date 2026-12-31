@@ -43,15 +43,6 @@ pub struct Sources {
     pub clock: Box<dyn Clock>,
 }
 
-impl Sources {
-    /// Without a base to read, every line counts as added by the change.
-    fn standing(&self, asked: &Asked) -> Vec<String> {
-        let base = asked.base.as_deref();
-        let lines = base.and_then(|base| self.changes.standing(base).ok());
-        lines.unwrap_or_default()
-    }
-}
-
 /// The source of a repository and who reads its language.
 pub struct Code {
     pub repository: Box<dyn Repository>,

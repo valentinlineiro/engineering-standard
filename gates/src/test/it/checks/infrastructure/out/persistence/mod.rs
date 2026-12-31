@@ -1,4 +1,5 @@
 mod contents;
+mod declarations;
 
 mod history;
 mod sizes;
