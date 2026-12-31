@@ -2,11 +2,13 @@
 
 use super::models;
 use super::source::{Claim, Source};
-use super::yaml::documents;
+use super::yaml::{documents, mappings};
 use crate::checks::domain::agents::Named;
+use yaml_rust2::Yaml;
 
 const FENCE: &str = "---";
 const MODEL: &str = "model";
+const SERVERS: &str = "mcpServers";
 /// The value that keeps the model of the run.
 const INHERITED: &str = "inherit";
 
@@ -17,17 +19,30 @@ pub fn named(source: Source<'_>) -> Vec<Named> {
     }
     let header = lines.take_while(|line| line.trim_end() != FENCE);
     let header: Vec<&str> = header.collect();
-    source.claimed(chosen(&header.join("\n")).into_iter().collect())
+    source.claimed(claims(&header.join("\n")))
 }
 
-/// A header that cannot be read is let through unless a line of it sets a
-/// model: a colon left unquoted in a description is common.
-fn chosen(header: &str) -> Option<Claim> {
+/// A header that cannot be read is let through unless a line of it sets what is
+/// judged here: a colon left unquoted in a description is common.
+fn claims(header: &str) -> Vec<Claim> {
     let read = documents(header).filter(|documents| documents.len() <= 1);
     let Some(documents) = read else {
-        return sets_a_model(header).then(|| Claim::loose("frontmatter that cannot be read"));
+        let spoken = sets_what_is_judged(header);
+        let unread = spoken.then(|| Claim::loose("frontmatter that cannot be read"));
+        return unread.into_iter().collect();
     };
-    let value = &documents.first()?[MODEL];
+    let nodes = mappings(&documents);
+    nodes.into_iter().flat_map(set_by).collect()
+}
+
+/// What one mapping of the header sets, at any depth: hooks choose a model too.
+fn set_by(node: &Yaml) -> impl Iterator<Item = Claim> {
+    model(&node[MODEL])
+        .into_iter()
+        .chain(server(&node[SERVERS]))
+}
+
+fn model(value: &Yaml) -> Option<Claim> {
     if value.is_badvalue() || value.is_null() || value.as_str() == Some(INHERITED) {
         return None;
     }
@@ -37,10 +52,22 @@ fn chosen(header: &str) -> Option<Claim> {
     ))
 }
 
-fn sets_a_model(header: &str) -> bool {
+/// Tool servers given by name are those of `.mcp.json`; one defined here is
+/// not read.
+fn server(servers: &Yaml) -> Option<Claim> {
+    let by_name = servers.as_vec();
+    let by_name = by_name.is_some_and(|servers| servers.iter().all(|one| one.as_str().is_some()));
+    let is_empty = servers.as_hash().is_some_and(|servers| servers.is_empty());
+    let is_set = !servers.is_badvalue() && !servers.is_null();
+    let is_defined = is_set && !by_name && !is_empty;
+    is_defined.then(|| Claim::loose("tool servers defined in frontmatter"))
+}
+
+fn sets_what_is_judged(header: &str) -> bool {
     let mut lines = header.lines();
     lines.any(|line| {
-        let line = line.trim_start_matches([' ', '"', '\'', '{']);
-        line.starts_with(MODEL) || line.starts_with("<<")
+        let line = line.trim_start_matches([' ', '-', '"', '\'', '{']);
+        let mut judged = [MODEL, SERVERS, "<<"].into_iter();
+        judged.any(|key| line.starts_with(key))
     })
 }

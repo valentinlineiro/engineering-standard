@@ -1,0 +1,1 @@
+{"environments":[{"name":"l","harness":{"name":"claude-code","version":"2.1.345"},"models":["claude-opus-5-5"],"defined":[]}]}

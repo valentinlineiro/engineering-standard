@@ -82,3 +82,26 @@ fn shouldReportNothingWhenAnUnreadHeaderSetsNoModel() {
     ]);
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldReportTheServersWhenTheHeaderDefinesThem() {
+    let expected = vec![1, 1, 0, 0];
+    let result = each(&[
+        "---\nmcpServers:\n  - a:\n      command: npx\n      args: [s]\n---\n",
+        "---\nmcpServers: {a: {url: 'https://x'}}\n---\n",
+        "---\nmcpServers: [a, b]\n---\n",
+        "---\nmcpServers:\n---\n",
+    ]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportTheHeaderWhenWhatItLoadsIsDeeperOrUnread() {
+    let expected = vec![1, 1, 0];
+    let result = each(&[
+        "---\ndescription: Use when: x\nmcpServers:\n  - s: {command: npx}\n---\n",
+        "---\nhooks: {Stop: [{hooks: [{type: prompt, model: haiku}]}]}\n---\n",
+        "---\nmcpServers: {}\n---\n",
+    ]);
+    assert_eq!(result, expected);
+}
