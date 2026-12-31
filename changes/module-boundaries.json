@@ -1,0 +1,28 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Check MOD-1, what modules may see of each other and what shared/ holds.",
+  "done": [
+    {
+      "criterion": "A dependency past a public entry or from an inner layer, a cycle between modules or behaviour in shared/ fails",
+      "evidence": "gates/src/test/unit/checks/domain/product/boundaries.rs"
+    },
+    {
+      "criterion": "A module of another crate of the workspace is told apart from one of the same name",
+      "evidence": "gates/src/test/unit/checks/domain/product/cycles.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "adapters/rust/builds.scm",
+    "pending-rules",
+    "docs/superpowers/specs/2026-12-31-architecture-rules-design.md",
+    "changes/module-boundaries.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "Only infrastructure/ and composition/ may depend on another module, and only on what its entry names; composition/<name> may name anything of module <name>. A module of another crate of the workspace is another module. In shared/ a trait, a free function, a method that takes &mut self and a mutable static are behaviour; a value that changes from inside, such as a Cell, is not seen."
+}
