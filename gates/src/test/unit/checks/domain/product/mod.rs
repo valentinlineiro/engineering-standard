@@ -16,6 +16,7 @@ mod placement;
 mod reach;
 mod resolution;
 mod shapes;
+mod tested;
 mod titles;
 
 use gate::checks::application::parser::Parser;

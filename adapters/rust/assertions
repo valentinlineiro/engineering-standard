@@ -1,0 +1,7 @@
+# The macros whose call asserts in a test.
+assert
+assert_eq
+assert_ne
+prop_assert
+prop_assert_eq
+prop_assert_ne

@@ -67,6 +67,50 @@ fn headings(steps: &[Step]) -> Vec<Heading> {
     reader.found
 }
 
+const OPENS: &str = "<!--";
+const CLOSES: &str = "-->";
+
+/// HTML arrives a line at a time: a comment stays open until it is closed.
+#[derive(Default)]
+struct Commenting {
+    open: bool,
+}
+
+impl Commenting {
+    /// What the HTML holds outside comments.
+    fn outside(&mut self, html: &str) -> String {
+        let mut rest = html;
+        let mut kept = String::new();
+        loop {
+            let marker = if self.open { CLOSES } else { OPENS };
+            let Some((before, after)) = rest.split_once(marker) else {
+                break;
+            };
+            if !self.open {
+                kept.push_str(before);
+            }
+            self.open = !self.open;
+            rest = after;
+        }
+        if !self.open {
+            kept.push_str(rest);
+        }
+        kept
+    }
+
+    fn visible(&mut self, step: &Step) -> Option<Piece> {
+        let text = match &step.event {
+            Event::Text(text) | Event::Code(text) => text.to_string(),
+            Event::Html(html) | Event::InlineHtml(html) => self.outside(html),
+            Event::SoftBreak | Event::HardBreak | Event::End(TagEnd::Paragraph) => " ".to_string(),
+            Event::Start(Tag::Image { .. }) => "image".to_string(),
+            _ => return None,
+        };
+        let at = step.span.start;
+        Some(Piece { at, text })
+    }
+}
+
 fn content(steps: &[Step]) -> Vec<Piece> {
     let mut heading = false;
     let outside = steps.iter().filter(move |step| {
@@ -77,18 +121,10 @@ fn content(steps: &[Step]) -> Vec<Piece> {
         }
         !heading
     });
-    outside.filter_map(visible).collect()
-}
-
-fn visible(step: &Step) -> Option<Piece> {
-    let text = match &step.event {
-        Event::Text(text) | Event::Code(text) => text.to_string(),
-        Event::Html(html) | Event::InlineHtml(html) if !is_comment(html) => html.to_string(),
-        Event::Start(Tag::Image { .. }) => "image".to_string(),
-        _ => return None,
-    };
-    let at = step.span.start;
-    Some(Piece { at, text })
+    let mut commenting = Commenting::default();
+    outside
+        .filter_map(|step| commenting.visible(step))
+        .collect()
 }
 
 pub(super) fn is_comment(html: &str) -> bool {

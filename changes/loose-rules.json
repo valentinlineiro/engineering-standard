@@ -1,0 +1,31 @@
+{
+  "source": { "ref": "#63", "defect": false },
+  "asked": "Check WF-1, TST-1 and SEC-8, the first batch of rules decided from the tree and the diff.",
+  "done": [
+    {
+      "criterion": "A change to domain or application with no test of its product fails",
+      "evidence": "gates/src/test/unit/checks/domain/change/unproven.rs"
+    },
+    {
+      "criterion": "A use case with no unit test that names it, and a test that asserts nothing, fail",
+      "evidence": "gates/src/test/unit/checks/domain/product/tested.rs"
+    },
+    {
+      "criterion": "A repository with no SECURITY.md, or one that lacks a contact, a private way to report or a time to first answer, fails",
+      "evidence": "gates/src/test/unit/checks/domain/snapshot/security.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "adapters/rust/assertions",
+    "pending-rules",
+    "SECURITY.md",
+    "templates/security.md",
+    "docs/superpowers/specs/2026-12-31-loose-tree-rules-design.md",
+    "changes/loose-rules.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "WF-1 counts any change under domain or application, comment or rename included, and a change to a double or the kit proves nothing. A use case is a unit of application that holds no contract, so the four that run_phase is built from are public and tested. An assertion inside a function the test calls does not count. SECURITY.md has the sections Contact, Report privately and First answer; this repository answers in 14 days through GitHub private vulnerability reporting, which is now enabled."
+}

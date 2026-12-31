@@ -38,6 +38,7 @@ impl Changes for StatedChanges {
             path: path.clone(),
             lines: *lines,
             added: false,
+            deleted: false,
         });
         Ok(Change::new(Parts {
             paths: Vec::new(),

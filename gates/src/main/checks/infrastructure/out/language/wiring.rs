@@ -1,5 +1,6 @@
 //! What a source declares and passes around, by the query of the adapter.
 
+use super::assertions::asserts;
 use super::bodies::is_shaped;
 use super::fragments::Fragment;
 use super::passing::Passing;
@@ -77,6 +78,7 @@ impl Read {
                 title: own_name(capture.source()).unwrap_or_default(),
                 named: spoken.unwrap_or_default(),
                 shaped: is_shaped(capture.source()),
+                asserts: asserts(capture.source()),
             });
         }
     }
@@ -100,16 +102,22 @@ fn own_name(source: Source<'_>) -> Option<String> {
 fn export(source: Source<'_>) -> Option<String> {
     let above = source.node.parent();
     let top = above.is_some_and(|above| above.kind() == "source_file");
-    own_name(source).filter(|_| top)
+    own_name(source).filter(|_| top && is_public(source))
+}
+
+/// Whether the node is seen outside its unit.
+fn is_public(source: Source<'_>) -> bool {
+    let Source { node, code } = source;
+    children(node).into_iter().any(|node| {
+        let seen = text(Source { node, code }) != OWN;
+        node.kind() == "visibility_modifier" && seen
+    })
 }
 
 /// A trait or a type that holds a function, seen outside its unit.
 fn contract(capture: &Captured<'_>) -> Option<Mark> {
-    let Source { node, code } = capture.source();
-    let public = children(node).into_iter().any(|node| {
-        let seen = text(Source { node, code }) != OWN;
-        node.kind() == "visibility_modifier" && seen
-    });
+    let Source { node, code: _ } = capture.source();
+    let public = is_public(capture.source());
     let callable = node.kind() == "trait_item" || holds_function(capture.source());
     let text = own_name(capture.source()).filter(|_| public && callable)?;
     let line = capture.line();

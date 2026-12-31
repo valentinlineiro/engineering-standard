@@ -4,6 +4,7 @@ mod links;
 mod readme;
 mod required;
 mod roadmap;
+mod security;
 mod words;
 
 use super::shared::is_source;
@@ -29,6 +30,7 @@ impl Snapshot {
         let violations = [
             readme::check(&self.parts),
             required::check(&self.parts),
+            security::check(&self.parts),
             roadmap::check(&self.parts),
             links::check(&self.parts),
             journeys::check(&self.parts),

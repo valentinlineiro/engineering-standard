@@ -9,6 +9,8 @@ pub struct Size {
     pub lines: usize,
     /// Whether the change creates the file.
     pub added: bool,
+    /// Whether the change removes it.
+    pub deleted: bool,
 }
 
 fn is_under_records(size: &Size) -> bool {

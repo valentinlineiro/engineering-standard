@@ -7,6 +7,7 @@ use super::parser::Parser;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
 use super::scanner::Scanner;
+use super::standing::standing;
 use super::timed::{Span, Triggered, hook_timed, run_timed};
 use crate::checks::domain::change::Change;
 use crate::checks::domain::contents::binaries;
@@ -15,8 +16,8 @@ use crate::checks::domain::exception::{Applying, applied};
 use crate::checks::domain::secrets::secrets;
 use crate::checks::domain::shared::{ReadError, borrowed};
 
-const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9"];
-const CHANGE: &[&str] = &["DOC-5", "DOC-8"];
+const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9", "SEC-8"];
+const CHANGE: &[&str] = &["DOC-5", "DOC-8", "WF-1"];
 const CONTROL: &[&str] = &["CTL-1"];
 const SIZE: &[&str] = &["FLOW-1"];
 const RECORD: &[&str] = &["LOOP-1", "LOOP-3", "LOOP-5"];
@@ -70,7 +71,10 @@ impl RunPhase {
             book,
             ran: applied(Applying {
                 lines: exceptions,
-                standing: self.sources.standing(asked),
+                standing: standing(Compared {
+                    changes: self.sources.changes.as_ref(),
+                    asked,
+                }),
                 ran: self.ran(asked),
                 window: &window,
             }),

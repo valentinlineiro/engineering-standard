@@ -3,11 +3,12 @@ mod declared;
 mod immutable;
 mod intent;
 mod size;
+mod unproven;
 
 pub use declared::{Amended, Declaration, Recorded};
 pub use size::Size;
 
-use super::shared::{Finding, Report, Violation, is_declaration, is_source};
+use super::shared::{Finding, Report, Violation, is_declaration, is_fixture, is_source};
 
 pub struct Record {
     pub path: String,
@@ -41,7 +42,11 @@ impl Change {
     }
 
     pub fn check(&self) -> Report {
-        let violations = [immutable::check(&self.parts), intent::check(&self.parts)];
+        let violations = [
+            immutable::check(&self.parts),
+            intent::check(&self.parts),
+            unproven::check(&self.parts),
+        ];
         Report {
             violations: violations.concat(),
         }

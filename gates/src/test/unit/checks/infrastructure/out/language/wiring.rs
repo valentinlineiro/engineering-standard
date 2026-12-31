@@ -29,9 +29,10 @@ fn shouldListContractWhenItIsPublicAndCallable() {
 #[test]
 fn shouldListExportsWhenTheUnitDeclaresThem() {
     let expected = vec!["Held".to_string(), "run".to_string()];
-    let result = wiring("pub struct Held;\nfn run() {}\nimpl Held {\n    fn set(&self) {}\n}\n")
-        .offered
-        .exports;
+    let result =
+        wiring("pub struct Held;\npub fn run() {}\nimpl Held {\n    fn set(&self) {}\n}\n")
+            .offered
+            .exports;
     assert_eq!(result, expected);
 }
 
