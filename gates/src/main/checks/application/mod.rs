@@ -1,9 +1,7 @@
 pub mod changes;
-pub mod check_agents;
 pub mod check_change;
 pub mod check_control;
 pub mod check_documentation;
-pub mod check_files;
 pub mod clock;
 pub mod formatter;
 pub mod parser;
@@ -11,5 +9,3 @@ pub mod repository;
 pub mod rulebook;
 pub mod run_phase;
 pub mod scanner;
-pub mod standing;
-pub mod timed;

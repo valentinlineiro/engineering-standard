@@ -1,6 +1,6 @@
 //! The rules on how long a run takes.
 
-use crate::checks::domain::cost::{hook_time, run_time};
+use super::{hook_time, run_time};
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::shared::{ReadError, Report, unreadable};
 use std::time::Duration;

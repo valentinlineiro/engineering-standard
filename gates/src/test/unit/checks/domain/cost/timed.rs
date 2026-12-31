@@ -1,4 +1,4 @@
-use gate::checks::application::timed::{Span, hook_timed};
+use gate::checks::domain::cost::timed::{Span, hook_timed};
 use gate::checks::domain::shared::ReadError;
 use std::time::Duration;
 

@@ -1,3 +1,5 @@
+mod timed;
+
 use crate::kit::messages;
 use gate::checks::domain::cost::{hook_time, run_time};
 use std::time::Duration;

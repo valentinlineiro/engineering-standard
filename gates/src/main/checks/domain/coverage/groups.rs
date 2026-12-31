@@ -1,0 +1,71 @@
+//! The rules judged on what the repository holds and on what a change does.
+
+use super::assess::Ran;
+use crate::checks::domain::change::Change;
+use crate::checks::domain::contents::{Tracked, binaries};
+use crate::checks::domain::secrets::{Leak, secrets};
+use crate::checks::domain::shared::{ReadError, borrowed};
+use crate::checks::domain::snapshot::Snapshot;
+
+const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9", "SEC-8"];
+const CHANGE: &[&str] = &["DOC-5", "DOC-8", "WF-1"];
+const CONTROL: &[&str] = &["CTL-1"];
+const SIZE: &[&str] = &["FLOW-1"];
+const RECORD: &[&str] = &["LOOP-1", "LOOP-3", "LOOP-5"];
+const SCOPE: &[&str] = &["WF-2"];
+const CONTENTS: &[&str] = &["SEC-14"];
+const SECRETS: &[&str] = &["SEC-1"];
+
+pub struct Held {
+    pub snapshot: Result<Snapshot, ReadError>,
+    pub files: Result<Vec<Tracked>, ReadError>,
+    pub leaks: Result<Vec<Leak>, ReadError>,
+}
+
+pub fn held(read: Held) -> Vec<Ran> {
+    let documentation = Ran {
+        rules: DOCUMENTATION,
+        outcome: read.snapshot.map(|found| found.check()),
+    };
+    let contents = Ran {
+        rules: CONTENTS,
+        outcome: read.files.map(|files| binaries(&files)),
+    };
+    let leaked = Ran {
+        rules: SECRETS,
+        outcome: read.leaks.map(|leaks| secrets(&leaks)),
+    };
+    vec![documentation, contents, leaked]
+}
+
+pub fn changed(change: Result<Change, ReadError>) -> Vec<Ran> {
+    let change = borrowed(&change);
+    let immutable = Ran {
+        rules: CHANGE,
+        outcome: change.clone().map(Change::check),
+    };
+    let control = Ran {
+        rules: CONTROL,
+        outcome: change.clone().map(Change::escalations),
+    };
+    let size = Ran {
+        rules: SIZE,
+        outcome: change.clone().map(Change::oversize),
+    };
+    let mut ran = vec![immutable, control, size];
+    ran.extend(stated(change));
+    ran
+}
+
+/// The rules judged on what the change record states.
+fn stated(change: Result<&Change, ReadError>) -> Vec<Ran> {
+    let form = Ran {
+        rules: RECORD,
+        outcome: change.clone().map(|found| found.recorded().form()),
+    };
+    let scope = Ran {
+        rules: SCOPE,
+        outcome: change.and_then(|found| found.recorded().scope()),
+    };
+    vec![form, scope]
+}

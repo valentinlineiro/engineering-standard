@@ -1,3 +1,5 @@
+pub mod timed;
+
 use super::shared::{Finding, Report};
 use std::time::Duration;
 

@@ -1,0 +1,15 @@
+{
+  "source": { "ref": "#63", "defect": false },
+  "asked": "Leave run_phase as the only use case of a run, ahead of checking UC-1.",
+  "done": [
+    {
+      "criterion": "The rules a run judges and their results are the same as before",
+      "evidence": "gates/src/test/unit/checks/application/run_phase.rs"
+    }
+  ],
+  "scope": ["gates/", "changes/one-use-case.json"],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "run_phase reads through the contracts and hands the data to the domain, which now holds what check_agents, check_files, standing and timed held. No rule changes."
+}

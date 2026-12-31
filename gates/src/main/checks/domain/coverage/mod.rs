@@ -1,4 +1,5 @@
 pub mod assess;
+pub mod groups;
 mod pending;
 mod verdict;
 

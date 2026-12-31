@@ -12,6 +12,7 @@ mod encoding;
 mod facts;
 mod format;
 mod isolation;
+mod judged;
 mod language;
 mod layout;
 mod manifest;
@@ -42,6 +43,7 @@ pub use encoding::encoding;
 pub use facts::{Declared, Facts, Form, Mark, Marks, Name, Role, Shape, Tests};
 pub use format::{Formatting, format};
 pub use isolation::isolation;
+pub use judged::judged;
 pub use layout::{Scanned, layout};
 pub use marks::marks;
 pub use measured::{Function, Imposer, Measured, Size, Token};
@@ -94,6 +96,23 @@ pub struct Products {
     pub strays: Vec<Stray>,
     /// The package each manifest names.
     pub packages: Vec<Package>,
+}
+
+impl Products {
+    /// Each unit with what its source says.
+    pub fn described(
+        self,
+        facts: impl Fn(&str) -> Result<Facts, ReadError>,
+    ) -> Result<Products, ReadError> {
+        let units = self.units.into_iter().map(|unit| {
+            let facts = facts(&unit.source.text)?;
+            Ok(Unit { facts, ..unit })
+        });
+        Ok(Products {
+            units: units.collect::<Result<_, ReadError>>()?,
+            ..self
+        })
+    }
 }
 
 pub struct Package {
