@@ -5,6 +5,7 @@ use super::parser::SilentParser;
 use super::repository::{EmptyRepository, LinedRepository};
 use super::rulebook::HookRulebook;
 use super::scanner::{SilentScanner, UnreadableScanner};
+use gate::checks::application::repository::Repository;
 use gate::checks::application::rulebook::Rulebook;
 use gate::checks::application::run_phase::{Code, Sources};
 
@@ -21,6 +22,15 @@ pub fn sources(rulebook: Box<dyn Rulebook>) -> Sources {
         changes: Box::new(UnreadableChanges),
         rulebook,
         clock: Box::new(FixedClock),
+    }
+}
+
+/// The code of a repository, its language silent.
+pub fn reading(repository: Box<dyn Repository>) -> Code {
+    let found = sources(Box::new(HookRulebook("SEC-1".to_string())));
+    Code {
+        repository,
+        ..found.code
     }
 }
 

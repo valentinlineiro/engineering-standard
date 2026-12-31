@@ -1,5 +1,6 @@
 //! What a source declares and passes around, by the query of the adapter.
 
+use super::assertions::asserts;
 use super::bodies::is_shaped;
 use super::fragments::Fragment;
 use super::passing::Passing;
@@ -77,6 +78,7 @@ impl Read {
                 title: own_name(capture.source()).unwrap_or_default(),
                 named: spoken.unwrap_or_default(),
                 shaped: is_shaped(capture.source()),
+                asserts: asserts(capture.source()),
             });
         }
     }

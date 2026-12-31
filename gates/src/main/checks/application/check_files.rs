@@ -6,13 +6,14 @@ use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::product::{
     Formatting, Products, Scanned, Unit, bans, bodies, branching, comments, complexity, contracts,
     duplication, encoding, format, isolation, layout, marks, naming, parameters, placement, reach,
-    shapes, titles, units,
+    shapes, tested, titles, units,
 };
 use crate::checks::domain::shared::{ReadError, Report, borrowed};
 
 const LAYOUT: &[&str] = &["LAY-1"];
 const PLACEMENT: &[&str] = &["TST-2"];
 const TITLES: &[&str] = &["TST-3"];
+const TESTED: &[&str] = &["TST-1"];
 const FORMAT: &[&str] = &["FMT-1"];
 const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
 const ENCODED: &[&str] = &["NAME-3"];
@@ -51,6 +52,10 @@ const GROUPS: &[Group] = &[
     Group {
         rules: TITLES,
         judge: |found| titles(&found.units),
+    },
+    Group {
+        rules: TESTED,
+        judge: |found| tested(&found.units),
     },
     Group {
         rules: NAMES,
@@ -118,7 +123,7 @@ const GROUPS: &[Group] = &[
 ];
 
 /// The rules judged on the source units of each product.
-pub(super) fn check_files(code: &Code) -> Vec<Ran> {
+pub fn check_files(code: &Code) -> Vec<Ran> {
     let parser = code.parser.as_ref();
     let files = code.repository.tracked();
     let read = files.and_then(|files| {

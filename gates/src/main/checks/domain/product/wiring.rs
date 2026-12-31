@@ -31,6 +31,8 @@ pub struct Uses {
     pub named: Vec<String>,
     /// Whether the body is `expected`, `result` and one equality of both.
     pub shaped: bool,
+    /// Whether the test can fail on what it observes.
+    pub asserts: bool,
 }
 
 /// What a unit reaches.

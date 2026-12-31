@@ -73,17 +73,25 @@ pub(super) fn is_in_test(source: Source<'_>) -> bool {
     })
 }
 
-/// Whether one of the attributes above the function makes it a test.
-pub(super) fn is_test_function(function: Source<'_>) -> bool {
-    let Source { node, code } = function;
+/// The attributes written above a function, nearest first.
+pub(super) fn attributes_above<'held>(
+    function: Source<'held>,
+) -> impl Iterator<Item = Node<'held>> {
+    let node = function.node;
     let above = std::iter::successors(node.prev_named_sibling(), Node::prev_named_sibling);
-    let mut attributes = above.take_while(|at| {
+    let among = above.take_while(|at| {
         matches!(
             at.kind(),
             "attribute_item" | "line_comment" | "block_comment"
         )
     });
-    attributes.any(|at| at.kind() == "attribute_item" && is_test(Source { node: at, code }))
+    among.filter(|at| at.kind() == "attribute_item")
+}
+
+/// Whether one of the attributes above the function makes it a test.
+pub(super) fn is_test_function(function: Source<'_>) -> bool {
+    let code = function.code;
+    attributes_above(function).any(|node| is_test(Source { node, code }))
 }
 
 /// `#[test]`, or `cfg_attr` that adds it: the condition alone adds nothing.

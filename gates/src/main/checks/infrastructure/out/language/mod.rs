@@ -1,6 +1,7 @@
 //! The adapter of Rust: its grammar.
 
 mod arguments;
+mod assertions;
 mod attributes;
 mod bodies;
 mod branching;

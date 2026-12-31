@@ -2,6 +2,7 @@ use super::Unit;
 use super::Wiring;
 use super::contracts::layer;
 use super::placement::{Mirror, mirrored_by};
+use super::tested::is_use_case;
 use crate::checks::domain::shared::{Finding, Report, Violation};
 use std::collections::BTreeSet;
 
@@ -143,10 +144,8 @@ fn use_case<'held>(asked: Judged<'held>) -> Option<&'held Vec<String>> {
         module,
         units,
     })?;
-    let offered = &mirrored.facts.wiring().offered;
-    let whole = mirrored.name().ends_with("/mod.rs");
-    let holds = layer(mirrored) == APPLICATION && offered.contracts.is_empty() && !whole;
-    holds.then_some(&offered.exports)
+    let exports = &mirrored.facts.wiring().offered.exports;
+    is_use_case(mirrored).then_some(exports)
 }
 
 struct Broken<'held> {

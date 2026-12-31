@@ -9,18 +9,18 @@ const HOOK_TIME: &[&str] = &["COST-7"];
 const RUN_TIME: &[&str] = &["COST-8"];
 
 /// The clock before and after the checks of `hook`.
-pub(super) struct Span {
-    pub(super) started: Duration,
-    pub(super) ended: Duration,
+pub struct Span {
+    pub started: Duration,
+    pub ended: Duration,
 }
 
 /// When the run was triggered, if its environment says, and its verdict's time.
-pub(super) struct Triggered {
-    pub(super) at: Option<u64>,
-    pub(super) verdict: Duration,
+pub struct Triggered {
+    pub at: Option<u64>,
+    pub verdict: Duration,
 }
 
-pub(super) fn hook_timed(span: Span) -> Ran {
+pub fn hook_timed(span: Span) -> Ran {
     let taken = span.ended.checked_sub(span.started);
     let taken = taken.ok_or_else(|| unreadable("the clock went backwards"));
     Ran {
@@ -36,7 +36,7 @@ fn judged(run: Triggered) -> Result<Report, ReadError> {
     Ok(run_time(taken))
 }
 
-pub(super) fn run_timed(run: Triggered) -> Ran {
+pub fn run_timed(run: Triggered) -> Ran {
     Ran {
         rules: RUN_TIME,
         outcome: judged(run),

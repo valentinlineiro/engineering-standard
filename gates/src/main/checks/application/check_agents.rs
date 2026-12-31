@@ -8,13 +8,13 @@ const LISTED: &[&str] = &["AGT-8"];
 const FIXED: &[&str] = &["AGT-4"];
 
 /// What to compare and who reads it.
-pub(super) struct Compared<'held> {
-    pub(super) changes: &'held dyn Changes,
-    pub(super) asked: &'held Asked,
+pub struct Compared<'held> {
+    pub changes: &'held dyn Changes,
+    pub asked: &'held Asked,
 }
 
 /// The rules judged on the agent environments.
-pub(super) fn check_agents(compared: Compared<'_>) -> Ran {
+pub fn check_agents(compared: Compared<'_>) -> Ran {
     let Compared { changes, asked } = compared;
     let found = based(asked).and_then(|base| changes.environments(base));
     Ran {
@@ -24,7 +24,7 @@ pub(super) fn check_agents(compared: Compared<'_>) -> Ran {
 }
 
 /// The rules judged on what the environments are built from.
-pub(super) fn check_components(changes: &dyn Changes) -> Ran {
+pub fn check_components(changes: &dyn Changes) -> Ran {
     let named = changes.components();
     Ran {
         rules: FIXED,
@@ -33,7 +33,7 @@ pub(super) fn check_components(changes: &dyn Changes) -> Ran {
 }
 
 /// The base the change is compared with.
-pub(super) fn based(asked: &Asked) -> Result<&str, ReadError> {
+pub fn based(asked: &Asked) -> Result<&str, ReadError> {
     let base = asked.base.as_deref();
     base.ok_or_else(|| unreadable("no base given"))
 }
