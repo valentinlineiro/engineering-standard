@@ -1,0 +1,26 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Read from the tree the errors ERR-3 calls swallowed.",
+  "done": [
+    {
+      "criterion": "An arm that takes a failure and neither uses the error nor gives one is reported",
+      "evidence": "gates/src/test/unit/checks/infrastructure/out/language/swallowing.rs"
+    },
+    {
+      "criterion": "A finding names the file, the line and the arm",
+      "evidence": "gates/src/test/unit/checks/domain/product/swallowing.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "docs/superpowers/specs/2026-12-31-domain-rules-design.md",
+    "changes/swallowed-errors.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The rule is not registered yet: the gate asks a checked rule to leave pending-rules, and it leaves with the Clippy part. A catch-all beside an Ok arm and the else of an Ok test are judged as Err arms."
+}

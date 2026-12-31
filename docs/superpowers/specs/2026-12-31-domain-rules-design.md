@@ -45,7 +45,7 @@ In `domain/` and `application/`:
 ## ERR-3
 
 - A method of `adapters/rust/discarding-methods` called on a `Result` (`ok`, `unwrap_or`, `unwrap_or_default`, `unwrap_or_else`, `map_or`, `map_or_else`), and `let _ =` on one. Clippy finds both, with a configuration the gate writes; the product's own does not count. A product that does not compile is `not-assessed`.
-- An `Err` arm that is empty, or that gives a value instead of an error without using the error it binds, and an `if let Ok` with no `else`. Read from the tree. An error that reaches the result is reported, not swallowed.
+- An `Err` arm that is empty, or that gives a value instead of an error without using the error it binds, and an `if let Ok` with no `else`. Read from the tree. An error that reaches the result is reported, not swallowed. A `_` beside an `Ok` arm, the `else` of an `if let Ok` and the `else` of a `let Ok` are `Err` arms too, and a guard that asks the error uses it.
 - An `Err` arm or `map_err` that formats, in `infrastructure/in/` outside the error mapper.
 
 Compiling runs the build scripts and macros of the judged code. EVD-1 governs where that may happen; this rule adds no signing identity to the run.
@@ -88,7 +88,7 @@ One rule or pair per pull request, under FLOW-1's 1000 lines. A rule leaves `pen
 1. DBL-1.
 2. ERR-1.
 3. ERR-3: fix the discarded errors, with no rule change.
-4. ERR-3: the check.
+4. ERR-3: the check, in three: what the tree says is swallowed, what in/ formats, then Clippy and the rule.
 5. LAY-3 and DOM-2.
 6. DOM-1: give each aggregate its root, with no rule change.
 7. DOM-1: the check.
@@ -97,4 +97,4 @@ Each rule comes with a pass and a fail fixture and one change record.
 
 ## Not covered
 
-For ERR-1: an error type that is neither text nor a trait object nor declared in the product, one renamed by `use`, a domain error with no `code` that no public signature names, and `assert!`, `process::exit` or indexing as ways to stop. For DBL-1: a callback held in a field or passed as a function, and `new` on a type that does real work. An error discarded by a method of a product's own type. An entity reached through a value the root returns, without naming its type.
+For ERR-1: an error type that is neither text nor a trait object nor declared in the product, one renamed by `use`, a domain error with no `code` that no public signature names, and `assert!`, `process::exit` or indexing as ways to stop. For DBL-1: a callback held in a field or passed as a function, and `new` on a type that does real work. An error discarded by a method of a product's own type. An entity reached through a value the root returns, without naming its type. For ERR-3: `while let`, a panic outside domain and application, `is_ok`, `is_err` and `matches!`, `iter` on a `Result`, and a `map_err` given a function by name, which the tree does not read for formatting.
