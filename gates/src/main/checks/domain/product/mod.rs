@@ -1,6 +1,8 @@
 //! The source units of each product, as the Rust adapter recognises them.
 
+mod adapters;
 mod architecture;
+mod assembly;
 mod bans;
 mod body;
 mod boundaries;
@@ -41,6 +43,7 @@ mod use_cases;
 mod wiring;
 
 pub use architecture::architecture;
+pub use assembly::assembly;
 pub use bans::bans;
 pub use body::bodies;
 pub use boundaries::boundaries;

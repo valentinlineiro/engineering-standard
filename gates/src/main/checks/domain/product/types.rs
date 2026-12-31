@@ -10,9 +10,13 @@ pub struct Types {
 
 #[derive(Default)]
 pub struct Builds {
+    /// The names that may build a value, those of a type building itself apart.
+    pub built: Vec<Mark>,
     /// The functions of no type, those that change their receiver and the
     /// mutable statics.
     pub loose: Vec<Mark>,
+    /// The control flow that no count of complexity holds.
+    pub flow: Vec<Mark>,
 }
 
 /// A declaration of a type, or an implementation block for one.

@@ -57,4 +57,4 @@ Each rule gets a pass and a fail fixture, loses its line in `pending-rules` and 
 
 ## Not covered
 
-A dependency written in the body of a `macro_rules!`, one reached through a re-export or an alias, input and output through `std::io`, which `io-paths` does not list, and a type built by a function other than its own, such as a factory in another unit. Whether a module boundary is the right one.
+A dependency written in the body of a `macro_rules!`, one reached through a re-export or an alias, input and output through `std::io`, which `io-paths` does not list, and a type built by a function other than its own, such as a factory in another unit. Whether a module boundary is the right one. A callback handed over by name, `map(f)`, is not seen as control flow in `composition/`, and `std::env::temp_dir` is not taken as reading the environment.
