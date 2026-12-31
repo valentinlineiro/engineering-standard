@@ -70,6 +70,7 @@ impl Since<'_> {
             path,
             lines: 1,
             added: false,
+            deleted: true,
         });
         Ok(sizes.collect())
     }
@@ -110,6 +111,7 @@ fn size(record: &str) -> Result<Size, ReadError> {
         path: path.to_string(),
         lines: lines.iter().sum(),
         added: false,
+        deleted: false,
     })
 }
 

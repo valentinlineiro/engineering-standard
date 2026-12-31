@@ -46,3 +46,37 @@ fn shouldReportNothingWhenTheAnswerIsInHours() {
     let result = told(policy(kit::SECURITY.replace("14 days", "1 hour")));
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldReportTheSectionWhenTheContactIsACommentOfLines() {
+    let expected = vec!["no section Contact with text"];
+    let result = told(policy(
+        kit::SECURITY.replace("The owner.", "<!--\nThe owner.\n-->"),
+    ));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenACommentOpensTheLineOfTheTime() {
+    let expected: Vec<String> = Vec::new();
+    let result = told(policy(
+        kit::SECURITY.replace("Within 14 days.", "<!-- c --> Within 14 days."),
+    ));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenALineBreaksBeforeTheUnit() {
+    let expected: Vec<String> = Vec::new();
+    let result = told(policy(kit::SECURITY.replace("14 days", "14\ndays")));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenTheDaysAreBusinessDays() {
+    let expected: Vec<String> = Vec::new();
+    let result = told(policy(
+        kit::SECURITY.replace("14 days", "(5 business Days)"),
+    ));
+    assert_eq!(result, expected);
+}

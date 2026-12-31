@@ -4,6 +4,7 @@ const PATH: &str = "SECURITY.md";
 const ANSWER: &str = "First answer";
 const SECTIONS: [&str; 3] = ["Contact", "Report privately", ANSWER];
 const UNITS: [&str; 4] = ["hour", "hours", "day", "days"];
+const QUALIFIERS: [&str; 3] = ["business", "working", "calendar"];
 
 /// SEC-8: a contact, a private way to report and a time to first answer.
 pub fn check(parts: &Parts) -> Vec<Violation> {
@@ -25,14 +26,15 @@ pub fn check(parts: &Parts) -> Vec<Violation> {
     found
 }
 
-/// A number followed by a unit of time.
+/// A number followed by a unit of time, one qualifying word between them at most.
 fn is_timed(text: &str) -> bool {
-    let words = text.split_whitespace();
-    let mut pairs = words.clone().zip(words.skip(1));
-    pairs.any(|(number, unit)| {
-        let unit = unit.trim_matches(|mark: char| !mark.is_alphabetic());
-        number.parse::<u32>().is_ok() && UNITS.contains(&unit)
-    })
+    let lower = text.to_lowercase();
+    let apart = lower.split(|mark: char| !mark.is_alphanumeric());
+    let words: Vec<&str> = apart
+        .filter(|word| !word.is_empty() && !QUALIFIERS.contains(word))
+        .collect();
+    let mut pairs = words.iter().zip(words.iter().skip(1));
+    pairs.any(|(number, unit)| number.parse::<u32>().is_ok() && UNITS.contains(unit))
 }
 
 fn finding(message: String) -> Violation {

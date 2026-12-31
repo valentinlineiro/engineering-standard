@@ -6,6 +6,7 @@ fn changing(sizes: &[(&str, usize)]) -> Change {
         path: path.to_string(),
         lines,
         added: true,
+        deleted: false,
     });
     sized(sizes.collect())
 }
@@ -32,6 +33,7 @@ fn edited() -> Size {
         path: "changes/63".to_string(),
         lines: 1001,
         added: false,
+        deleted: false,
     }
 }
 

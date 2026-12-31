@@ -7,11 +7,13 @@ use std::collections::BTreeSet;
 const APPLICATION: &str = "application";
 const UNIT_TESTS: &str = "src/test/unit/";
 
-/// A unit of `application/` that holds no contract, other than a module entry.
+/// A unit of `application/` that holds no contract, other than a module entry
+/// with no function.
 pub(super) fn is_use_case(unit: &Unit) -> bool {
     let contracts = &unit.facts.wiring().offered.contracts;
-    let whole = unit.name().ends_with("/mod.rs");
-    layer(unit) == APPLICATION && contracts.is_empty() && !whole
+    let empty = unit.facts.wiring().offered.bodies.is_empty();
+    let entry = unit.name().ends_with("/mod.rs") && empty;
+    layer(unit) == APPLICATION && contracts.is_empty() && !entry
 }
 
 /// TST-1: a use case with no unit test, or a test that asserts nothing.
