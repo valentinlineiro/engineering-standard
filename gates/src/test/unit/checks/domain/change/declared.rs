@@ -147,7 +147,7 @@ fn amending(kept: bool) -> Vec<String> {
     let change = Change::new(Parts {
         paths: Vec::new(),
         records: Records {
-            declarations: vec![record()],
+            declarations: vec![decided()],
             amended: vec![amended],
             ..Records::default()
         },
