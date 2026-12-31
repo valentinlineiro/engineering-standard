@@ -24,6 +24,17 @@ const WIRED: &[Layer] = &[
     Layer::Catalogs,
     Layer::Other,
 ];
+const BY_APPLICATION: &[Layer] = &[Layer::Domain, Layer::Shared, Layer::Other];
+/// What the entry of a module or a crate root may depend on.
+const ROOTED: &[Layer] = &[
+    Layer::Domain,
+    Layer::Application,
+    Layer::Inbound,
+    Layer::Outbound,
+    Layer::Infrastructure,
+    Layer::Shared,
+    Layer::Other,
+];
 /// What `infrastructure/` may depend on besides its own side.
 const AROUND: &[Layer] = &[
     Layer::Domain,
@@ -59,35 +70,30 @@ impl Layer {
             [MAIN] => Layer::Main,
             [_, DOMAIN, ..] => Layer::Domain,
             [_, APPLICATION, ..] => Layer::Application,
-            [_, INFRASTRUCTURE, side, ..] if *side == INBOUND => Layer::Inbound,
-            [_, INFRASTRUCTURE, side, ..] if *side == OUTBOUND => Layer::Outbound,
-            [_, INFRASTRUCTURE, ..] => Layer::Infrastructure,
+            [_, INFRASTRUCTURE, rest @ ..] => Layer::side(rest),
             _ => Layer::Other,
         }
     }
 
-    /// The layers a unit of this one may depend on, its own side apart.
+    fn side(rest: &[&str]) -> Layer {
+        match rest.first() {
+            Some(&INBOUND) => Layer::Inbound,
+            Some(&OUTBOUND) => Layer::Outbound,
+            _ => Layer::Infrastructure,
+        }
+    }
+
+    /// The layers a unit of this one may depend on, its own apart.
     fn seen(self) -> &'static [Layer] {
-        use Layer::{Application, Catalogs, Composition, Domain, Inbound, Infrastructure};
-        use Layer::{Main, Other, Outbound, Shared};
         match self {
-            Domain => &[Domain, Other],
-            Application => &[Domain, Application, Shared, Other],
-            Inbound | Outbound => AROUND,
-            Infrastructure => AROUND,
-            Composition => WIRED,
-            Main => &[Composition],
-            Shared => &[Shared],
-            Catalogs => &[Catalogs, Shared, Other],
-            Other => &[
-                Domain,
-                Application,
-                Inbound,
-                Outbound,
-                Infrastructure,
-                Shared,
-                Other,
-            ],
+            Layer::Domain => &[Layer::Other],
+            Layer::Application => BY_APPLICATION,
+            Layer::Inbound | Layer::Outbound | Layer::Infrastructure => AROUND,
+            Layer::Composition => WIRED,
+            Layer::Main => &[Layer::Composition],
+            Layer::Shared => &[],
+            Layer::Catalogs => &[Layer::Shared, Layer::Other],
+            Layer::Other => ROOTED,
         }
     }
 

@@ -1,8 +1,9 @@
 //! ARC-1: who may depend on whom, by the path of each unit.
 
+use super::crates::Crates;
 use super::location::Layer;
 use super::modules::{Written, module, resolved};
-use super::{Package, Products, Unit};
+use super::{Products, Unit};
 use crate::checks::domain::shared::{Finding, Report, Violation};
 
 const PRODUCTION: &str = "src/main/";
@@ -10,7 +11,6 @@ const RULE: &str = "ARC-1";
 const ROOT: &str = "crate";
 const INTERNAL: [&str; 3] = [ROOT, "self", "super"];
 const ROOTS: [&str; 2] = ["main", "lib"];
-const MANIFEST: &str = "Cargo.toml";
 const TESTS: &str = "test";
 
 /// The graph between the layers, and what the inner ones may reach outside.
@@ -34,12 +34,6 @@ struct Judged<'held> {
 }
 
 impl Judged<'_> {
-    fn package(&self) -> Option<&Package> {
-        let root = self.unit.root.as_str();
-        let mut packages = self.found.packages.iter();
-        packages.find(|package| package.path.strip_suffix(MANIFEST) == Some(root))
-    }
-
     fn layer(&self) -> Layer {
         Layer::of(&module(self.unit))
     }
@@ -58,38 +52,21 @@ impl Judged<'_> {
     /// What is wrong with a dependency the unit names.
     fn unseen(&self, path: &str) -> Option<String> {
         let (first, rest) = path.split_once("::").unwrap_or((path, ""));
-        if self.declares(first) {
+        let unit = self.unit;
+        let crates = Crates {
+            unit,
+            found: self.found,
+        };
+        if crates.is_hidden_by_a_module(first) {
             return None;
         }
-        let inside = INTERNAL.contains(&first);
-        if inside {
+        if INTERNAL.contains(&first) {
             return self.hidden(path);
         }
-        let other = self.is_of_the_workspace(first);
+        let other = crates.is_of_the_workspace(first);
         let crossed = other.then(|| self.hidden(&format!("{ROOT}::{rest}")));
-        self.unlisted(first).or_else(|| crossed.flatten())
-    }
-
-    /// A module of the unit hides a crate of its name.
-    fn declares(&self, name: &str) -> bool {
-        let names = &self.unit.facts.declared.names;
-        let mut modules = names.iter().filter(|found| found.role.is_grouping());
-        modules.any(|found| found.text == name)
-    }
-
-    /// The library of its own package, or of one it depends on.
-    fn is_of_the_workspace(&self, name: &str) -> bool {
-        let own = self.package();
-        let mut libraries = self.found.packages.iter();
-        libraries.any(|package| {
-            let same = own.is_some_and(|own| own.path == package.path);
-            package.library == name && (same || self.depends(name))
-        })
-    }
-
-    fn depends(&self, name: &str) -> bool {
-        let package = self.package();
-        package.is_some_and(|package| package.dependencies.iter().any(|found| found == name))
+        let unlisted = crates.unlisted(first);
+        unlisted.or_else(|| crossed.flatten())
     }
 
     fn hidden(&self, path: &str) -> Option<String> {
@@ -100,21 +77,6 @@ impl Judged<'_> {
         let layer = self.layer();
         let hidden = !layer.sees(&target);
         hidden.then(|| format!("{} may not depend on `{path}`", layer.said()))
-    }
-
-    /// A crate of the manifest the layer does not list.
-    fn unlisted(&self, name: &str) -> Option<String> {
-        let layer = self.layer();
-        let mut lines = self.found.allowed.iter();
-        let listed = lines.any(|line| {
-            let mut words = line.split_whitespace();
-            let of = words.next() == Some(layer.said());
-            of && words
-                .next()
-                .is_some_and(|word| word.replace('-', "_") == name)
-        });
-        let unlisted = layer.is_core() && self.depends(name) && !listed;
-        unlisted.then(|| format!("{} does not list the crate `{name}`", layer.said()))
     }
 
     /// Nondeterminism, input and output, and crates the layer does not list.

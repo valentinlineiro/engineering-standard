@@ -23,7 +23,6 @@ const CATALOGUED: &str = "use crate::catalogs::Text;\n";
 const LATEST: &str = "#[path = \"latest/x.rs\"]\nmod x;\n";
 const SHADOWING: &str = "mod percent_encoding;\nuse percent_encoding::go;\n";
 const ITSELF: &str = "use self::composition::a::app;\n";
-    "macro_rules! run {\n    () => {\n        $crate::a::application::pay::run()\n    };\n}\n";
 const COMMENTED: &str =
     "[package]\nname = \"sample\"\n\n[ dependencies ] # used\n\"percent-encoding\" = \"2\"\n";
 const TARGETED: &str = "[package]\nname = \"sample\"\n\n[target.'cfg(unix)'.dependencies.percent-encoding] # used\nversion = \"2\"\n";
