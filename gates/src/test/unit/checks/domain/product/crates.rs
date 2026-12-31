@@ -1,11 +1,4 @@
-use super::{Staged, file};
-use crate::kit::messages;
-use gate::checks::application::parser::Parser;
-use gate::checks::domain::product::{architecture, units};
-use gate::checks::infrastructure::out::language::Rust;
-
-const DOMAIN: &str = "src/main/a/domain/order/order.rs";
-const INBOUND: &str = "src/main/a/infrastructure/in/web/serve.rs";
+use super::architecture::{DOMAIN, INBOUND, told};
 const SHADOWING: &str = "mod percent_encoding;\nuse percent_encoding::go;\n";
 const COMMENTED: &str =
     "[package]\nname = \"sample\"\n\n[ dependencies ] # used\n\"percent-encoding\" = \"2\"\n";
@@ -16,20 +9,6 @@ const DEPENDING: &str =
 const FOREIGN: &str = "use other::a::infrastructure::out::db::Db;\n";
 const DERIVED: &str = "#[derive(percent_encoding::Thing)]\nstruct Order;\n";
 const EXTERNAL: &str = "use percent_encoding::percent_decode_str;\n";
-const MANIFEST: &str = "[package]\nname = \"sample\"\nedition = \"2024\"\n\n[dependencies]\npercent-encoding = \"2\"\n";
-
-fn told(files: &[(&str, &str)]) -> Vec<String> {
-    let own = files.iter().any(|(path, _)| *path == "Cargo.toml");
-    let manifest = (!own).then_some(("Cargo.toml", MANIFEST));
-    let tracked: Vec<_> = manifest
-        .iter()
-        .chain(files)
-        .map(|&(path, text)| file(Staged { path, text }))
-        .collect();
-    let found = units(&tracked).expect("units");
-    let found = found.described(|text| Rust.facts(text)).expect("facts");
-    messages(architecture(&found).violations)
-}
 
 #[test]
 fn shouldReportTheCrateWhenTheLayerDoesNotListIt() {

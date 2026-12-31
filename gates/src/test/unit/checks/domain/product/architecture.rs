@@ -4,9 +4,9 @@ use gate::checks::application::parser::Parser;
 use gate::checks::domain::product::{architecture, units};
 use gate::checks::infrastructure::out::language::Rust;
 
-const DOMAIN: &str = "src/main/a/domain/order/order.rs";
+pub(super) const DOMAIN: &str = "src/main/a/domain/order/order.rs";
 const APPLICATION: &str = "src/main/a/application/pay.rs";
-const INBOUND: &str = "src/main/a/infrastructure/in/web/serve.rs";
+pub(super) const INBOUND: &str = "src/main/a/infrastructure/in/web/serve.rs";
 const OUTBOUND: &str = "src/main/a/infrastructure/out/db/db.rs";
 const WIRING: &str = "src/main/composition/a/wire.rs";
 const MAIN: &str = "src/main/main.rs";
@@ -26,9 +26,9 @@ const WIRED: &str = "use crate::composition::a::wire;\n";
 const FAKE: &str = "use crate::a::infrastructure::out::db::fakes::Fake;\n";
 const CLOCKED: &str = "use std::time::SystemTime;\n";
 const FILED: &str = "use std::fs::read;\n";
-const MANIFEST: &str = "[package]\nname = \"sample\"\nedition = \"2024\"\n\n[dependencies]\npercent-encoding = \"2\"\n";
+pub(super) const MANIFEST: &str = "[package]\nname = \"sample\"\nedition = \"2024\"\n\n[dependencies]\npercent-encoding = \"2\"\n";
 
-fn told(files: &[(&str, &str)]) -> Vec<String> {
+pub(super) fn told(files: &[(&str, &str)]) -> Vec<String> {
     let own = files.iter().any(|(path, _)| *path == "Cargo.toml");
     let manifest = (!own).then_some(("Cargo.toml", MANIFEST));
     let tracked: Vec<_> = manifest
