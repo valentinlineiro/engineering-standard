@@ -5,11 +5,20 @@ use super::declaration::{Unread, declaration, proof, unread};
 use super::git::Git;
 use super::markdown::Source;
 use super::sizes::Since;
-use crate::checks::domain::change::{Amended, Declaration};
+use crate::checks::domain::change::{Amended, Declaration, Records};
 use crate::checks::domain::shared::{ReadError, is_declaration};
 
 /// How git starts the mode of a file that is not a link or a submodule.
 const REGULAR: &str = "100";
+
+/// The change records a change adds or amends.
+pub(super) fn touched(since: Since<'_>) -> Result<Records, ReadError> {
+    Ok(Records {
+        declarations: added(&since)?,
+        amended: amended(&since)?,
+        ..Records::default()
+    })
+}
 
 fn added(since: &Since<'_>) -> Result<Vec<Declaration>, ReadError> {
     let Since { git, commit } = since;
@@ -25,12 +34,7 @@ fn amended(since: &Since<'_>) -> Result<Vec<Amended>, ReadError> {
     let changed = since.unrenamed("--diff-filter=a")?;
     let records = changed.into_iter().filter(|path| is_declaration(path));
     records
-        .map(|path| {
-            rewritten(Rewritten {
-                since: &since,
-                path,
-            })
-        })
+        .map(|path| rewritten(Rewritten { since, path }))
         .collect()
 }
 

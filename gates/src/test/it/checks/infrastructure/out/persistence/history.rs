@@ -106,16 +106,22 @@ struct Amending {
     after: Option<String>,
 }
 
-fn amending(asked: Amending) -> Vec<String> {
-    let Amending { name, after } = asked;
+/// A repository whose base holds one record.
+fn holding(name: &str) -> PathBuf {
     let root = based(name);
-    let path = root.join("changes/1.json");
-    fs::write(&path, PROOF).expect("record");
+    fs::write(root.join("changes/1.json"), PROOF).expect("record");
     committed(&root);
     git(Run {
         root: &root,
         arguments: &["tag", "-f", "base"],
     });
+    root
+}
+
+fn amending(asked: Amending) -> Vec<String> {
+    let Amending { name, after } = asked;
+    let root = holding(name);
+    let path = root.join("changes/1.json");
     match after {
         Some(text) => fs::write(&path, text).expect("record"),
         None => fs::remove_file(&path).expect("record removed"),

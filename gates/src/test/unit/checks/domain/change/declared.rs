@@ -139,11 +139,14 @@ fn shouldReportAnotherRecordWhenItIsOutsideTheScope() {
     assert_eq!(result, expected);
 }
 
-fn amending(kept: bool) -> Vec<String> {
-    let amended = Amended {
+fn amended() -> Amended {
+    Amended {
         path: "changes/0.json".to_string(),
-        kept,
-    };
+        kept: true,
+    }
+}
+
+fn amending(amended: Amended) -> Vec<String> {
     let change = Change::new(Parts {
         paths: Vec::new(),
         records: Records {
@@ -161,13 +164,16 @@ fn amending(kept: bool) -> Vec<String> {
 #[test]
 fn shouldNameTheRecordAsSubjectWhenItKeepsItsProof() {
     let expected = vec!["changes/0.json"];
-    let result = amending(true);
+    let result = amending(amended());
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldNameNoSubjectWhenTheRecordLosesItsProof() {
     let expected = vec![""];
-    let result = amending(false);
+    let result = amending(Amended {
+        kept: false,
+        ..amended()
+    });
     assert_eq!(result, expected);
 }
