@@ -12,6 +12,10 @@ fastrand
 getrandom
 chrono::Utc
 chrono::Local
+chrono::offset::Utc
+chrono::offset::Local
+chrono::prelude::Utc
+chrono::prelude::Local
 time::OffsetDateTime::now_utc
 time::OffsetDateTime::now_local
 uuid::Uuid::new_v4

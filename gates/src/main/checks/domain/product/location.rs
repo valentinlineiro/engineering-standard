@@ -8,16 +8,28 @@ const APPLICATION: &str = "application";
 const INBOUND: &str = "in";
 const OUTBOUND: &str = "out";
 const MAIN: &str = "main";
+const CATALOGS: &str = "catalogs";
+const GLOB: &str = "*";
 const FAKES: &str = "fakes";
 
 /// What the composition may depend on: everything but `main`.
-const WIRED: [Layer; 7] = [
+const WIRED: &[Layer] = &[
     Layer::Domain,
     Layer::Application,
     Layer::Inbound,
     Layer::Outbound,
+    Layer::Infrastructure,
     Layer::Composition,
     Layer::Shared,
+    Layer::Catalogs,
+    Layer::Other,
+];
+/// What `infrastructure/` may depend on besides its own side.
+const AROUND: &[Layer] = &[
+    Layer::Domain,
+    Layer::Application,
+    Layer::Shared,
+    Layer::Catalogs,
     Layer::Other,
 ];
 
@@ -27,10 +39,13 @@ pub(super) enum Layer {
     Application,
     Inbound,
     Outbound,
+    /// `infrastructure/` on neither side.
+    Infrastructure,
     Composition,
     Shared,
+    Catalogs,
     Main,
-    /// A crate root, the entry of a module, catalogs.
+    /// A crate root or the entry of a module.
     Other,
 }
 
@@ -40,34 +55,56 @@ impl Layer {
         match segments {
             [COMPOSITION, ..] => Layer::Composition,
             [SHARED, ..] => Layer::Shared,
+            [CATALOGS, ..] => Layer::Catalogs,
             [MAIN] => Layer::Main,
             [_, DOMAIN, ..] => Layer::Domain,
             [_, APPLICATION, ..] => Layer::Application,
             [_, INFRASTRUCTURE, side, ..] if *side == INBOUND => Layer::Inbound,
             [_, INFRASTRUCTURE, side, ..] if *side == OUTBOUND => Layer::Outbound,
+            [_, INFRASTRUCTURE, ..] => Layer::Infrastructure,
             _ => Layer::Other,
         }
     }
 
-    /// The layers a unit of this one may depend on.
+    /// The layers a unit of this one may depend on, its own side apart.
     fn seen(self) -> &'static [Layer] {
-        use Layer::{Application, Composition, Domain, Inbound, Main, Other, Outbound, Shared};
+        use Layer::{Application, Catalogs, Composition, Domain, Inbound, Infrastructure};
+        use Layer::{Main, Other, Outbound, Shared};
         match self {
             Domain => &[Domain, Other],
             Application => &[Domain, Application, Shared, Other],
-            Inbound => &[Domain, Application, Shared, Inbound, Other],
-            Outbound => &[Domain, Application, Shared, Outbound, Other],
-            Composition => &WIRED,
+            Inbound | Outbound => AROUND,
+            Infrastructure => AROUND,
+            Composition => WIRED,
             Main => &[Composition],
             Shared => &[Shared],
-            Other => &[Domain, Application, Inbound, Outbound, Shared, Main, Other],
+            Catalogs => &[Catalogs, Shared, Other],
+            Other => &[
+                Domain,
+                Application,
+                Inbound,
+                Outbound,
+                Infrastructure,
+                Shared,
+                Other,
+            ],
         }
     }
 
-    /// ARC-1: whether a unit of this layer may depend on these segments.
+    /// ARC-1: whether a unit of this layer may depend on these segments. A glob
+    /// over what has no layer reaches everything under it.
     pub(super) fn sees(self, target: &[&str]) -> bool {
+        let other = Layer::of(target);
         let fake = self == Layer::Composition && target.contains(&FAKES);
-        self.seen().contains(&Layer::of(target)) && !fake
+        let wide = target.last() == Some(&GLOB) && other == Layer::Other;
+        let whole = wide && self.is_layered();
+        (self == other || self.seen().contains(&other)) && !fake && !whole
+    }
+
+    /// The layers a glob over a module would break.
+    fn is_layered(self) -> bool {
+        use Layer::{Application, Domain, Inbound, Outbound};
+        matches!(self, Domain | Application | Inbound | Outbound)
     }
 
     /// The layer that may do no input or output.
@@ -86,8 +123,10 @@ impl Layer {
             Layer::Application => "application",
             Layer::Inbound => "in/",
             Layer::Outbound => "out/",
+            Layer::Infrastructure => "infrastructure",
             Layer::Composition => "composition",
             Layer::Shared => "shared",
+            Layer::Catalogs => "catalogs",
             Layer::Main => "main",
             Layer::Other => "this unit",
         }

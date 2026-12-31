@@ -87,7 +87,7 @@ pub(super) fn added(written: &str) -> Vec<String> {
     let mut pairs = words.windows(PAUSING.len());
     let paused = pairs.any(|pair| pair == PAUSING);
     let paused = paused.then(|| PAUSED.to_string());
-    if words.first() != Some(&"cfg_attr") {
+    if !matches!(words.first(), Some(&"cfg_attr" | &"derive")) {
         return paused.into_iter().collect();
     }
     let outside = written.split('"').step_by(EVERY_OTHER);

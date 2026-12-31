@@ -28,7 +28,10 @@ pub(super) fn resolved<'held>(written: Written<'held>) -> Vec<&'held str> {
     let Written { from, path } = written;
     let mut segments = path.split("::").peekable();
     let mut found = from.to_vec();
-    if segments.next_if_eq(&ROOT).is_some() {
+    if segments
+        .next_if(|first| first.trim_start_matches('$') == ROOT)
+        .is_some()
+    {
         found.clear();
     }
     segments.next_if_eq(&SAME);

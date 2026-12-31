@@ -10,6 +10,8 @@ const WORKSPACE: &str = "[workspace.package]";
 const UNNAMED: &str = "2015";
 const TABLE: &str = "dependencies";
 const UNDER: &str = "dependencies.";
+const OF_TARGET: &str = ".dependencies";
+const UNDER_TARGET: &str = ".dependencies.";
 
 pub(super) fn is_manifest(path: &str) -> bool {
     path.rsplit('/').next() == Some(MANIFEST)
@@ -66,21 +68,29 @@ pub(super) fn package(manifest: &Tracked) -> Option<Package> {
     })
 }
 
-/// The keys of `[dependencies]` and the tables under it.
+/// The keys of `[dependencies]`, of those of a target, and the tables under them.
 fn dependencies(text: &str) -> Vec<String> {
     let mut listing = false;
     let mut found = Vec::new();
     for line in text.lines().map(str::trim) {
-        if let Some(header) = line.strip_prefix('[') {
-            let header = header.trim_end_matches(']');
-            listing = header == TABLE;
-            found.extend(header.strip_prefix(UNDER).map(str::to_string));
+        if let Some(header) = header(line) {
+            listing = header == TABLE || header.ends_with(OF_TARGET);
+            let under = header.strip_prefix(UNDER);
+            let under = under.or_else(|| header.split_once(UNDER_TARGET).map(|split| split.1));
+            found.extend(under);
         } else if let Some((key, _)) = line.split_once('=').filter(|_| listing) {
             let key = key.split('.').next().unwrap_or(key);
-            found.push(key.trim().to_string());
+            found.push(key.trim());
         }
     }
-    found.iter().map(|name| name.replace('-', "_")).collect()
+    let names = found.iter().map(|name| name.trim_matches(['"', '\'']));
+    names.map(|name| name.replace('-', "_")).collect()
+}
+
+/// The name of the table a line opens.
+fn header(line: &str) -> Option<&str> {
+    let opened = line.strip_prefix('[')?;
+    Some(opened.rsplit_once(']')?.0.trim())
 }
 
 struct Sectioned<'held> {
