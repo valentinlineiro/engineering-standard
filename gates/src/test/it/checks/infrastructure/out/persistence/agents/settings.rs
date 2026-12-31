@@ -3,6 +3,7 @@ use crate::scratch::{Run, committed, git};
 use gate::checks::application::changes::Changes;
 use gate::checks::domain::agents::unfixed;
 use gate::checks::infrastructure::out::persistence::GitHistory;
+use std::fs;
 
 const PINNABLE: &str = r##"{"environments":[{"name":"l","harness":{"name":"claude-code","version":"2.1.345"},"models":["claude-opus-5-5"],"defined":[]}]}"##;
 const WORKFLOW: &str = "- uses: anthropics/claude-code-action@v1\n  with:\n    path_to_claude_code_executable: c\n    claude_args: --model claude-opus-5-5\n";
@@ -102,11 +103,11 @@ fn shouldReportTheLocalSettingsWhenTheyAreCommitted() {
     let root = committed_states(States {
         name: "agents-local",
         base: &[("agents", PINNABLE)],
-        change: &[
-            ("notes", "a"),
-            (".claude/settings.local.json", r#"{"model":"opus"}"#),
-        ],
+        change: &[("notes", "a")],
     });
+    fs::create_dir(root.join(".claude")).expect("folder");
+    let local = root.join(".claude/settings.local.json");
+    fs::write(local, r#"{"model":"opus"}"#).expect("file");
     git(Run {
         root: &root,
         arguments: &["add", "-f", ".claude/settings.local.json"],
