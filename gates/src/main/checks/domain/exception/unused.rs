@@ -3,7 +3,7 @@
 use super::{Aged, Faults, Line, Register, Stated, fault, fields, has_passed};
 use super::{policy, report, written};
 use crate::checks::domain::coverage::assess::{Ran, Window};
-use crate::checks::domain::shared::{Report, Violation};
+use crate::checks::domain::shared::{ReadError, Report, Violation};
 
 pub(super) struct Excepting<'held> {
     pub(super) register: &'held Register,
@@ -13,7 +13,7 @@ pub(super) struct Excepting<'held> {
 
 /// EXC-3: a line that is in force and finds nothing in a rule that ran. Gives
 /// back the runs without the findings the lines except.
-pub(super) fn excepted(asked: Excepting<'_>) -> (Vec<Ran>, Report) {
+pub(super) fn excepted(asked: Excepting<'_>) -> (Vec<Ran>, Result<Report, ReadError>) {
     let Excepting {
         register,
         mut ran,
@@ -30,7 +30,8 @@ pub(super) fn excepted(asked: Excepting<'_>) -> (Vec<Ran>, Report) {
         unused.extend(finds_nothing.then(|| (line.number, "excepts nothing".to_string())));
     }
     let (rule, lines) = ("EXC-3", unused);
-    (ran, report(Faults { rule, lines }))
+    let unused = report(Faults { rule, lines });
+    (ran, dated_by_the_base(register).map(|()| unused))
 }
 
 struct Dates<'held> {
@@ -70,7 +71,7 @@ fn is_idle(asked: Claim<'_>) -> bool {
     let judged = ran
         .iter()
         .any(|ran| ran.rules.contains(&line.rule) && ran.outcome.is_ok());
-    let reports = ran.iter().filter_map(|ran| ran.outcome.as_ref().ok());
+    let reports = ran.iter().flat_map(|ran| ran.outcome.iter());
     let mut violations = reports.flat_map(|report| &report.violations);
     judged
         && !violations.any(|found| {
@@ -91,8 +92,27 @@ struct Settled<'held> {
 fn is_settled(asked: Settled<'_>) -> bool {
     let Settled { line, register } = asked;
     let text = register.lines.get(line.number - 1);
-    let held = text.is_some_and(|text| register.standing.contains(text));
-    held && policy(line.rule).is_some_and(|policy| policy.judges_one_change())
+    let held = text.is_some_and(|text| register.standing.iter().any(|held| held.contains(text)));
+    held && judges_one_change(line)
+}
+
+fn judges_one_change(line: &Line<'_>) -> bool {
+    policy(line.rule).is_some_and(|policy| policy.judges_one_change())
+}
+
+/// Without the lines of the base, whether a line of a rule on one change is
+/// new cannot be told; no other line asks.
+fn dated_by_the_base(register: &Register) -> Result<(), ReadError> {
+    match &register.standing {
+        Err(fault)
+            if written(register)
+                .filter_map(fields)
+                .any(|line| judges_one_change(&line)) =>
+        {
+            Err(fault.clone())
+        }
+        _ => Ok(()),
+    }
 }
 
 struct Matching<'held> {

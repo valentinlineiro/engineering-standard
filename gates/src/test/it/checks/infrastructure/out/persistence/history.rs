@@ -79,7 +79,7 @@ fn change(root: PathBuf) -> Change {
 
 #[test]
 fn shouldFaultTheRecordAloneWhenItIsNotText() {
-    let expected = vec!["cannot be read"];
+    let expected = vec!["cannot be read: invalid utf-8 sequence of 1 bytes from index 0"];
     let result = messages(change(bytes()).recorded().form());
     assert_eq!(result, expected);
 }

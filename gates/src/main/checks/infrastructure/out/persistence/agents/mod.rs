@@ -120,12 +120,12 @@ struct Held<'held> {
 
 /// The base states nothing when it holds no `agents` that can be read: else no
 /// change could be assessed, the one that repairs it included.
-fn stated(held: Held<'_>) -> Result<Vec<String>, ReadError> {
+fn stated(held: Held<'_>) -> Result<Result<Vec<String>, ReadError>, ReadError> {
     let files = held.git.files(held.commit)?;
     if !files.iter().any(|path| path == LIST) {
-        return Ok(Vec::new());
+        return Ok(Ok(Vec::new()));
     }
-    Ok(listed(held).unwrap_or_default())
+    Ok(listed(held))
 }
 
 /// git says which commit holds no `agents`.

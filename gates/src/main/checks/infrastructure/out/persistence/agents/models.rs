@@ -2,6 +2,7 @@
 
 use super::source::Claim;
 use crate::checks::domain::agents::{Form, Named};
+use crate::checks::domain::shared::written_number;
 
 const FAMILY_PREFIX: &str = "claude-";
 const LONG_CONTEXT: &str = "[1m]";
@@ -10,7 +11,7 @@ const CENTURY: &str = "20";
 /// A longer number is not a generation.
 const GENERATION_LENGTH: usize = 2;
 /// From this generation on an id with no date is a snapshot.
-const FIRST_DATELESS: (u32, u32) = (4, 6);
+const FIRST_DATELESS: (u64, u64) = (4, 6);
 
 pub fn is_snapshot(model: &str) -> bool {
     let id = model.strip_suffix(LONG_CONTEXT).unwrap_or(model);
@@ -23,22 +24,16 @@ pub fn is_snapshot(model: &str) -> bool {
 }
 
 fn is_date(part: &str) -> bool {
-    part.len() == DATE_LENGTH && part.starts_with(CENTURY) && number(part).is_some()
-}
-
-/// Digits only: `parse` alone also takes a sign.
-fn number(part: &str) -> Option<u32> {
-    let digits = part.bytes().all(|byte| byte.is_ascii_digit());
-    part.parse().ok().filter(|_| digits)
+    part.len() == DATE_LENGTH && part.starts_with(CENTURY) && written_number(part).is_some()
 }
 
 /// `<family>-<major>` or `<family>-<major>-<minor>`, the family a word.
-fn generation(parts: &[&str]) -> Option<(u32, u32)> {
+fn generation(parts: &[&str]) -> Option<(u64, u64)> {
     let family = parts.first()?;
     if !family.bytes().all(|byte| byte.is_ascii_alphabetic()) {
         return None;
     }
-    let short = |part: &&str| number(part).filter(|_| part.len() <= GENERATION_LENGTH);
+    let short = |part: &&str| written_number(part).filter(|_| part.len() <= GENERATION_LENGTH);
     match parts {
         [_, major] => Some((short(major)?, 0)),
         [_, major, minor] => Some((short(major)?, short(minor)?)),

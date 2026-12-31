@@ -17,17 +17,24 @@ const EXPRESSION: &str = "${{";
 const RUNNER_TEMP: [&str; 2] = ["${{ runner.temp }}", "${{runner.temp}}"];
 
 pub fn named(source: Source<'_>) -> Vec<Named> {
-    let Some(documents) = documents(source.text) else {
-        let unread = uses(source.text).then(|| Claim::loose("a file that is not YAML"));
-        return source.claimed(unread.into_iter().collect());
-    };
-    let nodes = mappings(&documents);
+    match documents(source.text) {
+        Ok(documents) => source.claimed(judged(&documents)),
+        Err(fault) => {
+            let what = format!("a file that is not YAML: {fault}");
+            let unread = uses(source.text).then(|| Claim::loose(&what));
+            source.claimed(unread.into_iter().collect())
+        }
+    }
+}
+
+fn judged(documents: &[Yaml]) -> Vec<Claim> {
+    let nodes = mappings(documents);
     let steps = nodes.iter().copied().filter(|node| is_harness_step(node));
     let mut claims: Vec<Claim> = steps.flat_map(step).collect();
     if !claims.is_empty() {
         claims.extend(nodes.iter().copied().flat_map(declared));
     }
-    source.claimed(claims)
+    claims
 }
 
 /// The action of a step and what its inputs give the harness.

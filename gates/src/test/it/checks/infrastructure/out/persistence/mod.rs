@@ -6,8 +6,11 @@ mod history;
 mod sizes;
 mod standard;
 
+use crate::scratch::history;
 use gate::checks::domain::snapshot::{Parts, Snapshot, Violation};
 use gate::checks::infrastructure::out::persistence::markdown::{Source, parse};
+use std::path::Path;
+use std::process::Command;
 
 const TEMPLATES: [(&str, &str); 6] = [
     (
@@ -73,5 +76,24 @@ fn shouldReportTemplateTextWhenTemplatesAreUntouched() {
         .filter(|found| found.message == "template text")
         .map(|found| found.path)
         .collect();
+    assert_eq!(result, expected);
+}
+
+fn answered(root: &Path) -> Option<i32> {
+    let mut gate = Command::new(env!("CARGO_BIN_EXE_gate"));
+    gate.current_dir(root).args(["change", "--base", "base"]);
+    gate.output().expect("the gate runs").status.code()
+}
+
+/// A forge hook judges a change in a repository without a work tree.
+#[test]
+fn shouldAnswerAsTheWorkTreeDoesWhenTheRepositoryIsBare() {
+    let root = history("CTL-1.pass");
+    let bare = root.with_extension("bare");
+    let mut clone = Command::new("git");
+    clone.args(["clone", "-q", "--bare"]).arg(&root).arg(&bare);
+    assert!(clone.status().expect("git runs").success());
+    let expected = answered(&root);
+    let result = answered(&bare);
     assert_eq!(result, expected);
 }

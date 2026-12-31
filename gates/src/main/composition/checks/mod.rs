@@ -7,20 +7,23 @@ use crate::checks::infrastructure::out::clock::SystemClock;
 use crate::checks::infrastructure::out::formatter::Rustfmt;
 use crate::checks::infrastructure::out::language::Rust;
 use crate::checks::infrastructure::out::persistence::{
-    GitHistory, GitRepository, GitStandard, top_level,
+    GitHistory, GitRepository, GitStandard, rooted,
 };
 use crate::checks::infrastructure::out::secrets::Betterleaks;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 pub fn app() -> ExitCode {
-    let root = top_level();
-    cli::serve(Checks {
+    cli::serve(rooted(checks))
+}
+
+fn checks(root: PathBuf) -> Checks {
+    Checks {
         documentation: CheckDocumentation::new(Box::new(GitRepository::new(root.clone()))),
         change: CheckChange::new(Box::new(GitHistory::new(root.clone()))),
         control: CheckControl::new(Box::new(GitHistory::new(root.clone()))),
         phase: run_phase(root),
-    })
+    }
 }
 
 fn run_phase(root: PathBuf) -> RunPhase {

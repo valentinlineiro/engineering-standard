@@ -1,5 +1,6 @@
 //! What the committed tool servers of Claude Code run.
 
+use super::super::declaration::object;
 use super::settings::unreadable_file;
 use super::source::{Claim, Source};
 use crate::checks::domain::agents::{Form, Named};
@@ -20,15 +21,29 @@ const IN_THE_TREE: [&str; 2] = ["./", "${CLAUDE_PROJECT_DIR}/"];
 const DIGEST: &str = "@sha256:";
 
 pub fn named(source: Source<'_>) -> Vec<Named> {
-    let file: Value = serde_json::from_str(source.text).unwrap_or_default();
+    match object(source.text) {
+        Ok(file) => source.claimed(claims(Stated {
+            file: &file,
+            source: &source,
+        })),
+        Err(fault) => source.claimed(vec![unreadable_file(&fault)]),
+    }
+}
+
+struct Stated<'held> {
+    file: &'held Value,
+    source: &'held Source<'held>,
+}
+
+fn claims(stated: Stated<'_>) -> Vec<Claim> {
+    let Stated { file, source } = stated;
     let Some(servers) = file["mcpServers"].as_object() else {
-        return source.claimed(vec![unreadable_file()]);
+        return vec![unreadable_file("no `mcpServers` object")];
     };
-    let runs = servers.values().map(|server| {
-        let source = &source;
-        runs(Server { server, source })
-    });
-    source.claimed(runs.collect())
+    let runs = servers
+        .values()
+        .map(|server| runs(Server { server, source }));
+    runs.collect()
 }
 
 struct Server<'held> {

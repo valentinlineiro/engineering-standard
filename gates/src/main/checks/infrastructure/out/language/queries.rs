@@ -5,7 +5,7 @@ use super::syntax::{Source, descendants};
 use crate::checks::domain::shared::{ReadError, unreadable};
 use std::collections::HashMap;
 use std::ops::Range;
-use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 use tree_sitter::{Node, Query, QueryCursor, StreamingIterator};
 
 pub(super) struct Captured<'tree> {
@@ -51,7 +51,7 @@ pub(super) fn captured<'tree>(asked: Searched<'tree>) -> Result<Vec<Captured<'tr
 static COMPILED: LazyLock<Mutex<HashMap<String, Arc<Query>>>> = LazyLock::new(Mutex::default);
 
 fn compiled(written: &str) -> Result<Arc<Query>, ReadError> {
-    let mut queries = kept();
+    let mut queries = kept()?;
     if let Some(query) = queries.get(written) {
         return Ok(Arc::clone(query));
     }
@@ -60,9 +60,8 @@ fn compiled(written: &str) -> Result<Arc<Query>, ReadError> {
     Ok(query)
 }
 
-/// The compiled queries: a thread that stopped left nothing half written.
-fn kept() -> MutexGuard<'static, HashMap<String, Arc<Query>>> {
-    COMPILED.lock().unwrap_or_else(PoisonError::into_inner)
+fn kept() -> Result<MutexGuard<'static, HashMap<String, Arc<Query>>>, ReadError> {
+    COMPILED.lock().map_err(unreadable)
 }
 
 fn built(written: &str) -> Result<Query, ReadError> {

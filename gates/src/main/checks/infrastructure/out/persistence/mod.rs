@@ -16,9 +16,9 @@ pub use standard::GitStandard;
 use crate::checks::application::repository::Repository;
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::snapshot::{Parts, ReadError, Snapshot, is_fixture};
+use git::Git;
 use markdown::parse;
-use std::path::PathBuf;
-use std::process::Command;
+use std::path::{Path, PathBuf};
 
 const JOURNEYS: &str = "journeys";
 
@@ -65,10 +65,18 @@ fn is_document(path: &str) -> bool {
     path.ends_with(".md") && !is_fixture(path)
 }
 
-pub fn top_level() -> PathBuf {
-    let mut git = Command::new("git");
-    git.args(["rev-parse", "--show-toplevel"]);
-    let output = git.output().ok().filter(|found| found.status.success());
-    let text = output.and_then(|found| String::from_utf8(found.stdout).ok());
-    text.map_or_else(|| ".".into(), |root| root.trim_end().into())
+/// What `build` makes of the top level of the repository.
+pub fn rooted<Built>(build: fn(PathBuf) -> Built) -> Result<Built, ReadError> {
+    Ok(build(top_level()?))
+}
+
+/// A bare repository has no work tree: git is asked from where the gate runs.
+fn top_level() -> Result<PathBuf, ReadError> {
+    let here = Git(Path::new("."));
+    let bare = here.output(&["rev-parse", "--is-bare-repository"])?;
+    if bare.trim_end() == "true" {
+        return Ok(".".into());
+    }
+    let top = here.output(&["rev-parse", "--show-toplevel"])?;
+    Ok(top.trim_end().into())
 }

@@ -15,7 +15,5 @@ pub fn decoded(content: Vec<u8>) -> Vec<u8> {
     };
     let pairs = content.as_chunks::<UNIT>().0.iter().skip(1);
     let units = pairs.map(|pair| unit(*pair));
-    let characters = char::decode_utf16(units);
-    let characters = characters.map(|found| found.unwrap_or(char::REPLACEMENT_CHARACTER));
-    characters.collect::<String>().into_bytes()
+    String::from_utf16_lossy(&units.collect::<Vec<_>>()).into_bytes()
 }

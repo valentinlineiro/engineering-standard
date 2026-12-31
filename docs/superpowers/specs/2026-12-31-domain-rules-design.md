@@ -45,7 +45,7 @@ In `domain/` and `application/`:
 ## ERR-3
 
 - A method of `adapters/rust/discarding-methods` called on a `Result` (`ok`, `unwrap_or`, `unwrap_or_default`, `unwrap_or_else`, `map_or`, `map_or_else`), and `let _ =` on one. Clippy finds both, with a configuration the gate writes; the product's own does not count. A product that does not compile is `not-assessed`.
-- An `Err` arm that is empty or gives a value instead of an error, and an `if let Ok` with no `else`. Read from the tree.
+- An `Err` arm that is empty, or that gives a value instead of an error without using the error it binds, and an `if let Ok` with no `else`. Read from the tree. An error that reaches the result is reported, not swallowed.
 - An `Err` arm or `map_err` that formats, in `infrastructure/in/` outside the error mapper.
 
 Compiling runs the build scripts and macros of the judged code. EVD-1 governs where that may happen; this rule adds no signing identity to the run.

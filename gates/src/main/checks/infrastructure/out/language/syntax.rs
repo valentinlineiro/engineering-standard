@@ -129,7 +129,7 @@ pub(super) fn children(node: Node<'_>) -> Vec<Node<'_>> {
 
 pub(super) fn text(source: Source<'_>) -> &str {
     let Source { node, code: text } = source;
-    node.utf8_text(text.as_bytes()).unwrap_or_default()
+    &text[node.byte_range()]
 }
 
 pub(super) fn last_segment(path: &str) -> &str {

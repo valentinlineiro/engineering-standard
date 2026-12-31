@@ -2,27 +2,37 @@
 
 mod fields;
 mod keys;
+mod object;
 
 use super::markdown::Source;
 use crate::checks::domain::change::Declaration;
 pub(super) use fields::{Allowed, strangers};
 use fields::{mistyped, unknown};
-pub(super) use keys::repeats_a_key;
+pub(super) use object::{object, record};
 use serde_json::{Value, json};
 
 pub fn declaration(source: Source) -> Declaration {
-    let record: Value = serde_json::from_str(&source.text).unwrap_or_default();
-    let refused = if record.is_object() {
-        repeats_a_key(&source.text).then_some("a key is repeated")
-    } else {
-        Some("not a JSON object")
-    };
-    if let Some(fault) = refused {
-        let path = source.path;
-        return unread(Unread { path, fault });
+    match record(&source.text) {
+        Ok(record) => read(Read {
+            path: source.path,
+            record,
+        }),
+        Err(fault) => unread(Unread {
+            path: source.path,
+            fault,
+        }),
     }
+}
+
+struct Read {
+    path: String,
+    record: Value,
+}
+
+fn read(found: Read) -> Declaration {
+    let Read { path, record } = found;
     Declaration {
-        path: source.path,
+        path,
         faults: faults(&record),
         scope: texts(&record["scope"]),
         decision: has_text(&record["decision"]),
@@ -30,18 +40,18 @@ pub fn declaration(source: Source) -> Declaration {
 }
 
 /// What an exception to LOOP-5 may not take from a record.
-pub(super) fn proof(text: &str) -> Value {
-    let record: Value = serde_json::from_str(text).unwrap_or_default();
+pub(super) fn proof(text: &str) -> Result<Value, String> {
+    let record = object(text)?;
     let done = record["done"].as_array().into_iter().flatten();
     let evidence: Vec<&Value> = done.filter_map(|item| item.get("evidence")).collect();
     let replaces = record["replaces"].as_array().cloned();
-    json!([evidence, replaces.unwrap_or_default()])
+    Ok(json!([evidence, replaces.unwrap_or_default()]))
 }
 
 /// A record nothing of which is taken, and why.
 pub(super) struct Unread {
     pub(super) path: String,
-    pub(super) fault: &'static str,
+    pub(super) fault: String,
 }
 
 pub(super) fn unread(found: Unread) -> Declaration {

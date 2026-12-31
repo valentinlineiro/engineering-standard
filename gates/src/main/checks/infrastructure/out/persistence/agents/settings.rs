@@ -1,5 +1,6 @@
 //! What the committed settings of Claude Code name for it to run.
 
+use super::super::declaration::object;
 use super::models::{self, is_model_setting};
 use super::source::{Claim, Source};
 use crate::checks::domain::agents::{Form, Named};
@@ -11,22 +12,25 @@ const MODEL_KEYS: [&str; 2] = ["model", "advisorModel"];
 const HELD_AT_A_REF: [&str; 2] = ["github", "git"];
 
 pub fn named(source: Source<'_>) -> Vec<Named> {
-    let file: Value = serde_json::from_str(source.text).unwrap_or_default();
-    if !file.is_object() {
-        return source.claimed(vec![unreadable_file()]);
+    match object(source.text) {
+        Ok(file) => source.claimed(claims(&file)),
+        Err(fault) => source.claimed(vec![unreadable_file(&fault)]),
     }
-    let models = chosen(&file).into_iter().map(|id| models::claim(&id));
+}
+
+fn claims(file: &Value) -> Vec<Claim> {
+    let models = chosen(file).into_iter().map(|id| models::claim(&id));
     let plugins = entries(&file["enabledPlugins"]);
     let plugins = plugins.filter(|entry| entry.1 != &Value::Bool(false));
-    let plugins = plugins.map(|(name, _)| plugin(Plugin { file: &file, name }));
+    let plugins = plugins.map(|(name, _)| plugin(Plugin { file, name }));
     let overrides = entries(&file["modelOverrides"]).next();
     let overrides = overrides.map(|_| Claim::loose("modelOverrides"));
-    source.claimed(models.chain(plugins).chain(overrides).collect())
+    models.chain(plugins).chain(overrides).collect()
 }
 
 /// A file that names what cannot be seen: fail closed.
-pub(super) fn unreadable_file() -> Claim {
-    Claim::loose("a file whose names cannot be read")
+pub(super) fn unreadable_file(fault: &str) -> Claim {
+    Claim::loose(&format!("a file whose names cannot be read: {fault}"))
 }
 
 fn entries(value: &Value) -> impl Iterator<Item = (&String, &Value)> {

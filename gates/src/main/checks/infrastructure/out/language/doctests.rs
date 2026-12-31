@@ -31,7 +31,7 @@ pub(super) fn documented(sources: &[Source<'_>]) -> bool {
 /// The row and the Markdown of a documentation comment.
 fn comment(found: Source<'_>) -> Option<(usize, String)> {
     let Source { node, code } = found;
-    let written = node.utf8_text(code.as_bytes()).ok()?.trim_end();
+    let written = code[node.byte_range()].trim_end();
     let line = ["///", "//!"]
         .iter()
         .find_map(|mark| written.strip_prefix(mark));

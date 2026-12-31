@@ -17,7 +17,7 @@ pub struct Register {
     pub lines: Vec<String>,
     pub checked: Vec<&'static str>,
     /// The lines the base of the change already held.
-    pub standing: Vec<String>,
+    pub standing: Result<Vec<String>, ReadError>,
 }
 
 pub struct Line<'held> {

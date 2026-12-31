@@ -19,7 +19,7 @@ fn failed_rules(fixture: &str) -> Vec<&'static str> {
     let exceptions = repository.exceptions();
     let after = applied(Applying {
         lines: exceptions,
-        standing: Vec::new(),
+        standing: Ok(Vec::new()),
         ran: vec![contents],
         window: &FixedClock.window(),
     });

@@ -25,14 +25,32 @@ pub fn named(source: Source<'_>) -> Vec<Named> {
 /// A header that cannot be read is let through unless a line of it sets what is
 /// judged here: a colon left unquoted in a description is common.
 fn claims(header: &str) -> Vec<Claim> {
-    let read = documents(header).filter(|documents| documents.len() <= 1);
-    let Some(documents) = read else {
-        let spoken = sets_what_is_judged(header);
-        let unread = spoken.then(|| Claim::loose("frontmatter that cannot be read"));
-        return unread.into_iter().collect();
-    };
-    let nodes = mappings(&documents);
-    nodes.into_iter().flat_map(set_by).collect()
+    match documents(header) {
+        Ok(documents) if documents.len() <= 1 => {
+            let nodes = mappings(&documents);
+            nodes.into_iter().flat_map(set_by).collect()
+        }
+        Ok(_) => unread(Unread {
+            header,
+            fault: "more than one document",
+        }),
+        Err(fault) => unread(Unread {
+            header,
+            fault: &fault,
+        }),
+    }
+}
+
+struct Unread<'held> {
+    header: &'held str,
+    fault: &'held str,
+}
+
+fn unread(found: Unread<'_>) -> Vec<Claim> {
+    let Unread { header, fault } = found;
+    let what = format!("frontmatter that cannot be read: {fault}");
+    let unread = sets_what_is_judged(header).then(|| Claim::loose(&what));
+    unread.into_iter().collect()
 }
 
 /// What one mapping of the header sets, at any depth: hooks choose a model too.

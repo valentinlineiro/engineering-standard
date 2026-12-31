@@ -54,14 +54,17 @@ struct Copied<'held> {
     entries: &'held [Entry],
 }
 
+fn numbered(entry: &str) -> Result<usize, ReadError> {
+    entry.parse().map_err(|_| lost())
+}
+
 /// The copy is `names/<entry>` or `content/<commit>/<path>`.
 fn at(copy: Copied<'_>) -> Result<Option<Placed>, ReadError> {
     let Copied { leak, entries } = copy;
     let place = leak.path.clone().ok_or_else(lost)?;
     let (folder, rest) = place.split_once('/').ok_or_else(lost)?;
     if folder == NAMES {
-        let entry = rest.parse::<usize>().ok();
-        let entry = entry.and_then(|number| entries.get(number));
+        let entry = entries.get(numbered(rest)?);
         return Ok(in_name(Named {
             leak,
             entry: entry.ok_or_else(lost)?,

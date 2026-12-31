@@ -6,15 +6,22 @@ use yaml_rust2::{Yaml, YamlLoader};
 /// after it shifted by one, with nothing left in the result to show it.
 const SHIFTING: [&str; 5] = ["!!null", "!!int", "!!float", "!!bool", "tag:yaml.org"];
 
-/// None when the file is not YAML, or would be read wrong: a shifting tag, or a
+fn loaded(text: &str) -> Result<Vec<Yaml>, String> {
+    YamlLoader::load_from_str(text).map_err(|fault| fault.to_string())
+}
+
+/// An error when the file is not YAML, or would be read wrong: a shifting tag, or a
 /// merge key, which the parser does not apply.
 // ponytail: aliases are expanded in memory and depth is not bounded; a file
 // built to blow up stops the gate, which fails closed.
-pub(super) fn documents(text: &str) -> Option<Vec<Yaml>> {
-    let documents = YamlLoader::load_from_str(text).ok()?;
+pub(super) fn documents(text: &str) -> Result<Vec<Yaml>, String> {
+    let documents = loaded(text)?;
     let is_shifted = SHIFTING.iter().any(|tag| text.contains(tag));
     let is_misread = is_shifted || mappings(&documents).into_iter().any(holds_a_merge_key);
-    (!is_misread).then_some(documents)
+    if is_misread {
+        return Err("a tag or a merge key the parser misreads".to_string());
+    }
+    Ok(documents)
 }
 
 fn holds_a_merge_key(node: &Yaml) -> bool {
