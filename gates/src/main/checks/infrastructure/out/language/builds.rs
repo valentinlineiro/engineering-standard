@@ -1,12 +1,17 @@
-//! What is loose in a source: a value object may hold none of it.
+//! The values a source may build, what is loose in it and its hidden flow.
 
 use super::fragments::Fragment;
 use super::queries::{Captured, Searched, captured};
-use super::syntax::{Source, text};
+use super::syntax::{Source, last_segment, text};
+use super::written::implemented;
 use crate::checks::domain::product::{Builds, Mark};
 use crate::checks::domain::shared::ReadError;
+use tree_sitter::Node;
 
 const QUERY: &str = include_str!("../../../../../../../adapters/rust/builds.scm");
+/// Where a name is written without a value being built.
+const NAMING: [&str; 2] = ["use_declaration", "attribute_item"];
+const PATH: &str = "scoped_identifier";
 /// The words of a borrow that may say `mut`: a lifetime and it.
 const BORROWING: usize = 2;
 
@@ -19,10 +24,19 @@ pub(super) fn builds(fragments: &[Fragment]) -> Result<Builds, ReadError> {
     for capture in &found {
         match capture.name.as_str() {
             "function" => builds.loose.extend(stray(capture)),
-            _ => builds.loose.extend(state(capture)),
+            "state" => builds.loose.extend(state(capture)),
+            "flow" => builds.flow.push(named(capture)),
+            _ => builds.built.extend(built(capture)),
         }
     }
     Ok(builds)
+}
+
+fn named(capture: &Captured<'_>) -> Mark {
+    Mark {
+        line: capture.line(),
+        text: text(capture.source()).to_string(),
+    }
 }
 
 fn state(capture: &Captured<'_>) -> Option<Mark> {
@@ -31,6 +45,70 @@ fn state(capture: &Captured<'_>) -> Option<Mark> {
     let text = text(Source { node: name, code }).to_string();
     let line = capture.line();
     Some(Mark { line, text })
+}
+
+/// The type a value or a literal may build, unless the type builds itself.
+fn built(capture: &Captured<'_>) -> Option<Mark> {
+    let Source { node, code } = capture.source();
+    let written = match capture.name.as_str() {
+        "literal" => node.child_by_field_name("name")?,
+        "typed" => node,
+        _ => is_value(capture.source()).then_some(node)?,
+    };
+    let written = text(Source {
+        node: written,
+        code,
+    });
+    let bare = written.split('<').next().unwrap_or_default();
+    let text = last_segment(bare.trim_end_matches("::")).to_string();
+    let blocks = above(node).filter(|node| node.kind() == "impl_item");
+    let own = blocks.filter_map(implemented);
+    let mut own = own.map(|node| self::text(Source { node, code }));
+    let itself = own.any(|own| own == text);
+    let line = capture.line();
+    (!itself).then_some(Mark { line, text })
+}
+
+fn above(node: Node<'_>) -> impl Iterator<Item = Node<'_>> {
+    std::iter::successors(node.parent(), Node::parent)
+}
+
+/// Not an import, a declaration, a pattern, a variant or a constant.
+fn is_value(source: Source<'_>) -> bool {
+    let Source { node, code } = source;
+    let Some(parent) = node.parent() else {
+        return true;
+    };
+    let named = parent.child_by_field_name("name") == Some(node);
+    let path = parent.child_by_field_name("path");
+    let path = path.map(|node| last_segment(text(Source { node, code })));
+    let member = path.is_some_and(|path| path.starts_with(char::is_uppercase));
+    let declared = named && (parent.kind() != PATH || member);
+    let unbuilt = above(node).any(|node| NAMING.contains(&node.kind()));
+    !declared && !unbuilt && !is_matched(node) && !is_of_a_constant(source)
+}
+
+/// Whether the name, or the path it is in, stands where a pattern does.
+fn is_matched(node: Node<'_>) -> bool {
+    let whole = above(node).take_while(|node| node.kind() == PATH).last();
+    let whole = whole.unwrap_or(node);
+    whole.parent().is_some_and(|holder| {
+        let kind = holder.kind();
+        let bound = holder.child_by_field_name("pattern") == Some(whole);
+        bound || kind == "match_pattern" || kind.ends_with("_pattern")
+    })
+}
+
+/// The type of an associated constant is only named.
+fn is_of_a_constant(source: Source<'_>) -> bool {
+    let Source { node, code } = source;
+    let parent = node.parent().filter(|parent| parent.kind() == PATH);
+    let member = parent.and_then(|parent| parent.child_by_field_name("name"));
+    let member = member.filter(|member| *member != node);
+    member.is_some_and(|node| {
+        let written = text(Source { node, code });
+        !written.contains(char::is_lowercase) && written.len() > 1
+    })
 }
 
 /// A function of no type, or one that changes the value it is called on.

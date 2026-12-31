@@ -1,0 +1,29 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Check CMP-1, where the parts are wired.",
+  "done": [
+    {
+      "criterion": "An adapter built outside composition/, control flow inside it or the environment read outside out/config/ fails",
+      "evidence": "gates/src/test/unit/checks/domain/product/assembly.rs"
+    },
+    {
+      "criterion": "A type that only shares the name of an adapter, or only names it, is not reported",
+      "evidence": "gates/src/test/unit/checks/domain/product/adapters.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "adapters/rust/builds.scm",
+    "adapters/rust/environment-paths",
+    "pending-rules",
+    "docs/superpowers/specs/2026-12-31-architecture-rules-design.md",
+    "changes/wiring.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "An adapter is a type declared in infrastructure/ that implements a trait declared in an application/ unit; naming its value, writing it out or calling a function of it counts as building it, a pattern or a constant does not. Control flow in composition/ is a branch, a loop, a closure, `?`, a short circuit, or the error, iteration and condition methods and macros the adapter lists. std::env::temp_dir and the arguments of the program are not the environment."
+}

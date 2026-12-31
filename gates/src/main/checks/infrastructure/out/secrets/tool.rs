@@ -6,6 +6,7 @@ use std::process::{Command, Output};
 use super::{config, report};
 use crate::checks::domain::secrets::Leak;
 use crate::checks::domain::shared::{ReadError, unreadable};
+use crate::checks::infrastructure::out::config::inherited;
 
 const PROGRAM: &str = "betterleaks";
 const PINNED: &str = include_str!("../../../../../../../adapters/secrets/version");
@@ -89,8 +90,7 @@ fn output(call: Call<'_>) -> Result<Output, ReadError> {
     let mut command = Command::new(PROGRAM);
     command.args(arguments).current_dir(directory).env_clear();
     command.env("GIT_NO_REPLACE_OBJECTS", "1");
-    let passed = PASSED.iter();
-    command.envs(passed.filter_map(|name| Some((name, std::env::var_os(name)?))));
+    command.envs(inherited(&PASSED));
     let found = started(command.output())?;
     if found.status.success() {
         return Ok(found);

@@ -8,6 +8,7 @@ const MANIFEST: &str = "Cargo.toml";
 const ROOT: &str = "crate";
 const INTERNAL: [&str; 3] = [ROOT, "self", "super"];
 const ROOTS: [&str; 2] = ["main", "lib"];
+const STANDARD: [&str; 3] = ["std", "core", "alloc"];
 
 /// A dependency that stays in the workspace.
 pub(super) struct Inside<'held> {
@@ -82,6 +83,12 @@ impl<'held> Crates<'held> {
             let same = own.is_some_and(|own| own.path == package.path);
             package.library == name && (same || self.depends(name))
         })
+    }
+
+    /// The standard library, or a crate from outside the workspace.
+    pub(super) fn is_external(&self, name: &str) -> bool {
+        let outside = self.depends(name) && self.library(name).is_none();
+        STANDARD.contains(&name) || outside
     }
 
     fn depends(&self, name: &str) -> bool {

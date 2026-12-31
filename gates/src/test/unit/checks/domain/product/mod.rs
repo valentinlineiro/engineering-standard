@@ -1,4 +1,6 @@
+mod adapters;
 mod architecture;
+mod assembly;
 mod bans;
 mod body;
 mod boundaries;
@@ -24,6 +26,7 @@ mod shapes;
 mod tested;
 mod titles;
 mod use_cases;
+mod wiring;
 
 use gate::checks::application::parser::Parser;
 use gate::checks::domain::contents::Tracked;

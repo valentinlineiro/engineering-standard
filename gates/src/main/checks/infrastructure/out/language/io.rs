@@ -2,7 +2,11 @@
 
 const IO: &str = include_str!("../../../../../../../adapters/rust/io-paths");
 /// The list of each rule that bans a path.
-const BANS: [(&str, &str); 4] = [
+const BANS: [(&str, &str); 5] = [
+    (
+        "CMP-1",
+        include_str!("../../../../../../../adapters/rust/environment-paths"),
+    ),
     (
         "ARC-1",
         include_str!("../../../../../../../adapters/rust/nondeterministic-paths"),
