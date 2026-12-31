@@ -1,5 +1,5 @@
 use super::changes::Changes;
-use super::check_agents::{Compared, based, check_agents};
+use super::check_agents::{Compared, based, check_agents, check_components};
 use super::check_files::check_files;
 use super::clock::Clock;
 use super::formatter::Formatter;
@@ -87,6 +87,7 @@ impl RunPhase {
         ran.extend(self.changed(asked));
         let changes = self.sources.changes.as_ref();
         ran.push(check_agents(Compared { changes, asked }));
+        ran.push(check_components(changes));
         ran.push(run_timed(Triggered {
             at: asked.triggered,
             verdict: self.sources.clock.now(),

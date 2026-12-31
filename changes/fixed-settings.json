@@ -1,0 +1,15 @@
+{
+  "source": { "ref": "#63", "defect": false },
+  "asked": "Check AGT-4: a harness, model, skill, plugin or tool server that is not fixed to content that cannot change under the same name stops the change.",
+  "done": [
+    {
+      "criterion": "AGT-4 is judged on what `agents` lists, on workflows, frontmatter, committed settings and tool servers, and on links a harness loads through",
+      "evidence": "gates/fixtures/AGT-4.pass and AGT-4.fail, the unit tests under gates/src/test/unit/checks/infrastructure/out/persistence/agents and the tests under gates/src/test/it/checks/infrastructure/out/persistence/agents"
+    }
+  ],
+  "scope": ["gates/", "pending-rules", "docs/superpowers/specs/2026-12-31-agent-environment-design.md", "changes/fixed-settings.json"],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "AGT-4 judges the `agents` of the change, not of the base: read from the base, a loose entry could only be repaired by a change that the same entry stops. What the adapter cannot read is reported rather than left unassessed. An environment whose harness has no adapter leaves AGT-4 not assessed."
+}

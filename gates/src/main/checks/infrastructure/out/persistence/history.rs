@@ -1,9 +1,9 @@
-use super::agents::environments;
+use super::agents::{components, environments};
 use super::declarations::touched;
 use super::git::Git;
 use super::sizes::{Since, sizes};
 use crate::checks::application::changes::Changes;
-use crate::checks::domain::agents::Environments;
+use crate::checks::domain::agents::{Environments, Named};
 use crate::checks::domain::change::{Change, Parts, Record, Records};
 use crate::checks::domain::shared::{ReadError, is_record};
 use std::path::PathBuf;
@@ -81,17 +81,8 @@ impl GitHistory {
     }
 
     fn paths(&self, commit: &str) -> Result<Vec<String>, ReadError> {
-        let diff = [
-            "diff",
-            "--no-renames",
-            "--ignore-submodules=none",
-            "--name-only",
-            "-z",
-            commit,
-            "HEAD",
-        ];
-        let listed = self.git().output(&diff)?;
-        Ok(listed.split_terminator('\0').map(str::to_string).collect())
+        let git = self.git();
+        Since { git, commit }.unrenamed("--diff-filter=ACDMTUXB")
     }
 }
 
@@ -100,6 +91,10 @@ impl Changes for GitHistory {
         let commit = self.git().merge_base(base)?;
         let parts = self.parts(commit.as_str())?;
         Ok(Change::new(parts))
+    }
+
+    fn components(&self) -> Result<Vec<Named>, ReadError> {
+        components(&self.git())
     }
 
     fn environments(&self, base: &str) -> Result<Environments, ReadError> {

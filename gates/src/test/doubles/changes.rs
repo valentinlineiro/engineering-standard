@@ -1,21 +1,27 @@
 use gate::checks::application::changes::Changes;
-use gate::checks::domain::agents::Environments;
+use gate::checks::domain::agents::{Environments, Named};
 use gate::checks::domain::change::{Change, Parts, Records, Size};
 use gate::checks::domain::shared::ReadError;
+
+fn failed<Read>() -> Result<Read, ReadError> {
+    Err(ReadError {
+        message: "boom".to_string(),
+    })
+}
 
 pub struct UnreadableChanges;
 
 impl Changes for UnreadableChanges {
     fn since(&self, _base: &str) -> Result<Change, ReadError> {
-        Err(ReadError {
-            message: "boom".to_string(),
-        })
+        failed()
+    }
+
+    fn components(&self) -> Result<Vec<Named>, ReadError> {
+        failed()
     }
 
     fn environments(&self, _base: &str) -> Result<Environments, ReadError> {
-        Err(ReadError {
-            message: "boom".to_string(),
-        })
+        failed()
     }
 
     fn standing(&self, _base: &str) -> Result<Vec<String>, ReadError> {
@@ -41,10 +47,12 @@ impl Changes for StatedChanges {
         }))
     }
 
+    fn components(&self) -> Result<Vec<Named>, ReadError> {
+        failed()
+    }
+
     fn environments(&self, _base: &str) -> Result<Environments, ReadError> {
-        Err(ReadError {
-            message: "boom".to_string(),
-        })
+        failed()
     }
 
     fn standing(&self, _base: &str) -> Result<Vec<String>, ReadError> {
@@ -60,10 +68,12 @@ impl Changes for SettledChanges {
         StatedChanges(Vec::new()).since("base")
     }
 
+    fn components(&self) -> Result<Vec<Named>, ReadError> {
+        failed()
+    }
+
     fn environments(&self, _base: &str) -> Result<Environments, ReadError> {
-        Err(ReadError {
-            message: "boom".to_string(),
-        })
+        failed()
     }
 
     fn standing(&self, _base: &str) -> Result<Vec<String>, ReadError> {

@@ -44,6 +44,8 @@ Instruction files alone (`CLAUDE.md`, `AGENTS.md`) do not: AGT-3 judges them, an
 
 **Verified.** The pinned `claude-code-action` commit installs Claude Code 2.1.345 and Bun 1.4.4. With the builder's allowed tools it starts no tool server. The 5.6 models need 2.1.354, which no released tag installs, so the builder names `claude-opus-5-5`, and `claude-haiku-5-5` for background work. `models` is therefore a list. The builder installs the harness itself, checked by digest, because the action pipes an install script that runs the latest binary; `--tools` leaves it six built-in tools, so it starts no subagent, skill or web request. What the binary bundles is fixed by its version and is not listed. `network` lists the destinations used; nothing restricts the others, which AGT-2 will judge.
 
+**What AGT-4 does not see.** A pinned marketplace can list plugins whose own source floats; plugin manifests, the variables of a tool server, and a harness a script starts are not read; the harness path of a workflow is not checked against a digest. Where a base already holds a loose file that `agents` does not list, the repair takes two changes: list it and delete it, then add it fixed.
+
 ## The local session
 
 The local session that builds this repository is an agent environment that the tree does not show. `agents` should list every environment.

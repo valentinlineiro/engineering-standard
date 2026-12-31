@@ -1,3 +1,5 @@
+mod settings;
+
 use crate::scratch::{Run, committed, empty, git};
 use gate::checks::application::changes::Changes;
 use gate::checks::infrastructure::out::persistence::GitHistory;
@@ -9,7 +11,7 @@ const LISTED: &str = r##"{"environments":[{"name":"l","harness":{"name":"h","ver
 const COMMAND: &str = ".claude/commands/x.md";
 
 /// The files a commit writes, each with its text.
-type Files = &'static [(&'static str, &'static str)];
+pub(super) type Files = &'static [(&'static str, &'static str)];
 
 struct Written<'held> {
     root: &'held Path,
@@ -27,10 +29,10 @@ fn write(written: Written<'_>) {
 }
 
 /// The two states of a repository of this test.
-struct States {
-    name: &'static str,
-    base: Files,
-    change: Files,
+pub(super) struct States {
+    pub(super) name: &'static str,
+    pub(super) base: Files,
+    pub(super) change: Files,
 }
 
 /// The files AGT-8 reports for a change from one state to another.
@@ -44,7 +46,7 @@ fn unlisted(states: States) -> Vec<String> {
 }
 
 /// A repository holding the first state under `base` and the second on top.
-fn committed_states(states: States) -> PathBuf {
+pub(super) fn committed_states(states: States) -> PathBuf {
     let States { name, base, change } = states;
     let root = empty(name);
     let written = |files| {
