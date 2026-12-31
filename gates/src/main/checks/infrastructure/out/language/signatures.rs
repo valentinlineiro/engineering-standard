@@ -56,7 +56,7 @@ fn callee(closure: Source<'_>) -> Option<String> {
     called_name(called).map(|node| text(Source { node, code }).to_string())
 }
 
-fn called_name(called: Node<'_>) -> Option<Node<'_>> {
+pub(super) fn called_name(called: Node<'_>) -> Option<Node<'_>> {
     match called.kind() {
         "identifier" => Some(called),
         "scoped_identifier" => called.child_by_field_name("name"),

@@ -4,6 +4,7 @@ const LIMIT: usize = 1000;
 const LISTS: [&str; 2] = ["pending-rules", "exceptions"];
 
 /// The lines a change adds and removes in one file.
+#[derive(Clone)]
 pub struct Size {
     pub path: String,
     pub lines: usize,

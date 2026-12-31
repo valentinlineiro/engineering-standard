@@ -2,12 +2,14 @@
 
 use super::fragments::Fragment;
 use super::queries::{Captured, Searched, captured};
+use super::signatures::called_name;
 use super::syntax::{Source, last_segment, text};
 use super::written::implemented;
 use crate::checks::domain::product::{Builds, Mark};
 use crate::checks::domain::shared::ReadError;
 use tree_sitter::Node;
 
+const ALLOWED: &str = include_str!("../../../../../../../adapters/rust/double-calls");
 const QUERY: &str = include_str!("../../../../../../../adapters/rust/builds.scm");
 /// Where a name is written without a value being built.
 const NAMING: [&str; 2] = ["use_declaration", "attribute_item"];
@@ -26,6 +28,7 @@ pub(super) fn builds(fragments: &[Fragment]) -> Result<Builds, ReadError> {
             "function" => builds.loose.extend(stray(capture)),
             "state" => builds.loose.extend(state(capture)),
             "flow" => builds.flow.push(named(capture)),
+            "call" => builds.calls.extend(disallowed(capture)),
             _ => builds.built.extend(built(capture)),
         }
     }
@@ -37,6 +40,46 @@ fn named(capture: &Captured<'_>) -> Mark {
         line: capture.line(),
         text: text(capture.source()).to_string(),
     }
+}
+
+struct Called<'held> {
+    name: &'held str,
+    written: &'held str,
+    method: bool,
+}
+
+fn may_call(found: Called<'_>) -> bool {
+    let Called {
+        name,
+        written,
+        method,
+    } = found;
+    ALLOWED.lines().any(|line| {
+        if let Some(line) = line.strip_prefix('.') {
+            return method && line == name;
+        }
+        if line.contains("::") {
+            let rest = written.strip_suffix(line);
+            return rest.is_some_and(|rest| rest.is_empty() || rest.ends_with("::"));
+        }
+        line == name
+    })
+}
+
+/// What is called, unless a double may call it.
+fn disallowed(capture: &Captured<'_>) -> Option<Mark> {
+    let Source { node, code } = capture.source();
+    let name = called_name(node).unwrap_or(node);
+    let name = text(Source { node: name, code });
+    let listed = may_call(Called {
+        name,
+        written: text(capture.source()),
+        method: node.kind() == "field_expression",
+    });
+    let made = name.starts_with(char::is_uppercase);
+    let line = capture.line();
+    let text = name.to_string();
+    (!listed && !made).then_some(Mark { line, text })
 }
 
 fn state(capture: &Captured<'_>) -> Option<Mark> {

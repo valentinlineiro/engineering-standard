@@ -11,6 +11,7 @@ mod contracts;
 mod crates;
 mod cycles;
 mod delivery;
+mod doubles;
 mod duplication;
 mod encoding;
 mod format;

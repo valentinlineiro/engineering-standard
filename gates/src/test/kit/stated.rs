@@ -4,6 +4,8 @@
 use crate::changes::StatedChanges;
 use crate::clock::StatedClock;
 use gate::checks::application::run_phase::Sources;
+use gate::checks::domain::change::Size;
+use std::cell::RefCell;
 use std::fs;
 use std::path::Path;
 
@@ -29,12 +31,12 @@ impl Stated {
         let Some(sizes) = &self.sizes else {
             return sources;
         };
-        let sizes = sizes.lines().map(|line| {
-            let (lines, path) = line.split_once(' ').expect("lines and path");
-            (path.to_string(), lines.parse().expect("lines"))
-        });
+        let sizes = sizes.lines().map(size);
         Sources {
-            changes: Box::new(StatedChanges(sizes.collect())),
+            changes: Box::new(StatedChanges {
+                sizes: sizes.collect(),
+                standing: Vec::new(),
+            }),
             ..sources
         }
     }
@@ -46,8 +48,19 @@ impl Stated {
         let moments = clock.lines().map(|line| line.parse().expect("seconds"));
         let moments: Vec<u64> = moments.collect();
         Sources {
-            clock: Box::new(StatedClock::of(&moments)),
+            clock: Box::new(StatedClock(RefCell::new(moments))),
             ..sources
         }
+    }
+}
+
+/// A line of `sizes`: the lines and the path.
+fn size(line: &str) -> Size {
+    let (lines, path) = line.split_once(' ').expect("lines and path");
+    Size {
+        path: path.to_string(),
+        lines: lines.parse().expect("lines"),
+        added: false,
+        deleted: false,
     }
 }

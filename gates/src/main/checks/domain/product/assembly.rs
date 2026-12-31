@@ -48,15 +48,9 @@ impl<'held> Judged<'held> {
             .collect()
     }
 
-    /// The lines of its branches, callbacks and handled errors.
     fn flow(self) -> BTreeSet<String> {
-        let measured = self.unit.facts.measured();
-        let branching = measured.functions.iter().filter(|found| is_flow(found));
-        let lines = branching.map(|found| found.line);
-        let builds = &self.unit.facts.types().builds;
-        let hidden = builds.flow.iter().map(|mark| mark.line);
-        let lines = lines.chain(hidden);
-        lines
+        flow_lines(self.unit)
+            .into_iter()
             .map(|line| format!("line {line}: composition/ holds no control flow"))
             .collect()
     }
@@ -81,4 +75,13 @@ impl<'held> Judged<'held> {
 fn is_flow(found: &Function) -> bool {
     let size = &found.size;
     found.name.is_none() || size.complexity > 1 || size.nesting > 0
+}
+
+/// The lines of its branches, callbacks and handled errors.
+pub(super) fn flow_lines(unit: &Unit) -> BTreeSet<usize> {
+    let measured = unit.facts.measured();
+    let branching = measured.functions.iter().filter(|found| is_flow(found));
+    let lines = branching.map(|found| found.line);
+    let hidden = unit.facts.types().builds.flow.iter();
+    lines.chain(hidden.map(|mark| mark.line)).collect()
 }

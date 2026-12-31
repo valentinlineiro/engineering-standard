@@ -18,3 +18,7 @@
 (macro_invocation
   macro: (identifier) @flow
   (#any-of? @flow "matches" "assert" "assert_eq" "assert_ne" "cfg" "select"))
+
+; Every call, to tell what a double may not do (DBL-1).
+(call_expression function: (_) @call)
+(macro_invocation macro: (_) @call)

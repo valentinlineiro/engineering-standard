@@ -17,6 +17,8 @@ pub struct Builds {
     pub loose: Vec<Mark>,
     /// The control flow that no count of complexity holds.
     pub flow: Vec<Mark>,
+    /// The calls a double may not make.
+    pub calls: Vec<Mark>,
 }
 
 /// A declaration of a type, or an implementation block for one.

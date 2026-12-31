@@ -1,12 +1,13 @@
-use super::changes::{SettledChanges, UnreadableChanges};
-use super::clock::{FixedClock, StatedClock};
-use super::formatter::SilentFormatter;
-use super::parser::SilentParser;
-use super::repository::{EmptyRepository, LinedRepository};
-use super::rulebook::HookRulebook;
-use super::scanner::{SilentScanner, UnreadableScanner};
+use crate::doubles::changes::{StatedChanges, UnreadableChanges};
+use crate::doubles::clock::{FixedClock, StatedClock};
+use crate::doubles::formatter::SilentFormatter;
+use crate::doubles::parser::SilentParser;
+use crate::doubles::repository::{EmptyRepository, LinedRepository};
+use crate::doubles::rulebook::HookRulebook;
+use crate::doubles::scanner::{SilentScanner, UnreadableScanner};
 use gate::checks::application::rulebook::Rulebook;
 use gate::checks::application::run_phase::{Code, Sources};
+use std::cell::RefCell;
 
 const MERGED: &str = "LOOP-5\tchanges/1.json\t-\ta secret";
 
@@ -42,7 +43,7 @@ pub struct Measured {
 pub fn measured(run: Measured) -> Sources {
     let Measured { rule, moments } = run;
     Sources {
-        clock: Box::new(StatedClock::of(moments)),
+        clock: Box::new(StatedClock(RefCell::new(moments.to_vec()))),
         ..sources(Box::new(HookRulebook(rule.to_string())))
     }
 }
@@ -56,7 +57,10 @@ pub fn merged() -> Sources {
     };
     Sources {
         code,
-        changes: Box::new(SettledChanges(vec![MERGED.to_string()])),
+        changes: Box::new(StatedChanges {
+            sizes: Vec::new(),
+            standing: vec![MERGED.to_string()],
+        }),
         ..sources
     }
 }

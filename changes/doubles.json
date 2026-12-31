@@ -1,0 +1,24 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Check DBL-1, and write down the design of the last batch of tree rules.",
+  "done": [
+    {
+      "criterion": "DBL-1 reports control flow and calls outside the allowlist in a double",
+      "evidence": "gates/src/test/unit/checks/domain/product/doubles.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "adapters/rust/",
+    "pending-rules",
+    "docs/superpowers/specs/2026-12-31-domain-rules-design.md",
+    "changes/doubles.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "A double may call the container methods the rule names, the access to what holds them (borrow, lock) and what only makes a value. The doubles of this repository that built or delegated now only return what they are given; the functions that assemble them moved to kit/."
+}

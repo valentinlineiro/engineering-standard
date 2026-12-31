@@ -1,0 +1,24 @@
+# What a double may call (DBL-1): it keeps, returns and makes values. A line
+# that starts with a dot is a method, one with `::` is that path, and any other
+# is a name. A name that starts in upper case builds a variant or a tuple and is
+# always allowed.
+.get
+.insert
+.put
+.contains
+.contains_key
+.remove
+.push
+.borrow
+.borrow_mut
+.lock
+.clone
+.to_string
+.to_owned
+.to_vec
+.into
+new
+default
+vec
+String::from
+Duration::from_secs

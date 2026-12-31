@@ -2,8 +2,8 @@
 
 use super::{
     Products, Scanned, architecture, assembly, bans, bodies, boundaries, branching, comments,
-    complexity, contracts, delivery, duplication, encoding, isolation, layout, marks, naming,
-    parameters, placement, reach, shapes, tested, titles, use_cases,
+    complexity, contracts, delivery, doubles, duplication, encoding, isolation, layout, marks,
+    naming, parameters, placement, reach, shapes, tested, titles, use_cases,
 };
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::shared::{ReadError, Report, borrowed};
@@ -17,6 +17,7 @@ const GRAPH: &[&str] = &["ARC-1"];
 const MODULES: &[&str] = &["MOD-1"];
 const ASSEMBLY: &[&str] = &["CMP-1"];
 const DELIVERY: &[&str] = &["DLV-1"];
+const DOUBLES: &[&str] = &["DBL-1"];
 const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
 const ENCODED: &[&str] = &["NAME-3"];
 const CONTRACTS: &[&str] = &["LAY-2"];
@@ -78,6 +79,10 @@ const GROUPS: &[Group] = &[
     Group {
         rules: ASSEMBLY,
         judge: assembly,
+    },
+    Group {
+        rules: DOUBLES,
+        judge: doubles,
     },
     Group {
         rules: NAMES,
