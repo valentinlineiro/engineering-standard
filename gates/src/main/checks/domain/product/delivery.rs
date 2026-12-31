@@ -88,12 +88,8 @@ impl Judging<'_, BTreeSet<&str>> {
         };
         let called = self.units.contains(entry.text.as_str()) && open.text == "(";
         let through = [".", "::"].contains(&way.text.as_str());
-        let receiver = through
-            .then_some(receiver.text.as_str())
-            .unwrap_or_default();
-        let line = (receiver == RETURNED)
-            .then_some(entry.line)
-            .unwrap_or_default();
+        let receiver = if through { receiver.text.as_str() } else { "" };
+        let line = if receiver == RETURNED { entry.line } else { 0 };
         let entry = entry.text.as_str();
         (called && way.text != "fn").then_some(Call {
             receiver,

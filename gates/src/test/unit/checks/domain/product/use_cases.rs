@@ -109,28 +109,28 @@ fn shouldReportNothingWhenABannedWordIsOnlyPartOfAWord() {
 }
 
 #[test]
-fn shouldCountTheMethodOfAnApplicationContract() {
+fn shouldReportNothingWhenTheEntryIsOfAnApplicationContract() {
     let expected: Vec<String> = Vec::new();
     let result = told(&[(PATH, IMPLEMENTING), INPUT]);
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldCountAnAssociatedFunctionButNoConstructor() {
+fn shouldReportNothingWhenTheEntryIsBesideAFallibleConstructor() {
     let expected: Vec<String> = Vec::new();
     let result = told(&[(PATH, ASSOCIATED)]);
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldCountAMethodThatNamesTheTypeOfItsSelf() {
+fn shouldReportNothingWhenTheEntryWritesTheTypeOfSelf() {
     let expected: Vec<String> = Vec::new();
     let result = told(&[(PATH, SHARED)]);
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldIgnoreTheMethodsOfAPrivateType() {
+fn shouldReportNothingWhenAPrivateTypeHasMethods() {
     let expected: Vec<String> = Vec::new();
     let result = told(&[(PATH, PRIVATE)]);
     assert_eq!(result, expected);
@@ -151,7 +151,7 @@ fn shouldReportNothingWhenTheSameNameIsOfAnotherModule() {
 }
 
 #[test]
-fn shouldReportAModuleEntryThatCallsItsChild() {
+fn shouldReportTheModuleWhenItCallsItsChild() {
     let expected = vec!["depends on the use case `refund`"];
     let result = told(&[ENTERING, OTHER]);
     assert_eq!(result, expected);

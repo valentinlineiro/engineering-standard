@@ -54,7 +54,8 @@ pub(super) fn entries<'held>(asked: Judged<'held>) -> Vec<&'held str> {
         unit: asked.unit,
         units: asked.units,
     });
-    let offered = asked.unit.facts.wiring().offered.entries.iter();
+    let wiring = asked.unit.facts.wiring();
+    let offered = wiring.offered.entries.iter();
     let entered = offered.filter(|entry| {
         let contract = entry.contract.as_deref();
         contract.is_none_or(|contract| contracts.contains(contract))

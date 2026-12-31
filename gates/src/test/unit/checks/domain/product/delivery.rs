@@ -79,14 +79,14 @@ fn shouldReportTheMapperWhenItDependsOnOut() {
 }
 
 #[test]
-fn shouldCountTheCallsOnWhatAConstructorReturns() {
+fn shouldReportTheFunctionWhenItCallsOnWhatConstructorsReturn() {
     let expected = vec!["line 2: calls 2 use cases"];
     let result = told(&[(HANDLER, CHAINED), PAY, REFUND]);
     assert_eq!(result, expected);
 }
 
 #[test]
-fn shouldCountTheCallsByThePathOfTheType() {
+fn shouldReportTheFunctionWhenItCallsThroughThePathsOfTypes() {
     let expected = vec!["line 2: calls 2 use cases"];
     let result = told(&[(HANDLER, PATHED), PAY, REFUND]);
     assert_eq!(result, expected);
@@ -107,7 +107,7 @@ fn shouldReportNothingWhenAFolderOnlyEndsInOut() {
 }
 
 #[test]
-fn shouldTakeTheModuleOfAMapperFolderForAMapper() {
+fn shouldReportNothingWhenTheMapperIsAFolder() {
     let expected: Vec<String> = Vec::new();
     let result = told(&[(FOLDERED, BRANCHY)]);
     assert_eq!(result, expected);

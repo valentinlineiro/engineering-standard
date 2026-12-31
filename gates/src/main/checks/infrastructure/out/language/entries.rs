@@ -3,6 +3,7 @@
 use super::syntax::{Source, children, text};
 use super::written::{implemented, named};
 use crate::checks::domain::product::Entry;
+use tree_sitter::Node;
 
 /// What declares a type a block may add methods to.
 const TYPES: [&str; 2] = ["struct_item", "enum_item"];
@@ -34,15 +35,32 @@ pub(super) fn entry(function: Source<'_>) -> Option<Entry> {
         });
     }
     let block = above.parent().filter(|block| block.kind() == "impl_item")?;
-    let block = Source { node: block, code };
-    if let Some(written) = block.node.child_by_field_name("trait") {
-        let contract = named(Source {
-            node: written,
-            code,
-        })?;
-        let contract = Some(contract);
+    let found = Method {
+        function,
+        block,
+        name,
+    };
+    method(found)
+}
+
+struct Method<'held> {
+    function: Source<'held>,
+    block: Node<'held>,
+    name: String,
+}
+
+fn method(found: Method<'_>) -> Option<Entry> {
+    let Method {
+        function,
+        block,
+        name,
+    } = found;
+    let code = function.code;
+    if let Some(node) = block.child_by_field_name("trait") {
+        let contract = Some(named(Source { node, code })?);
         return Some(Entry { name, contract });
     }
+    let block = Source { node: block, code };
     let offered = is_public(function) && !is_of_private(block) && !is_constructor(function);
     offered.then_some(Entry {
         name,
