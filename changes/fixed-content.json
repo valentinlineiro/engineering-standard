@@ -1,0 +1,21 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "First part of checking AGT-4: decide whether a name fixes what it stands for, and read what `agents` lists.",
+  "done": [
+    {
+      "criterion": "Each form of name is judged fixed or loose, and each name `agents` lists for an environment is read with its form",
+      "evidence": "the unit tests under gates/src/test/unit/checks/domain/agents and infrastructure/out/persistence/agents"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "changes/fixed-content.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "AGT-4 is delivered in three changes because of FLOW-1, and runs only from the third; until then it stays pending. Only a path written `./` that the commit holds stands for itself in `agents`."
+}

@@ -2,7 +2,9 @@
 //! tree of the change shows.
 
 pub mod listing;
+pub mod models;
 pub mod recognition;
+pub mod source;
 
 use super::git::Git;
 use super::sizes::Since;
