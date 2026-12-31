@@ -8,7 +8,7 @@ An agent environment that the tree shows is declared, and what it is built from 
 
 ## Non-goals
 
-- AGT-1: see the open decision below.
+- AGT-1: see the local session below.
 - AGT-2, AGT-3, AGT-5, AGT-6, AGT-7: they need what the running harness and its identity enforce. They stay pending.
 - Proving that a change came from a listed environment.
 
@@ -20,7 +20,7 @@ An agent environment that the tree shows is declared, and what it is built from 
 
 ## Design
 
-**`agents`.** One JSON object with `environments`. Each has `name`, `harness` (name and version), `models`, `tools`, `skills`, `plugins`, `servers`, `network`, `secrets`, `stop` and `defined`, the tree paths that configure it. Unknown or repeated keys are faults, as in the change record. It is read from the base branch.
+**`agents`.** One JSON object with `environments`. Each has `name`, `harness` (name and version), `models`, `tools`, `skills`, `plugins`, `servers`, `network`, `secrets`, `stop` and `defined`, the tree paths that configure it. Unknown or repeated keys are faults, as in the change record. An environment that the tree does not define may carry only `name`, `harness`, `models` and `defined`. It is read from the base branch.
 
 **Claude Code adapter** (`adapters/claude-code/`). It recognises an environment by:
 - `.claude/settings.json`, `.claude/settings.local.json`, `.mcp.json`;
@@ -42,7 +42,7 @@ Instruction files alone (`CLAUDE.md`, `AGENTS.md`) do not: AGT-3 judges them, an
 1. add `agents`, and fix the model in `builder.yml`, which names none today;
 2. the adapter and both checks.
 
-**Verified.** The pinned `claude-code-action` commit installs Claude Code 2.1.345 and Bun 1.4.4. With the builder's allowed tools it starts no tool server. The 5.6 models need 2.1.354, which no released tag installs, so the builder names `claude-opus-5-5`, and `claude-haiku-5-5` for background work. `models` is therefore a list.
+**Verified.** The pinned `claude-code-action` commit installs Claude Code 2.1.345 and Bun 1.4.4. With the builder's allowed tools it starts no tool server. The 5.6 models need 2.1.354, which no released tag installs, so the builder names `claude-opus-5-5`, and `claude-haiku-5-5` for background work. `models` is therefore a list. The builder installs the harness itself, checked by digest, because the action pipes an install script that runs the latest binary; `--tools` leaves it six built-in tools, so it starts no subagent, skill or web request. What the binary bundles is fixed by its version and is not listed. `network` lists the destinations used; nothing restricts the others, which AGT-2 will judge.
 
 ## The local session
 

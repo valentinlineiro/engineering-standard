@@ -52,6 +52,16 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           SLUG: ${{ steps.app.outputs.app-slug }}
         run: echo "id=$(gh api "/users/$SLUG%5Bbot%5D" -q .id)" >>"$GITHUB_OUTPUT"
+      # The harness, fixed by its digest: the action would otherwise pipe a script
+      # into a shell, which runs the latest binary with the secrets in reach.
+      - name: Install the harness
+        env:
+          VERSION: 2.1.345
+          SHA256: ae700e8ead0ca546017716bb07d708b13647de63e0cb9218eed14f3ec59139d6
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/claude" "https://downloads.claude.ai/claude-code-releases/$VERSION/linux-x64/claude"
+          echo "$SHA256  $RUNNER_TEMP/claude" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/claude"
       # Secret: the model credential, a subscription token or an API key.
       # The builder runs no code of the repository here, where the secrets are:
       # it may only use the commands listed, and CI runs the gate and the tests.
@@ -60,15 +70,20 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           # The model the harness uses for background work, fixed like the main one.
           ANTHROPIC_DEFAULT_HAIKU_MODEL: claude-haiku-5-5
+          # No update of the harness and no change of model by itself.
+          DISABLE_AUTOUPDATER: "1"
+          CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK: "1"
         with:
           github_token: ${{ steps.app.outputs.token }}
           bot_name: ${{ steps.app.outputs.app-slug }}[bot]
           bot_id: ${{ steps.bot.outputs.id }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          path_to_claude_code_executable: ${{ runner.temp }}/claude
           claude_args: >-
             --model claude-opus-5-5
             --permission-mode dontAsk
+            --tools "Read,Edit,Write,Glob,Grep,Bash"
             --add-dir ${{ runner.temp }}/request
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git switch:*),Bash(git add:*),Bash(git mv:*),Bash(git rm:*),Bash(git commit:*),Bash(git push:*),Bash(gh pr create:*),Bash(gh pr checks:*),Bash(gh pr view:*),Bash(gh pr merge:*),Bash(gh run view:*)"
           prompt: |

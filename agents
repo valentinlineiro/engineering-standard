@@ -28,15 +28,23 @@
       "skills": [],
       "plugins": [],
       "servers": [],
-      "network": ["api.anthropic.com", "api.github.com", "github.com", "claude.ai", "downloads.claude.ai", "registry.npmjs.org"],
-      "secrets": ["ANTHROPIC_API_KEY", "BUILDER_APP_KEY", "CLAUDE_CODE_OAUTH_TOKEN"],
+      "network": [
+        "api.anthropic.com",
+        "api.github.com",
+        "downloads.claude.ai",
+        "github.com",
+        "registry.npmjs.org",
+        "release-assets.githubusercontent.com",
+        "results-receiver.actions.githubusercontent.com"
+      ],
+      "secrets": ["ANTHROPIC_API_KEY", "BUILDER_APP_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "DEFAULT_WORKFLOW_TOKEN", "GH_TOKEN"],
       "stop": "Cancel its run; suspending the App installation also voids its token.",
       "defined": [".github/workflows/builder.yml"]
     },
     {
       "name": "local",
       "harness": { "name": "claude-code", "version": "2.1.358" },
-      "models": ["claude-sonnet-5-6"],
+      "models": ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"],
       "defined": []
     }
   ]
