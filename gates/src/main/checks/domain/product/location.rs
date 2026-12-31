@@ -10,6 +10,17 @@ const OUTBOUND: &str = "out";
 const MAIN: &str = "main";
 const FAKES: &str = "fakes";
 
+/// What the composition may depend on: everything but `main`.
+const WIRED: [Layer; 7] = [
+    Layer::Domain,
+    Layer::Application,
+    Layer::Inbound,
+    Layer::Outbound,
+    Layer::Composition,
+    Layer::Shared,
+    Layer::Other,
+];
+
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Layer {
     Domain,
@@ -46,15 +57,7 @@ impl Layer {
             Application => &[Domain, Application, Shared, Other],
             Inbound => &[Domain, Application, Shared, Inbound, Other],
             Outbound => &[Domain, Application, Shared, Outbound, Other],
-            Composition => &[
-                Domain,
-                Application,
-                Inbound,
-                Outbound,
-                Composition,
-                Shared,
-                Other,
-            ],
+            Composition => &WIRED,
             Main => &[Composition],
             Shared => &[Shared],
             Other => &[Domain, Application, Inbound, Outbound, Shared, Main, Other],
