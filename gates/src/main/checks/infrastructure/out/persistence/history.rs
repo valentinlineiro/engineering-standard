@@ -57,6 +57,27 @@ impl GitHistory {
         Ok(text.lines().map(str::to_string).collect())
     }
 
+    fn parts(&self, commit: &str) -> Result<Parts, ReadError> {
+        Ok(Parts {
+            paths: self.paths(commit)?,
+            records: Records {
+                decisions: self.records(commit)?,
+                ..touched(Since {
+                    git: self.git(),
+                    commit,
+                })?
+            },
+            control: self.lines(Kept {
+                commit,
+                path: CONTROL,
+            })?,
+            sizes: sizes(Since {
+                git: self.git(),
+                commit,
+            })?,
+        })
+    }
+
     fn paths(&self, commit: &str) -> Result<Vec<String>, ReadError> {
         let diff = [
             "diff",
@@ -75,25 +96,7 @@ impl GitHistory {
 impl Changes for GitHistory {
     fn since(&self, base: &str) -> Result<Change, ReadError> {
         let commit = self.git().merge_base(base)?;
-        let commit = commit.as_str();
-        let parts = Parts {
-            paths: self.paths(commit)?,
-            records: Records {
-                decisions: self.records(commit)?,
-                ..touched(Since {
-                    git: self.git(),
-                    commit,
-                })?
-            },
-            control: self.lines(Kept {
-                commit,
-                path: CONTROL,
-            })?,
-            sizes: sizes(Since {
-                git: self.git(),
-                commit,
-            })?,
-        };
+        let parts = self.parts(commit.as_str())?;
         Ok(Change::new(parts))
     }
 
