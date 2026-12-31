@@ -85,12 +85,13 @@ A unit under `src/test/doubles/` fails on control flow (the list CMP-1 uses), a 
 
 One rule or pair per pull request, under FLOW-1's 1000 lines. A rule leaves `pending-rules` in the pull request that leaves the repository passing it.
 
-1. ERR-1 and DBL-1.
-2. ERR-3: fix the discarded errors, with no rule change.
-3. ERR-3: the check.
-4. LAY-3 and DOM-2.
-5. DOM-1: give each aggregate its root, with no rule change.
-6. DOM-1: the check.
+1. DBL-1.
+2. ERR-1.
+3. ERR-3: fix the discarded errors, with no rule change.
+4. ERR-3: the check.
+5. LAY-3 and DOM-2.
+6. DOM-1: give each aggregate its root, with no rule change.
+7. DOM-1: the check.
 
 Each rule comes with a pass and a fail fixture and one change record.
 
