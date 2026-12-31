@@ -13,13 +13,13 @@ Close the three that need no new reader: no network, no test run, no new depende
 
 ## WF-1
 
-A change fails when it touches a file under `src/main/**/domain/` or `src/main/**/application/` and no file under `src/test/{unit,it,e2e,fuzz}/` of the same product. A change to `doubles/` or `kit/` alone does not count: it proves nothing. Renames, deletions and comment-only edits count as production changes, as the rule's text has no exception for them.
+A change fails when it touches code of a product under `src/main/<module>/domain/` or `src/main/<module>/application/` and no file of the same kind under `src/test/{unit,it,e2e,fuzz}/` of that product. The layer is the folder after the module, so a folder named `domain` deeper down is not one. A `.md` file is not code. A change to `doubles/` or `kit/` alone does not count: it proves nothing. A test the change removes proves only the removal of production. Renames, deletions and comment-only edits of production count, as the rule's text has no exception for them.
 
 ## TST-1
 
-- A **use case** is what UT-1 already takes it to be: a unit of `application/`, other than a `mod.rs`, that holds no contract.
-- It has a **unit test** when the unit under `src/test/unit/` that mirrors it has a test whose body names something the use case exports.
-- A **test without an assertion** is a test, at any level, whose body holds none of the macros listed in `adapters/rust/assertions` (`assert`, `assert_eq`, `assert_ne`) and that is not marked `should_panic`. An assertion inside a function the test calls does not count.
+- A **use case** is what UT-1 already takes it to be: a unit of `application/` that holds no contract, other than a `mod.rs` with no function.
+- It has a **unit test** when the unit under `src/test/unit/` that mirrors it has a test whose body names something the use case exports, which a private item is not.
+- A **test without an assertion** is a test, at any level, whose body holds none of the macros listed in `adapters/rust/assertions`, written in it or inside another macro, and that expects no panic and is no `test_case` that states its result. An assertion inside a function the test calls does not count.
 
 This repository breaks the first part in four units: `check_agents`, `check_files`, `standing` and `timed`. Their tests come in the same change. A text scan finds no test without an assertion.
 

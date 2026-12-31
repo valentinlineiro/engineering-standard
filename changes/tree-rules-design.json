@@ -1,0 +1,11 @@
+{
+  "source": { "ref": "#63", "defect": false },
+  "asked": "Write down the design of the first batch of rules decided from the tree and the diff: WF-1, TST-1 and SEC-8.",
+  "done": [
+    {
+      "criterion": "The design states what each of the three rules judges and what it leaves out",
+      "evidence": "docs/superpowers/specs/2026-12-31-loose-tree-rules-design.md"
+    }
+  ],
+  "scope": ["docs/superpowers/specs/2026-12-31-loose-tree-rules-design.md"]
+}
