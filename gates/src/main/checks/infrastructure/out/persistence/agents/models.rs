@@ -1,5 +1,6 @@
 //! Which of Claude's model ids are snapshots and which are aliases.
 
+use super::source::Claim;
 use crate::checks::domain::agents::{Form, Named};
 
 const FAMILY_PREFIX: &str = "claude-";
@@ -53,14 +54,32 @@ pub(super) struct Model<'held> {
 
 pub(super) fn named(model: Model<'_>) -> Named {
     let Model { path, id } = model;
-    let form = if is_snapshot(id) {
-        Form::Snapshot
-    } else {
-        Form::Unfixable
-    };
     Named {
         path: path.to_string(),
         identifier: id.to_string(),
-        form,
+        form: form(id),
     }
+}
+
+/// An alias cannot be fixed.
+fn form(id: &str) -> Form {
+    if is_snapshot(id) {
+        Form::Snapshot
+    } else {
+        Form::Unfixable
+    }
+}
+
+/// A model as a file names it.
+pub(super) fn claim(id: &str) -> Claim {
+    Claim {
+        identifier: id.to_string(),
+        form: form(id),
+    }
+}
+
+/// Whether an environment variable chooses a model of the harness.
+pub(super) fn is_model_setting(name: &str) -> bool {
+    let is_of_the_harness = name.starts_with("ANTHROPIC_") || name.starts_with("CLAUDE_");
+    is_of_the_harness && name.ends_with("MODEL")
 }

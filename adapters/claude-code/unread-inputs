@@ -1,0 +1,13 @@
+plugins:
+plugin_marketplaces:
+settings:
+mcp_config:
+model:
+fallback_model:
+claude_env:
+path_to_bun_executable:
+--mcp-config
+--settings
+--plugin-dir
+--plugin-url
+--agents

@@ -1,5 +1,9 @@
 //! What shows an agent environment in a tree, as the adapters state it.
 
+use super::yaml::{documents, mappings};
+use crate::checks::domain::shared::is_fixture;
+use yaml_rust2::Yaml;
+
 const CLAUDE_CODE: &str =
     include_str!("../../../../../../../../adapters/claude-code/environment-paths");
 /// Harnesses no adapter reads: their environments are found all the same.
@@ -26,28 +30,43 @@ pub fn is_workflow(path: &str) -> bool {
     (path.starts_with(".github/") && is_yaml) || matches!(name, "action.yml" | "action.yaml")
 }
 
-/// Whether what a step uses is an action that runs a harness, or cannot be
-/// read from its line: fail closed on escapes and values written below.
+/// Whether a step of the workflow runs a harness. A file that cannot be read is
+/// taken to when it names an action that runs one.
 pub fn uses(workflow: &str) -> bool {
-    let lines = workflow.lines().map(str::trim_start);
-    let mut written = lines.filter(|line| !line.starts_with('#'));
-    written.any(|line| {
-        let line = line.replace(['"', '\''], "").to_lowercase();
-        let mut after = line.split("uses").skip(1);
-        after.any(|rest| {
-            let value = rest.trim_start().strip_prefix(':');
-            value.is_some_and(runs_a_harness)
-        })
-    })
+    documents(workflow).map_or_else(
+        || names_an_action(workflow),
+        |documents| mappings(&documents).into_iter().any(is_harness_step),
+    )
 }
 
-fn runs_a_harness(value: &str) -> bool {
-    let ends = |letter: char| letter.is_whitespace() || letter == ',' || letter == '}';
-    let value = value.trim_start().split(ends).next().unwrap_or_default();
-    let unread = value.is_empty() || value.starts_with(['>', '|']) || value.contains('\\');
-    unread
+fn names_an_action(text: &str) -> bool {
+    let text = text.to_lowercase().replace('\\', "/");
+    ACTIONS.lines().any(|action| text.contains(action))
+}
+
+/// A step, or a job that calls a workflow, whose action runs a harness. What
+/// runs from a fixture cannot be judged, fixtures being left out.
+pub(super) fn is_harness_step(node: &Yaml) -> bool {
+    let written = node["uses"].as_str().unwrap_or_default().trim();
+    let used = normalized(written);
+    let is_hidden = written.starts_with('.') && is_fixture(&used);
+    is_hidden
         || ACTIONS.lines().any(|action| {
-            let rest = value.strip_prefix(action);
+            let rest = used.strip_prefix(action);
             rest.is_some_and(|rest| rest.is_empty() || rest.starts_with(['@', '/']))
         })
+}
+
+/// The path as a runner takes it: either slash, no empty part, `..` applied.
+fn normalized(used: &str) -> String {
+    let used = used.to_lowercase().replace('\\', "/");
+    let mut kept = Vec::new();
+    for part in used.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => drop(kept.pop()),
+            _ => kept.push(part),
+        }
+    }
+    kept.join("/")
 }
