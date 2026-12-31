@@ -1,0 +1,7 @@
+.claude
+.claude/settings.json
+.claude/settings.local.json
+.claude/skills/
+.claude/agents/
+.claude/commands/
+.mcp.json

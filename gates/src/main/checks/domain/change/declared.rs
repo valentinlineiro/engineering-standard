@@ -1,6 +1,6 @@
-use super::control::{self, Listing, is_listed};
+use super::control;
 use super::{Finding, Parts, Report, Violation};
-use crate::checks::domain::shared::{ReadError, unreadable};
+use crate::checks::domain::shared::{Listing, ReadError, is_listed, unreadable};
 
 const FOLDER: &str = "changes/";
 

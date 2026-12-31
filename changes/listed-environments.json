@@ -1,0 +1,39 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Check AGT-8: an agent environment the tree shows is listed in agents. The design of the agent environment (AGT-4 and AGT-8) was approved; this is the first of its two checks.",
+  "done": [
+    {
+      "criterion": "A file that a harness loads and agents does not list stops the change",
+      "evidence": "gates/fixtures/AGT-8.fail"
+    },
+    {
+      "criterion": "A listed environment passes",
+      "evidence": "gates/fixtures/AGT-8.pass"
+    },
+    {
+      "criterion": "No state of agents or of the tree blocks the change that repairs it",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/persistence/agents.rs"
+    },
+    {
+      "criterion": "Claude Code, and the harnesses with no adapter, are recognised by the files they load",
+      "evidence": "gates/src/test/unit/checks/infrastructure/out/persistence/agents/recognition.rs"
+    },
+    {
+      "criterion": "An agents file that cannot be read leaves the rule not assessed",
+      "evidence": "gates/src/test/unit/checks/infrastructure/out/persistence/agents/listing.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "adapters/",
+    "changes/listed-environments.json",
+    "pending-rules"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "AGT-8 departs from the design, which reads agents on the base alone: every found file is listed in the change, and also on the base when the change adds or modifies it. A base without a readable agents lists nothing. So no state blocks its own repair. AGT-4 follows in its own change."
+}

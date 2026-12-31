@@ -15,12 +15,12 @@ const FIELDS: [&str; 8] = [
 const SOURCE: [&str; 2] = ["ref", "defect"];
 const CRITERION: [&str; 2] = ["criterion", "evidence"];
 
-struct Allowed<'held> {
-    value: &'held Value,
-    names: &'held [&'held str],
+pub(in super::super) struct Allowed<'held> {
+    pub(in super::super) value: &'held Value,
+    pub(in super::super) names: &'held [&'held str],
 }
 
-fn strangers(allowed: Allowed<'_>) -> impl Iterator<Item = String> {
+pub(in super::super) fn strangers(allowed: Allowed<'_>) -> impl Iterator<Item = String> {
     let Allowed { value, names } = allowed;
     let keys = value
         .as_object()

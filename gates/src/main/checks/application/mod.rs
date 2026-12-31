@@ -1,4 +1,5 @@
 pub mod changes;
+mod check_agents;
 pub mod check_change;
 pub mod check_control;
 pub mod check_documentation;
