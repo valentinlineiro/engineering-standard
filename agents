@@ -1,0 +1,51 @@
+{
+  "environments": [
+    {
+      "name": "builder",
+      "harness": { "name": "claude-code", "version": "2.1.345" },
+      "models": ["claude-opus-5-5", "claude-haiku-5-5"],
+      "tools": [
+        "Read",
+        "Edit",
+        "Write",
+        "Glob",
+        "Grep",
+        "Bash(git status:*)",
+        "Bash(git diff:*)",
+        "Bash(git log:*)",
+        "Bash(git switch:*)",
+        "Bash(git add:*)",
+        "Bash(git mv:*)",
+        "Bash(git rm:*)",
+        "Bash(git commit:*)",
+        "Bash(git push:*)",
+        "Bash(gh pr create:*)",
+        "Bash(gh pr checks:*)",
+        "Bash(gh pr view:*)",
+        "Bash(gh pr merge:*)",
+        "Bash(gh run view:*)"
+      ],
+      "skills": [],
+      "plugins": [],
+      "servers": [],
+      "network": [
+        "api.anthropic.com",
+        "api.github.com",
+        "downloads.claude.ai",
+        "github.com",
+        "registry.npmjs.org",
+        "release-assets.githubusercontent.com",
+        "results-receiver.actions.githubusercontent.com"
+      ],
+      "secrets": ["ANTHROPIC_API_KEY", "BUILDER_APP_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "DEFAULT_WORKFLOW_TOKEN", "GH_TOKEN"],
+      "stop": "Cancel its run; suspending the App installation also voids its token.",
+      "defined": [".github/workflows/builder.yml"]
+    },
+    {
+      "name": "local",
+      "harness": { "name": "claude-code", "version": "2.1.358" },
+      "models": ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"],
+      "defined": []
+    }
+  ]
+}

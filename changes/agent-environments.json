@@ -1,0 +1,27 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Declare the agent environments in agents and fix what the builder is built from.",
+  "done": [
+    {
+      "criterion": "agents declares the builder and the local session",
+      "evidence": "agents"
+    },
+    {
+      "criterion": "the builder fixes its harness by digest, names its models and offers only the listed tools",
+      "evidence": ".github/workflows/builder.yml"
+    }
+  ],
+  "scope": [
+    "agents",
+    ".github/workflows/builder.yml",
+    "docs/superpowers/specs/2026-12-31-agent-environment-design.md",
+    "changes/agent-environments.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The local session is listed with its harness and models only, and AGT-1 stays pending."
+}
