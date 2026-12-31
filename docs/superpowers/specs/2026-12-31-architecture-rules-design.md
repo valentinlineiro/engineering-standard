@@ -34,9 +34,15 @@ What an `infrastructure/` class is in a language without classes:
 
 **DLV-1.** A mapper is a unit of `infrastructure/in/` whose name ends in `mapper`. Any other function there has complexity at most 3 and calls at most one use case. A mapper calls no use case and nothing in `out/`. "Element" is read as a function, as complexity is measured.
 
+How UC-1 and DLV-1 read the source:
+
+- A public entry is a public function at the top of a unit, a method of an implemented application contract, or a public method or associated function of a type the unit does not keep private. A constructor is an associated function that returns its type.
+- A banned name is that of a type or of the file, not of a local.
+- A call to a use case is the name of one of its entries followed by a parenthesis, in a unit that names its module. A unit that only receives the use case from elsewhere is not seen.
+
 ## Changes to the gate itself
 
-- `check_agents`, `check_files`, `standing` and `timed` leave `application/`; their tests move with them. Reading the units behind the parser moves to the `Parser` implementation.
+- `check_agents`, `check_files`, `standing` and `timed` leave `application/`; their tests move with them. What describes each unit with its parsed source moves to `Products`.
 - `infrastructure/in/cli/assessment.rs` becomes a mapper, and the function that calls two use cases is split.
 - The variables `secrets/tool.rs` passes to the scanner are read in `out/config/`.
 

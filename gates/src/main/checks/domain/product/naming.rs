@@ -160,7 +160,7 @@ fn is_drawer(name: &str) -> bool {
 }
 
 /// The words of a name, lowercase: split at marks, digits and changes of case.
-fn words(name: &str) -> Vec<String> {
+pub(super) fn words(name: &str) -> Vec<String> {
     let letters: Vec<char> = name.chars().collect();
     let cut = |at: usize| {
         let before = at.checked_sub(1).map(|before| letters[before]);

@@ -1,0 +1,24 @@
+{
+  "source": { "ref": "#63", "defect": false },
+  "asked": "Check UC-1 and DLV-1, the first half of the second batch of rules decided from the tree.",
+  "done": [
+    {
+      "criterion": "A use case with other than one public entry, one that depends on another, and a name with no purpose fail",
+      "evidence": "gates/src/test/unit/checks/domain/product/use_cases.rs"
+    },
+    {
+      "criterion": "Outside a mapper, a function of in/ that is complex or calls two use cases fails, and so does a mapper that calls one or depends on out/",
+      "evidence": "gates/src/test/unit/checks/domain/product/delivery.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "pending-rules",
+    "docs/superpowers/specs/2026-12-31-architecture-rules-design.md",
+    "changes/use-cases.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "run_phase is the only use case of a run; what check_agents, check_files, standing and timed held lives in the domain. A public entry is a top public function, a method of an application contract, or a public method or associated function that is no constructor. A banned name is that of a type or a file. A use case is called when a unit that names its module has its entry followed by a parenthesis, since the gate reads no types."
+}

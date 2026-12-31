@@ -16,8 +16,16 @@ pub struct Offered {
     pub contracts: Vec<Mark>,
     /// The types and functions at the top of the unit.
     pub exports: Vec<String>,
+    /// The functions callable from outside, constructors left out.
+    pub entries: Vec<Entry>,
     /// The line of each function with a body.
     pub bodies: Vec<usize>,
+}
+
+pub struct Entry {
+    pub name: String,
+    /// The trait whose implementation holds it.
+    pub contract: Option<String>,
 }
 
 pub struct Implementation {
