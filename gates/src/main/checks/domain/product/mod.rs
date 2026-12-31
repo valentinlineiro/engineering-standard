@@ -20,6 +20,7 @@ mod manifest;
 mod markers;
 mod marks;
 mod measured;
+mod modules;
 mod naming;
 mod parameters;
 mod placement;
@@ -60,7 +61,7 @@ pub use tested::tested;
 pub use titles::titles;
 pub use types::{Interface, Kind, Part, Place, Types, Weight};
 pub use use_cases::use_cases;
-pub use wiring::{Banned, Implementation, Offered, Reach, Uses, Wiring};
+pub use wiring::{Banned, Entry, Implementation, Offered, Reach, Uses, Wiring};
 
 use crate::checks::domain::contents::Tracked;
 use crate::checks::domain::shared::{ReadError, is_fixture};

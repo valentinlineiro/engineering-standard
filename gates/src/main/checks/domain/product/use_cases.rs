@@ -1,10 +1,14 @@
 //! UC-1: what a unit of `application/` may hold.
 
 use super::Unit;
+use super::contracts::layer;
+use super::modules::{Between, reaches, stem};
 use super::naming::words;
 use super::tested::is_use_case;
 use crate::checks::domain::shared::{Finding, Report, Violation};
+use std::collections::BTreeSet;
 
+const APPLICATION: &str = "application";
 const BANNED: [&str; 7] = [
     "manager",
     "helper",
@@ -15,15 +19,12 @@ const BANNED: [&str; 7] = [
     "saga",
 ];
 const SERVICE: &str = "service";
-/// A segment and the one it enters.
-const PAIR: usize = 2;
-const WAYS: [&str; 2] = ["super", "application"];
 
 /// Each use case has one entry, depends on no other and says its purpose.
 pub fn use_cases(units: &[Unit]) -> Report {
     let cases: Vec<&Unit> = units.iter().filter(|unit| is_case(unit)).collect();
     let violations = cases.iter().flat_map(|unit| {
-        let mut found = entries(unit);
+        let mut found = counted(Judged { unit, units });
         found.extend(depended(Among {
             unit,
             cases: &cases,
@@ -41,8 +42,41 @@ pub(super) fn is_case(unit: &Unit) -> bool {
     unit.name().starts_with("src/main/") && is_use_case(unit)
 }
 
-fn entries(unit: &Unit) -> Vec<Violation> {
-    let count = unit.facts.wiring().offered.entries.len();
+pub(super) struct Judged<'held> {
+    pub unit: &'held Unit,
+    pub units: &'held [Unit],
+}
+
+/// The names a use case is entered by: a method of a trait counts when the
+/// trait is a contract of its application.
+pub(super) fn entries<'held>(asked: Judged<'held>) -> Vec<&'held str> {
+    let contracts = contracts(Judged {
+        unit: asked.unit,
+        units: asked.units,
+    });
+    let offered = asked.unit.facts.wiring().offered.entries.iter();
+    let entered = offered.filter(|entry| {
+        let contract = entry.contract.as_deref();
+        contract.is_none_or(|contract| contracts.contains(contract))
+    });
+    entered.map(|entry| entry.name.as_str()).collect()
+}
+
+/// The names of the application contracts of the product of a unit.
+fn contracts<'held>(asked: Judged<'held>) -> BTreeSet<&'held str> {
+    let product = asked
+        .units
+        .iter()
+        .filter(|other| other.root == asked.unit.root && layer(other) == APPLICATION);
+    product
+        .flat_map(|other| &other.facts.wiring().offered.contracts)
+        .map(|found| found.text.as_str())
+        .collect()
+}
+
+fn counted(asked: Judged<'_>) -> Vec<Violation> {
+    let unit = asked.unit;
+    let count = entries(asked).len();
     let found = (count != 1).then(|| {
         let message = format!("a use case with {count} public entry points");
         broken(Broken { unit, message })
@@ -57,46 +91,30 @@ struct Among<'held> {
 
 fn depended(asked: Among<'_>) -> Vec<Violation> {
     let Among { unit, cases } = asked;
-    let others = cases
+    let reached = cases
         .iter()
-        .filter(|other| other.root == unit.root && other.path != unit.path);
-    let paths = &unit.facts.wiring().reach.paths;
-    let reached = others
-        .map(|other| stem(other))
-        .filter(|stem| paths.iter().any(|path| leads(path).any(|to| to == *stem)));
+        .filter(|to| reaches(Between { from: unit, to }));
     reached
-        .map(|stem| {
-            let message = format!("depends on the use case `{stem}`");
+        .map(|other| {
+            let message = format!("depends on the use case `{}`", stem(other));
             broken(Broken { unit, message })
         })
         .collect()
 }
 
-/// The segments a path enters `application` or a sibling by.
-fn leads(path: &str) -> impl Iterator<Item = &str> {
-    let segments: Vec<&str> = path.split("::").collect();
-    let entered = segments.windows(PAIR).filter_map(|pair| {
-        let [way, to] = pair else {
-            return None;
-        };
-        WAYS.contains(way).then_some(*to)
-    });
-    entered.collect::<Vec<_>>().into_iter()
-}
-
-/// The name a unit is reached by: its file, or the folder of its `mod.rs`.
-fn stem(unit: &Unit) -> &str {
-    let name = unit.name().trim_end_matches(".rs");
-    let name = name.trim_end_matches("/mod");
-    name.rsplit('/').next().unwrap_or(name)
-}
-
+/// The names of its types and of its file.
 fn named(unit: &Unit) -> Vec<Violation> {
     let names = unit.facts.declared.names.iter();
-    names
-        .filter(|name| is_banned(&name.text))
+    let types = names.filter(|name| name.role.is_grouping());
+    let types = types.map(|name| name.text.as_str());
+    let banned: BTreeSet<&str> = types
+        .chain([stem(unit)])
+        .filter(|name| is_banned(name))
+        .collect();
+    banned
+        .into_iter()
         .map(|name| {
-            let message = format!("`{}` names no purpose", name.text);
+            let message = format!("`{name}` names no purpose");
             broken(Broken { unit, message })
         })
         .collect()

@@ -9,6 +9,7 @@ mod chains;
 mod comments;
 mod dispatch;
 mod doctests;
+mod entries;
 mod fragments;
 mod handling;
 mod imports;

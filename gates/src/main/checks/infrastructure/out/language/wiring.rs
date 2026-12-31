@@ -2,6 +2,7 @@
 
 use super::assertions::asserts;
 use super::bodies::is_shaped;
+use super::entries::{entry, is_public};
 use super::fragments::Fragment;
 use super::passing::Passing;
 use super::paths::Naming;
@@ -16,8 +17,6 @@ const QUERY: &str = include_str!("../../../../../../../adapters/rust/wiring.scm"
 const NAMES: [&str; 2] = ["identifier", "type_identifier"];
 /// What holds a type without holding a value of it.
 const PHANTOM: &str = "PhantomData";
-/// A visibility that stays in the unit.
-const OWN: &str = "pub(self)";
 
 /// What the captures say before the passed names are followed to their values.
 #[derive(Default)]
@@ -104,25 +103,6 @@ fn export(source: Source<'_>) -> Option<String> {
     let above = source.node.parent();
     let top = above.is_some_and(|above| above.kind() == "source_file");
     own_name(source).filter(|_| top && is_public(source))
-}
-
-/// A public function at the top, or a public method that takes `self`.
-fn entry(source: Source<'_>) -> Option<String> {
-    let above = source.node.parent();
-    let top = above.is_some_and(|above| above.kind() == "source_file");
-    let listed = source.node.child_by_field_name("parameters");
-    let listed = listed.map(children).unwrap_or_default();
-    let method = listed.iter().any(|node| node.kind() == "self_parameter");
-    own_name(source).filter(|_| (top || method) && is_public(source))
-}
-
-/// Whether the node is seen outside its unit.
-fn is_public(source: Source<'_>) -> bool {
-    let Source { node, code } = source;
-    children(node).into_iter().any(|node| {
-        let seen = text(Source { node, code }) != OWN;
-        node.kind() == "visibility_modifier" && seen
-    })
 }
 
 /// A trait or a type that holds a function, seen outside its unit.

@@ -20,5 +20,5 @@
   "dependencies": [],
   "replaces": [],
   "lesson": "",
-  "decision": "run_phase is the only use case of a run; what check_agents, check_files, standing and timed held lives in the domain. A public entry is a public function at the top of a unit or a public method that takes self, so a constructor does not count. A use case is called when a function names its entry followed by a parenthesis, one per receiver, since the gate reads no types."
+  "decision": "run_phase is the only use case of a run; what check_agents, check_files, standing and timed held lives in the domain. A public entry is a top public function, a method of an application contract, or a public method or associated function that is no constructor. A banned name is that of a type or a file. A use case is called when a unit that names its module has its entry followed by a parenthesis, since the gate reads no types."
 }
