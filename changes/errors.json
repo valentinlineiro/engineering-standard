@@ -1,0 +1,27 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Check ERR-1: domain and application raise typed errors with a stable code.",
+  "done": [
+    {
+      "criterion": "A panic, an untyped error or a catch-all error in domain or application is reported",
+      "evidence": "gates/src/test/unit/checks/domain/product/raising.rs"
+    },
+    {
+      "criterion": "An error with no literal code is reported, and a value object may compute its own",
+      "evidence": "gates/src/test/unit/checks/domain/product/coded.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "adapters/rust/",
+    "pending-rules",
+    "changes/errors.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "A domain error is judged by its `code` method: string literals, one or one per arm. An error is a type a public function fails with or one declared in errors.rs, so a value object may compute its own code. An error type from outside the product that is neither text nor a trait object is not judged."
+}
