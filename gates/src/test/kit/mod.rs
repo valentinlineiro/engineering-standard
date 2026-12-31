@@ -16,6 +16,8 @@ pub const PRODUCT: &str = "# Product\n\n## Business Goals\n\n- G-1, speed.\n\n##
 pub const ROADMAP: &str = "# Roadmap\n\n## Roadmap\n\n1. Do it. Goal G-1. Work item: #2.\n";
 pub const DEVELOPMENT: &str = "# Development\n\n## Context and Scope\n\nA.\n\n## Deployment View\n\nB.\n\n## Cross-cutting Concepts\n\nC.\n\n## Risks and Technical Debts\n\nD.\n";
 
+pub const SECURITY: &str = "# Security\n\n## Contact\n\nThe owner.\n\n## Report privately\n\nThe form.\n\n## First answer\n\nWithin 14 days.\n";
+
 pub struct Page {
     pub path: &'static str,
     pub text: String,
@@ -36,6 +38,7 @@ impl Repo {
             ("docs/product.md", PRODUCT),
             ("docs/roadmap.md", ROADMAP),
             ("docs/development.md", DEVELOPMENT),
+            ("SECURITY.md", SECURITY),
         ];
         let parts = Parts {
             documents: pages

@@ -8,7 +8,7 @@ mod unproven;
 pub use declared::{Amended, Declaration, Recorded};
 pub use size::Size;
 
-use super::shared::{Finding, Report, Violation, is_declaration, is_source};
+use super::shared::{Finding, Report, Violation, is_declaration, is_fixture, is_source};
 
 pub struct Record {
     pub path: String,
@@ -42,7 +42,11 @@ impl Change {
     }
 
     pub fn check(&self) -> Report {
-        let violations = [immutable::check(&self.parts), intent::check(&self.parts)];
+        let violations = [
+            immutable::check(&self.parts),
+            intent::check(&self.parts),
+            unproven::check(&self.parts),
+        ];
         Report {
             violations: violations.concat(),
         }
@@ -52,13 +56,6 @@ impl Change {
     pub fn oversize(&self) -> Report {
         Report {
             violations: size::check(&self.parts),
-        }
-    }
-
-    /// The violations of a change that no test comes with.
-    pub fn unproven(&self) -> Report {
-        Report {
-            violations: unproven::check(&self.parts),
         }
     }
 

@@ -1,4 +1,4 @@
-use super::{Finding, Parts, Violation};
+use super::{Finding, Parts, Violation, is_fixture};
 use std::collections::{BTreeMap, BTreeSet};
 
 const PRODUCTION: &str = "src/main/";
@@ -36,7 +36,8 @@ fn tested(path: &str) -> Option<&str> {
 
 /// WF-1: each product whose domain or application changes, and none of its tests.
 pub fn check(parts: &Parts) -> Vec<Violation> {
-    let changed = || parts.paths.iter().map(String::as_str);
+    let paths = || parts.paths.iter().map(String::as_str);
+    let changed = || paths().filter(|path| !is_fixture(path));
     let proven: BTreeSet<&str> = changed().filter_map(tested).collect();
     let production = changed().filter_map(|path| Some((produced(path)?, path)));
     let products: BTreeMap<&str, &str> = production.collect();

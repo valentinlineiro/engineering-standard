@@ -13,7 +13,7 @@ fn changing(paths: &[&str]) -> Change {
 }
 
 fn told(paths: &[&str]) -> Vec<String> {
-    messages(changing(paths).unproven().violations)
+    messages(changing(paths).check().violations)
 }
 
 #[test]
@@ -48,5 +48,12 @@ fn shouldReportNothingWhenATestOfTheProductChanges() {
 fn shouldReportNothingWhenInfrastructureChangesAlone() {
     let expected: Vec<String> = Vec::new();
     let result = told(&["src/main/a/infrastructure/out/domain.rs"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportNothingWhenAFixtureHoldsTheProduction() {
+    let expected: Vec<String> = Vec::new();
+    let result = told(&["gates/fixtures/a/src/main/a/domain/a.rs"]);
     assert_eq!(result, expected);
 }

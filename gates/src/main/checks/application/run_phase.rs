@@ -16,11 +16,10 @@ use crate::checks::domain::exception::{Applying, applied};
 use crate::checks::domain::secrets::secrets;
 use crate::checks::domain::shared::{ReadError, borrowed};
 
-const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9"];
-const CHANGE: &[&str] = &["DOC-5", "DOC-8"];
+const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9", "SEC-8"];
+const CHANGE: &[&str] = &["DOC-5", "DOC-8", "WF-1"];
 const CONTROL: &[&str] = &["CTL-1"];
 const SIZE: &[&str] = &["FLOW-1"];
-const TESTED: &[&str] = &["WF-1"];
 const RECORD: &[&str] = &["LOOP-1", "LOOP-3", "LOOP-5"];
 const SCOPE: &[&str] = &["WF-2"];
 const CONTENTS: &[&str] = &["SEC-14"];
@@ -128,11 +127,7 @@ impl RunPhase {
             rules: SIZE,
             outcome: change.clone().map(Change::oversize),
         };
-        let tested = Ran {
-            rules: TESTED,
-            outcome: change.clone().map(Change::unproven),
-        };
-        let mut ran = vec![immutable, control, size, tested];
+        let mut ran = vec![immutable, control, size];
         ran.extend(stated(change));
         ran
     }

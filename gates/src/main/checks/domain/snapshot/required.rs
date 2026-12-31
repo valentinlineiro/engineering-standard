@@ -89,7 +89,7 @@ fn is_unfilled(text: &str) -> bool {
 fn is_checked(document: &Document) -> bool {
     let path = document.path.as_str();
     let listed = DOCUMENTS.iter().any(|entry| entry.path == path);
-    listed || path == "README.md" || document.is_record()
+    listed || ["README.md", "SECURITY.md"].contains(&path) || document.is_record()
 }
 
 fn finding(found: Finding) -> Violation {
