@@ -1,42 +1,20 @@
 use super::changes::Changes;
-use super::check_agents::{Compared, based, check_agents, check_components};
-use super::check_files::check_files;
 use super::clock::Clock;
 use super::formatter::Formatter;
 use super::parser::Parser;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
 use super::scanner::Scanner;
-use super::standing::standing;
-use super::timed::{Span, Triggered, hook_timed, run_timed};
+use crate::checks::domain::agents::judged::{fixed, listed};
 use crate::checks::domain::change::Change;
-use crate::checks::domain::contents::binaries;
+use crate::checks::domain::cost::timed::{Span, Triggered, hook_timed, run_timed};
 use crate::checks::domain::coverage::assess::{Evidence, Line, Ran, assess};
+use crate::checks::domain::coverage::groups::{Held, changed, held};
 use crate::checks::domain::exception::{Applying, applied};
-use crate::checks::domain::secrets::secrets;
-use crate::checks::domain::shared::{ReadError, borrowed};
+use crate::checks::domain::product::{Formatting, Products, format, judged, units};
+use crate::checks::domain::shared::{ReadError, borrowed, unreadable};
 
-const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9", "SEC-8"];
-const CHANGE: &[&str] = &["DOC-5", "DOC-8", "WF-1"];
-const CONTROL: &[&str] = &["CTL-1"];
-const SIZE: &[&str] = &["FLOW-1"];
-const RECORD: &[&str] = &["LOOP-1", "LOOP-3", "LOOP-5"];
-const SCOPE: &[&str] = &["WF-2"];
-const CONTENTS: &[&str] = &["SEC-14"];
-const SECRETS: &[&str] = &["SEC-1"];
-
-/// The rules judged on what the change record states.
-fn stated(change: Result<&Change, ReadError>) -> Vec<Ran> {
-    let form = Ran {
-        rules: RECORD,
-        outcome: change.clone().map(|found| found.recorded().form()),
-    };
-    let scope = Ran {
-        rules: SCOPE,
-        outcome: change.and_then(|found| found.recorded().scope()),
-    };
-    vec![form, scope]
-}
+const FORMAT: &[&str] = &["FMT-1"];
 
 pub struct Sources {
     pub code: Code,
@@ -71,10 +49,7 @@ impl RunPhase {
             book,
             ran: applied(Applying {
                 lines: exceptions,
-                standing: standing(Compared {
-                    changes: self.sources.changes.as_ref(),
-                    asked,
-                }),
+                standing: self.standing(asked),
                 ran: self.ran(asked),
                 window: &window,
             }),
@@ -88,10 +63,11 @@ impl RunPhase {
         let mut ran = self.held();
         let ended = self.sources.clock.now();
         ran.push(hook_timed(Span { started, ended }));
-        ran.extend(self.changed(asked));
+        ran.extend(changed(self.change(asked)));
         let changes = self.sources.changes.as_ref();
-        ran.push(check_agents(Compared { changes, asked }));
-        ran.push(check_components(changes));
+        let environments = based(asked).and_then(|base| changes.environments(base));
+        ran.push(listed(environments));
+        ran.push(fixed(changes.components()));
         ran.push(run_timed(Triggered {
             at: asked.triggered,
             verdict: self.sources.clock.now(),
@@ -99,56 +75,52 @@ impl RunPhase {
         ran
     }
 
-    /// The rules judged on what the repository holds.
     fn held(&self) -> Vec<Ran> {
-        let snapshot = self.sources.code.repository.snapshot();
-        let documentation = Ran {
-            rules: DOCUMENTATION,
-            outcome: snapshot.map(|found| found.check()),
-        };
-        let mut ran = vec![documentation, self.contents(), self.secrets()];
-        ran.extend(check_files(&self.sources.code));
+        let code = &self.sources.code;
+        let mut ran = held(Held {
+            snapshot: code.repository.snapshot(),
+            files: code.repository.tracked(),
+            leaks: code.scanner.leaks(),
+        });
+        let read = self.products();
+        ran.extend(judged(&read));
+        ran.push(self.formatted(&read));
         ran
     }
 
-    /// The rules judged on what the change does to its base.
-    fn changed(&self, asked: &Asked) -> Vec<Ran> {
-        let change = self.change(asked);
-        let change = borrowed(&change);
-        let immutable = Ran {
-            rules: CHANGE,
-            outcome: change.clone().map(Change::check),
-        };
-        let control = Ran {
-            rules: CONTROL,
-            outcome: change.clone().map(Change::escalations),
-        };
-        let size = Ran {
-            rules: SIZE,
-            outcome: change.clone().map(Change::oversize),
-        };
-        let mut ran = vec![immutable, control, size];
-        ran.extend(stated(change));
-        ran
+    fn products(&self) -> Result<Products, ReadError> {
+        let code = &self.sources.code;
+        let found = units(&code.repository.tracked()?)?;
+        found.described(|text| code.parser.facts(text))
     }
 
-    fn contents(&self) -> Ran {
-        let files = self.sources.code.repository.tracked();
+    fn formatted(&self, read: &Result<Products, ReadError>) -> Ran {
+        let formatter = &self.sources.code.formatter;
+        let outcome = borrowed(read).and_then(|found| {
+            let units = &found.units;
+            let unformatted = &formatter.unformatted(units)?;
+            Ok(format(Formatting { units, unformatted }))
+        });
         Ran {
-            rules: CONTENTS,
-            outcome: files.map(|files| binaries(&files)),
+            rules: FORMAT,
+            outcome,
         }
     }
 
-    fn secrets(&self) -> Ran {
-        let leaks = self.sources.code.scanner.leaks();
-        Ran {
-            rules: SECRETS,
-            outcome: leaks.map(|leaks| secrets(&leaks)),
-        }
+    /// Without a base to read, every line counts as added by the change.
+    fn standing(&self, asked: &Asked) -> Vec<String> {
+        let changes = &self.sources.changes;
+        let lines = based(asked).and_then(|base| changes.standing(base));
+        lines.unwrap_or_default()
     }
 
     fn change(&self, asked: &Asked) -> Result<Change, ReadError> {
         self.sources.changes.since(based(asked)?)
     }
+}
+
+/// The base the change is compared with.
+fn based(asked: &Asked) -> Result<&str, ReadError> {
+    let base = asked.base.as_deref();
+    base.ok_or_else(|| unreadable("no base given"))
 }
