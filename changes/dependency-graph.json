@@ -1,0 +1,23 @@
+{
+  "source": { "ref": "#63", "defect": false },
+  "asked": "Check ARC-1, the graph of dependencies between layers.",
+  "done": [
+    {
+      "criterion": "A dependency against the graph, nondeterminism or an unlisted crate in domain or application fails",
+      "evidence": "gates/src/test/unit/checks/domain/product/architecture.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "adapters/rust/nondeterministic-paths",
+    "dependencies",
+    "control-paths",
+    "pending-rules",
+    "docs/superpowers/specs/2026-12-31-architecture-rules-design.md",
+    "changes/dependency-graph.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "A dependency is a path a unit writes that starts at crate, self, super, the name of the library or a crate of its manifest. The file dependencies lists the crates domain and application may use and is a control path; domain lists percent_encoding and spdx. A crate root and the entry of a module have no layer. Only infrastructure and composition see catalogs. A glob over a module or its infrastructure counts as reaching all of it. A module declared in a unit hides a crate of its name."
+}

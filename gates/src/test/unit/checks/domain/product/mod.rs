@@ -1,9 +1,11 @@
+mod architecture;
 mod bans;
 mod body;
 mod branching;
 mod comments;
 mod complexity;
 mod contracts;
+mod crates;
 mod delivery;
 mod duplication;
 mod encoding;

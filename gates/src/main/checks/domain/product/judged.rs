@@ -1,9 +1,9 @@
 //! The rules judged on the source units, and what judges each.
 
 use super::{
-    Products, Scanned, bans, bodies, branching, comments, complexity, contracts, delivery,
-    duplication, encoding, isolation, layout, marks, naming, parameters, placement, reach, shapes,
-    tested, titles, use_cases,
+    Products, Scanned, architecture, bans, bodies, branching, comments, complexity, contracts,
+    delivery, duplication, encoding, isolation, layout, marks, naming, parameters, placement,
+    reach, shapes, tested, titles, use_cases,
 };
 use crate::checks::domain::coverage::assess::Ran;
 use crate::checks::domain::shared::{ReadError, Report, borrowed};
@@ -13,6 +13,7 @@ const PLACEMENT: &[&str] = &["TST-2"];
 const TITLES: &[&str] = &["TST-3"];
 const TESTED: &[&str] = &["TST-1"];
 const USE_CASES: &[&str] = &["UC-1"];
+const GRAPH: &[&str] = &["ARC-1"];
 const DELIVERY: &[&str] = &["DLV-1"];
 const NAMES: &[&str] = &["NAME-1", "NAME-2", "NAME-4"];
 const ENCODED: &[&str] = &["NAME-3"];
@@ -63,6 +64,10 @@ const GROUPS: &[Group] = &[
     Group {
         rules: DELIVERY,
         judge: |found| delivery(&found.units),
+    },
+    Group {
+        rules: GRAPH,
+        judge: architecture,
     },
     Group {
         rules: NAMES,
