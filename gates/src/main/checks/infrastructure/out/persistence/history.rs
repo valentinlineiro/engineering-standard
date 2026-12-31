@@ -1,4 +1,4 @@
-use super::declarations::{added, amended};
+use super::declarations::touched;
 use super::git::Git;
 use super::sizes::{Since, sizes};
 use crate::checks::application::changes::Changes;
@@ -80,14 +80,10 @@ impl Changes for GitHistory {
             paths: self.paths(commit)?,
             records: Records {
                 decisions: self.records(commit)?,
-                declarations: added(Since {
+                ..touched(Since {
                     git: self.git(),
                     commit,
-                })?,
-                amended: amended(Since {
-                    git: self.git(),
-                    commit,
-                })?,
+                })?
             },
             control: self.lines(Kept {
                 commit,

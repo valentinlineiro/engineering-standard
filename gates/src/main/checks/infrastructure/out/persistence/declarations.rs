@@ -11,18 +11,17 @@ use crate::checks::domain::shared::{ReadError, is_declaration};
 /// How git starts the mode of a file that is not a link or a submodule.
 const REGULAR: &str = "100";
 
-pub(super) fn added(since: Since<'_>) -> Result<Vec<Declaration>, ReadError> {
+fn added(since: &Since<'_>) -> Result<Vec<Declaration>, ReadError> {
     let Since { git, commit } = since;
     let base = git.files(commit)?;
     let head = git.files("HEAD")?;
     let records = head.into_iter().filter(|path| is_declaration(path));
     let added = records.filter(|path| !base.contains(path));
-    let git = &git;
     added.map(|path| declared(Held { git, path })).collect()
 }
 
 /// Every file the base holds under `changes/` and the head no longer as it was.
-pub(super) fn amended(since: Since<'_>) -> Result<Vec<Amended>, ReadError> {
+fn amended(since: &Since<'_>) -> Result<Vec<Amended>, ReadError> {
     let changed = since.unrenamed("--diff-filter=a")?;
     let records = changed.into_iter().filter(|path| is_declaration(path));
     records
