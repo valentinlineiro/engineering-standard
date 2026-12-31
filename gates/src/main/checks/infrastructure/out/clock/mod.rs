@@ -1,6 +1,5 @@
 use crate::checks::application::clock::Clock;
 use crate::checks::domain::coverage::assess::Window;
-use std::time::{SystemTime, UNIX_EPOCH};
 use time::{Date, Duration, OffsetDateTime};
 
 const EXPIRY_DAYS: i64 = 180;
@@ -13,9 +12,7 @@ impl Clock for SystemClock {
     }
 
     fn now(&self) -> std::time::Duration {
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
+        (OffsetDateTime::now_utc() - OffsetDateTime::UNIX_EPOCH).unsigned_abs()
     }
 }
 

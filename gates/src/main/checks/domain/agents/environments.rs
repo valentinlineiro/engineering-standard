@@ -1,4 +1,4 @@
-use crate::checks::domain::shared::{Finding, Listing, Report, Violation, is_listed};
+use crate::checks::domain::shared::{Finding, Listing, ReadError, Report, Violation, is_listed};
 
 /// The agent environments a change shows and those `agents` states.
 pub struct Environments {
@@ -7,7 +7,7 @@ pub struct Environments {
     /// Those of the files that the change adds or modifies.
     pub changed: Vec<String>,
     /// The paths `agents` names on the base.
-    pub base: Vec<String>,
+    pub base: Result<Vec<String>, ReadError>,
     /// The paths `agents` names in the change.
     pub head: Vec<String>,
 }
@@ -22,8 +22,10 @@ impl Environments {
     }
 
     fn is_stated(&self, path: &str) -> bool {
-        let lists = [&self.head, &self.base].map(|list| {
-            let entries: Vec<&str> = list.iter().map(String::as_str).collect();
+        let head = self.head.iter().collect();
+        let base = self.base.iter().flatten().collect();
+        let lists = [head, base].map(|list: Vec<&String>| {
+            let entries: Vec<&str> = list.into_iter().map(String::as_str).collect();
             let entries = &entries;
             is_listed(Listing { path, entries })
         });

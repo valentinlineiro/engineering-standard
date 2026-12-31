@@ -6,4 +6,5 @@ mod coverage;
 mod exception;
 pub(crate) mod product;
 mod secrets;
+mod shared;
 mod snapshot;

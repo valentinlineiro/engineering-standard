@@ -34,7 +34,7 @@ fn shouldRefuseTheFileWhenItNamesNoEnvironment() {
 
 #[test]
 fn shouldRefuseTheFileWhenItIsNotAnObject() {
-    let expected = "agents: not a JSON object";
+    let expected = "agents: not a JSON object: expected ident at line 1 column 2";
     let result = fault(PROSE);
     assert_eq!(result, expected);
 }

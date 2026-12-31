@@ -1,0 +1,26 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Fix the errors the gate discards, before ERR-3 is checked, with no rule change.",
+  "done": [
+    {
+      "criterion": "Clippy finds no discarded error on a Result in the gate with the ERR-3 method list",
+      "evidence": "docs/superpowers/specs/2026-12-31-domain-rules-design.md"
+    },
+    {
+      "criterion": "A text that is not a number is read as none, and a record that cannot be read says why",
+      "evidence": "gates/src/test/unit/checks/domain/shared/numbers.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "docs/superpowers/specs/2026-12-31-domain-rules-design.md",
+    "changes/discarded-errors.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "An Err arm that gives a value passes only when it uses the error. Findings for a file that cannot be read now end with the cause. A failure that was silent now stops the run: git not starting, an unreadable line count, the temporary secrets folder or the formatter configuration not removed. The secrets folder is no longer removed when the run panics."
+}

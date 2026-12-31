@@ -1,6 +1,6 @@
 //! The file `agents` as written: one JSON object with its environments.
 
-use super::super::declaration::{Allowed, repeats_a_key, strangers};
+use super::super::declaration::{Allowed, record, strangers};
 use super::models::{self, Model};
 use super::source::Source;
 use crate::checks::domain::agents::{Form, Named};
@@ -29,7 +29,7 @@ const ENFORCED: [&str; 6] = [
 
 /// The tree paths that configure any environment of the file.
 pub fn defined(text: &str) -> Result<Vec<String>, ReadError> {
-    let file = object(text)?;
+    let file = listing(text)?;
     let mut paths = Vec::new();
     for environment in environments(&file)? {
         if let Some(fault) = faults(environment).into_iter().next() {
@@ -44,7 +44,7 @@ pub fn defined(text: &str) -> Result<Vec<String>, ReadError> {
 /// What the file names for its environments to run.
 pub fn named(source: Source<'_>) -> Result<Vec<Named>, ReadError> {
     defined(source.text)?;
-    let file = object(source.text)?;
+    let file = listing(source.text)?;
     let mut named = Vec::new();
     for environment in environments(&file)? {
         let source = &source;
@@ -128,15 +128,8 @@ fn refused(fault: &str) -> ReadError {
     unreadable(format!("{}: {fault}", LIST))
 }
 
-fn object(text: &str) -> Result<Value, ReadError> {
-    let file: Value = serde_json::from_str(text).unwrap_or_default();
-    if !file.is_object() {
-        return Err(refused("not a JSON object"));
-    }
-    if repeats_a_key(text) {
-        return Err(refused("a key is repeated"));
-    }
-    Ok(file)
+fn listing(text: &str) -> Result<Value, ReadError> {
+    record(text).map_err(|fault| refused(&fault))
 }
 
 fn environments(file: &Value) -> Result<&Vec<Value>, ReadError> {

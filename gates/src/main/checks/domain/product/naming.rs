@@ -1,5 +1,5 @@
 use super::{Name, Package, Products, Unit};
-use crate::checks::domain::shared::{Finding, Report, Violation};
+use crate::checks::domain::shared::{Finding, Report, Violation, written_number};
 use std::collections::BTreeSet;
 
 const BANNED: [&str; 7] = ["temp", "tmp", "obj", "thing", "stuff", "foo", "bar"];
@@ -147,7 +147,7 @@ fn is_in_series(asked: Series<'_>) -> bool {
 
 fn numbered(name: &str) -> Option<(&str, u64)> {
     let stem = name.trim_end_matches(|letter: char| letter.is_ascii_digit());
-    let number = name[stem.len()..].parse().ok()?;
+    let number = written_number(&name[stem.len()..])?;
     (!stem.is_empty()).then_some((stem, number))
 }
 

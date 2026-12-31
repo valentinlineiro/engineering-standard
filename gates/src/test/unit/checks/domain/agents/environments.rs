@@ -1,11 +1,12 @@
 use gate::checks::domain::agents::Environments;
 
 fn found(listed: [&[&str]; 2]) -> Environments {
-    let [base, head] = listed.map(|paths| paths.iter().map(|path| path.to_string()).collect());
+    let [base, head]: [Vec<String>; 2] =
+        listed.map(|paths| paths.iter().map(|path| path.to_string()).collect());
     Environments {
         found: vec![".claude/skills/a/SKILL.md".to_string()],
         changed: vec![".claude/skills/a/SKILL.md".to_string()],
-        base,
+        base: Ok(base),
         head,
     }
 }

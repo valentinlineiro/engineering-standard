@@ -56,6 +56,12 @@ impl Git<'_> {
     }
 }
 
+fn length(written: &str) -> Result<usize, ReadError> {
+    written
+        .parse()
+        .map_err(|_| unreadable("an object cannot be read"))
+}
+
 /// Takes one `<id> blob <size>` header and its content off the output.
 fn next_blob(rest: &[u8]) -> Result<(&[u8], &[u8]), ReadError> {
     let cut = || unreadable("an object cannot be read");
@@ -64,10 +70,8 @@ fn next_blob(rest: &[u8]) -> Result<(&[u8], &[u8]), ReadError> {
         .position(|byte| *byte == b'\n')
         .ok_or_else(cut)?;
     let header = String::from_utf8_lossy(&rest[..end]);
-    let size = header
-        .rsplit_once(" blob ")
-        .and_then(|found| found.1.parse::<usize>().ok());
-    let size = size.ok_or_else(cut)?;
+    let size = header.rsplit_once(" blob ").ok_or_else(cut)?;
+    let size = length(size.1)?;
     let after = rest.get(end + 1..).ok_or_else(cut)?;
     let content = after.get(..size).ok_or_else(cut)?;
     let left = after.get(size + 1..).ok_or_else(cut)?;

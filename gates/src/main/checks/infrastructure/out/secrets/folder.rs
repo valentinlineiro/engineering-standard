@@ -7,7 +7,7 @@ use crate::checks::domain::shared::{ReadError, unreadable};
 
 const OWNER_ONLY: u32 = 0o700;
 
-/// A temporary folder that only its owner reads, removed when dropped.
+/// A temporary folder that only its owner reads.
 pub(super) struct Folder {
     pub(super) path: PathBuf,
 }
@@ -21,6 +21,10 @@ impl Folder {
         builder.mode(OWNER_ONLY).create(&path)?;
         Ok(Folder { path })
     }
+
+    pub(super) fn removed(self) -> Result<(), ReadError> {
+        Ok(remove_dir_all(&self.path)?)
+    }
 }
 
 /// Nanoseconds since the epoch, to tell the folders of this process apart.
@@ -30,10 +34,4 @@ fn moment() -> Result<u128, ReadError> {
 
 fn elapsed(since: Result<Duration, SystemTimeError>) -> Result<Duration, ReadError> {
     since.map_err(unreadable)
-}
-
-impl Drop for Folder {
-    fn drop(&mut self) {
-        let _ = remove_dir_all(&self.path);
-    }
 }

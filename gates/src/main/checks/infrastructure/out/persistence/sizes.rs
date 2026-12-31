@@ -99,6 +99,16 @@ fn cut() -> ReadError {
     unreadable("the size of the change cannot be read")
 }
 
+/// git writes a dash for the lines of a binary file.
+fn counted(count: &str) -> Result<usize, ReadError> {
+    let count = if count == "-" { "0" } else { count };
+    parsed(count)
+}
+
+fn parsed(count: &str) -> Result<usize, ReadError> {
+    count.parse().map_err(|_| cut())
+}
+
 /// One record of `--numstat -z`: a binary file has no lines, and a moved one
 /// names its two paths after it.
 fn size(record: &str) -> Result<Size, ReadError> {
@@ -106,7 +116,7 @@ fn size(record: &str) -> Result<Size, ReadError> {
     let added = fields.next().ok_or_else(cut)?;
     let removed = fields.next().ok_or_else(cut)?;
     let path = fields.next().ok_or_else(cut)?;
-    let lines = [added, removed].map(|count| count.parse().unwrap_or(0));
+    let lines = [counted(added)?, counted(removed)?];
     Ok(Size {
         path: path.to_string(),
         lines: lines.iter().sum(),

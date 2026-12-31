@@ -1,8 +1,9 @@
-use super::mapper::{self, FAIL, NOT_ASSESSED, Outcome, PASS};
+use super::error_mapper;
+use super::mapper::{FAIL, NOT_ASSESSED, Outcome, PASS};
 use crate::checks::application::rulebook::Asked;
 use crate::checks::domain::coverage::PHASES;
 use crate::checks::domain::coverage::assess::{Line, Status};
-use crate::checks::domain::shared::ReadError;
+use crate::checks::domain::shared::{ReadError, written_number};
 use std::collections::HashSet;
 
 const COUNTED: [Status; 5] = [
@@ -21,7 +22,7 @@ pub fn asked(words: &[&str]) -> Option<Asked> {
     let (base, triggered) = match rest {
         [] => (None, None),
         ["--base", base] => (Some(base), None),
-        ["--base", base, "--triggered", at] => (Some(base), Some(at.parse().ok()?)),
+        ["--base", base, "--triggered", at] => (Some(base), Some(written_number(at)?)),
         _ => return None,
     };
     PHASES.contains(phase).then(|| Asked {
@@ -34,7 +35,7 @@ pub fn asked(words: &[&str]) -> Option<Asked> {
 pub fn printed(run: Result<Vec<Line>, ReadError>) -> Outcome {
     match run {
         Ok(found) => listed(found),
-        Err(error) => mapper::outcome(Err(error)),
+        Err(error) => error_mapper::unassessed(error),
     }
 }
 

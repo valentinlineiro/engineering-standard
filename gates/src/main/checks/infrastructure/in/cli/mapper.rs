@@ -1,3 +1,4 @@
+use super::error_mapper;
 use crate::checks::domain::shared::{ReadError, Report, Violation};
 
 pub const PASS: u8 = 0;
@@ -15,10 +16,7 @@ pub struct Outcome {
 pub fn outcome(run: Result<Report, ReadError>) -> Outcome {
     match run {
         Ok(report) => reported(report),
-        Err(error) => Outcome {
-            status: NOT_ASSESSED,
-            lines: vec![format!("{}: {}", error.code(), error.message)],
-        },
+        Err(error) => error_mapper::unassessed(error),
     }
 }
 

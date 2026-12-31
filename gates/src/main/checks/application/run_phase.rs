@@ -49,7 +49,7 @@ impl RunPhase {
             book,
             ran: applied(Applying {
                 lines: exceptions,
-                standing: self.standing(asked),
+                standing: self.standing(asked)?,
                 ran: self.ran(asked),
                 window: &window,
             }),
@@ -108,10 +108,10 @@ impl RunPhase {
     }
 
     /// Without a base to read, every line counts as added by the change.
-    fn standing(&self, asked: &Asked) -> Vec<String> {
-        let changes = &self.sources.changes;
-        let lines = based(asked).and_then(|base| changes.standing(base));
-        lines.unwrap_or_default()
+    fn standing(&self, asked: &Asked) -> Result<Vec<String>, ReadError> {
+        let base = asked.base.as_deref();
+        let lines = base.map(|base| self.sources.changes.standing(base));
+        lines.unwrap_or_else(|| Ok(Vec::new()))
     }
 
     fn change(&self, asked: &Asked) -> Result<Change, ReadError> {

@@ -59,7 +59,7 @@ fn shouldFindEachFieldWhenItsValueIsBlank() {
 
 #[test]
 fn shouldFindOneFaultWhenTheRecordIsNotAnObject() {
-    let expected = vec!["not a JSON object"];
+    let expected = vec!["not a JSON object: expected value at line 1 column 1"];
     let result = faults(PROSE);
     assert_eq!(result, expected);
 }

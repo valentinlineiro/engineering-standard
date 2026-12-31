@@ -95,6 +95,14 @@ impl Scanner for Betterleaks {
     fn leaks(&self) -> Result<Vec<Leak>, ReadError> {
         self.whole()?;
         let folder = Folder::new()?;
+        let found = self.scanned(&folder);
+        folder.removed()?;
+        found
+    }
+}
+
+impl Betterleaks {
+    fn scanned(&self, folder: &Folder) -> Result<Vec<Leak>, ReadError> {
         let tool = Tool::pinned(&folder.path)?;
         let patched = self.patched(&tool)?;
         let versions = self.versions()?;

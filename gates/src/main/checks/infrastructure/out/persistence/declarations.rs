@@ -7,6 +7,7 @@ use super::markdown::Source;
 use super::sizes::Since;
 use crate::checks::domain::change::{Amended, Declaration, Records};
 use crate::checks::domain::shared::{ReadError, is_declaration};
+use serde_json::Value;
 
 /// How git starts the mode of a file that is not a link or a submodule.
 const REGULAR: &str = "100";
@@ -50,12 +51,17 @@ fn rewritten(asked: Rewritten<'_>) -> Result<Amended, ReadError> {
         git,
         path: path.clone(),
     })?;
-    let before = git.text(format!("{}:{path}", since.commit)).ok();
+    let before = git.text(format!("{}:{path}", since.commit));
     let kept = after.faults.is_empty() && {
         let head = proof(&git.text(format!("HEAD:{path}"))?);
-        before.is_some_and(|text| proof(&text) == head)
+        head.is_ok() && proven(before) == head
     };
     Ok(Amended { path, kept })
+}
+
+fn proven(text: Result<String, ReadError>) -> Result<Value, String> {
+    text.map_err(|fault| fault.message)
+        .and_then(|text| proof(&text))
 }
 
 struct Held<'held> {
@@ -68,7 +74,7 @@ struct Held<'held> {
 fn declared(held: Held<'_>) -> Result<Declaration, ReadError> {
     let entry = held.git.output(&["ls-tree", "HEAD", "--", &held.path])?;
     if !entry.starts_with(REGULAR) {
-        let fault = "not a regular file";
+        let fault = "not a regular file".to_string();
         let path = held.path;
         return Ok(unread(Unread { path, fault }));
     }
@@ -81,9 +87,9 @@ fn written(held: Held<'_>) -> Declaration {
             path: held.path,
             text,
         }),
-        Err(_) => unread(Unread {
+        Err(fault) => unread(Unread {
             path: held.path,
-            fault: "cannot be read",
+            fault: format!("cannot be read: {}", fault.message),
         }),
     }
 }

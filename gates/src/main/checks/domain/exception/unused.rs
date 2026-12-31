@@ -70,7 +70,7 @@ fn is_idle(asked: Claim<'_>) -> bool {
     let judged = ran
         .iter()
         .any(|ran| ran.rules.contains(&line.rule) && ran.outcome.is_ok());
-    let reports = ran.iter().filter_map(|ran| ran.outcome.as_ref().ok());
+    let reports = ran.iter().flat_map(|ran| ran.outcome.iter());
     let mut violations = reports.flat_map(|report| &report.violations);
     judged
         && !violations.any(|found| {

@@ -33,10 +33,12 @@ pub fn is_workflow(path: &str) -> bool {
 /// Whether a step of the workflow runs a harness. A file that cannot be read is
 /// taken to when it names an action that runs one.
 pub fn uses(workflow: &str) -> bool {
-    documents(workflow).map_or_else(
-        || names_an_action(workflow),
-        |documents| mappings(&documents).into_iter().any(is_harness_step),
-    )
+    let read = documents(workflow);
+    if read.is_err() {
+        return names_an_action(workflow);
+    }
+    let mut documents = read.iter();
+    documents.any(|documents| mappings(documents).into_iter().any(is_harness_step))
 }
 
 fn names_an_action(text: &str) -> bool {

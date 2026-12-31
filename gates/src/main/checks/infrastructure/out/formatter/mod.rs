@@ -5,9 +5,10 @@ use super::process::fed;
 use crate::checks::application::formatter::Formatter;
 use crate::checks::domain::product::Unit;
 use crate::checks::domain::shared::{ReadError, unreadable};
-use std::num::NonZeroUsize;
+use std::convert::identity;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::thread::ScopedJoinHandle;
 use std::thread::{available_parallelism, scope};
 
 /// The only configuration of the formatter that counts: a control path.
@@ -42,19 +43,26 @@ impl Rustfmt {
         Self { root }
     }
 
-    /// The staged configuration of the root, or none, in a file of this run.
-    fn config(&self) -> Result<PathBuf, ReadError> {
-        let staged = CONFIGS.into_iter().find_map(|name| {
+    fn staged(&self) -> Result<Vec<u8>, ReadError> {
+        for name in CONFIGS {
             let mut git = Command::new("git");
             git.arg("-C")
                 .arg(&self.root)
                 .args(["cat-file", "blob", name]);
-            let output = git.output().ok()?;
-            output.status.success().then_some(output.stdout)
-        });
+            let output = git.output()?;
+            if output.status.success() {
+                return Ok(output.stdout);
+            }
+        }
+        Ok(Vec::new())
+    }
+
+    /// The staged configuration of the root, or none, in a file of this run.
+    fn config(&self) -> Result<PathBuf, ReadError> {
+        let staged = self.staged()?;
         let run = format!("{}-{:?}", std::process::id(), std::thread::current().id());
         let file = std::env::temp_dir().join(format!("gate-rustfmt-{run}.toml"));
-        std::fs::write(&file, staged.unwrap_or_default())?;
+        std::fs::write(&file, staged)?;
         Ok(file)
     }
 
@@ -74,6 +82,8 @@ impl Rustfmt {
         Ok(output != unit.source.text.as_bytes())
     }
 }
+
+type Worker<'scope> = ScopedJoinHandle<'scope, Result<Vec<String>, ReadError>>;
 
 /// The units one thread formats.
 struct Share<'held> {
@@ -96,21 +106,25 @@ impl Rustfmt {
     /// One process for each unit, as many at once as the machine runs.
     fn formatted(&self, asked: Share<'_>) -> Result<Vec<String>, ReadError> {
         let Share { units, config } = asked;
-        let threads = available_parallelism().map_or(1, NonZeroUsize::get);
+        let threads = available_parallelism()?.get();
         let size = units.len().div_ceil(threads).max(1);
         scope(|scope| {
             let shares = units.chunks(size).map(|units| Share { units, config });
             let workers: Vec<_> = shares
                 .map(|share| scope.spawn(|| self.unformatted_of(share)))
                 .collect();
-            let joined = workers.into_iter().map(|worker| {
-                let stopped = |_| Err(unreadable("a formatter thread stopped"));
-                worker.join().unwrap_or_else(stopped)
-            });
+            let joined = workers.into_iter().map(joined);
             let found: Result<Vec<_>, _> = joined.collect();
             found.map(|found| found.concat())
         })
     }
+}
+
+fn joined(worker: Worker<'_>) -> Result<Vec<String>, ReadError> {
+    worker
+        .join()
+        .map_err(|_| unreadable("a formatter thread stopped"))
+        .and_then(identity)
 }
 
 impl Formatter for Rustfmt {
@@ -121,7 +135,7 @@ impl Formatter for Rustfmt {
             units: &whole.collect::<Vec<_>>(),
             config: &config,
         });
-        let _ = std::fs::remove_file(config);
+        std::fs::remove_file(config)?;
         found
     }
 }
