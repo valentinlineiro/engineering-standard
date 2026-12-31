@@ -1,38 +1,10 @@
-use crate::doubles::changes::UnreadableChanges;
-use crate::doubles::clock::{FixedClock, StatedClock};
-use crate::doubles::formatter::SilentFormatter;
-use crate::doubles::parser::SilentParser;
-use crate::doubles::repository::EmptyRepository;
-use crate::doubles::rulebook::{HookRulebook, OneRulebook, UnreadableRulebook};
-use crate::doubles::scanner::{SilentScanner, UnreadableScanner};
-use gate::checks::application::rulebook::{Asked, Rulebook};
-use gate::checks::application::run_phase::{Code, RunPhase, Sources};
+use crate::doubles::rulebook::{OneRulebook, UnreadableRulebook};
+use crate::doubles::sources::{Measured, measured, merged, sources, without_a_scanner};
+use gate::checks::application::rulebook::Asked;
+use gate::checks::application::run_phase::RunPhase;
 use gate::checks::domain::coverage::Rule;
 use gate::checks::domain::coverage::assess::{Line, Status};
 use gate::checks::domain::shared::ReadError;
-
-pub(super) fn sources(rulebook: Box<dyn Rulebook>) -> Sources {
-    Sources {
-        code: Code {
-            repository: Box::new(EmptyRepository),
-            parser: Box::new(SilentParser),
-            formatter: Box::new(SilentFormatter),
-            scanner: Box::new(SilentScanner),
-        },
-        changes: Box::new(UnreadableChanges),
-        rulebook,
-        clock: Box::new(FixedClock),
-    }
-}
-
-fn without_a_scanner() -> Sources {
-    let sources = sources(Box::new(HookRulebook("SEC-1".to_string())));
-    let code = Code {
-        scanner: Box::new(UnreadableScanner),
-        ..sources.code
-    };
-    Sources { code, ..sources }
-}
 
 fn pr() -> Asked {
     Asked {
@@ -87,21 +59,7 @@ fn shouldNotAssessSec1WhenTheScannerCannotRead() {
     assert_eq!(result, expected);
 }
 
-/// The one rule a run judges and what the clock reads.
-struct Measured {
-    rule: &'static str,
-    moments: &'static [u64],
-}
-
-fn measured(run: Measured) -> Sources {
-    let Measured { rule, moments } = run;
-    Sources {
-        clock: Box::new(StatedClock::of(moments)),
-        ..sources(Box::new(HookRulebook(rule.to_string())))
-    }
-}
-
-pub(super) fn untriggered() -> Asked {
+fn untriggered() -> Asked {
     Asked {
         phase: "hook".to_string(),
         base: None,
@@ -123,7 +81,7 @@ fn triggered_after_the_verdict() -> Asked {
     }
 }
 
-pub(super) fn statuses(run: Result<Vec<Line>, ReadError>) -> Vec<Status> {
+fn statuses(run: Result<Vec<Line>, ReadError>) -> Vec<Status> {
     let lines = run.expect("rules");
     lines.iter().map(|line| line.status).collect()
 }
@@ -190,5 +148,15 @@ fn shouldNotAssessCost7WhenTheClockGoesBackwards() {
         }))
         .run(&untriggered()),
     );
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldPassExc3WhenTheBaseAlreadyHeldTheLine() {
+    let expected = vec![Status::Pass];
+    let result = statuses(RunPhase::new(merged()).run(&Asked {
+        base: Some("base".to_string()),
+        ..untriggered()
+    }));
     assert_eq!(result, expected);
 }
