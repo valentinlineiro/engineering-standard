@@ -1,5 +1,5 @@
 use crate::doubles::rulebook::{OneRulebook, UnreadableRulebook};
-use crate::doubles::sources::{Measured, measured, merged, sources, without_a_scanner};
+use crate::kit::sources::{Measured, measured, merged, sources, without_a_scanner};
 use gate::checks::application::rulebook::Asked;
 use gate::checks::application::run_phase::RunPhase;
 use gate::checks::domain::coverage::Rule;
@@ -92,7 +92,7 @@ fn shouldFailCost7WhenHookRulesAreOverTheLimit() {
     let result = statuses(
         RunPhase::new(measured(Measured {
             rule: "COST-7",
-            moments: &[0, 11],
+            moments: &[0, 11, 11],
         }))
         .run(&untriggered()),
     );
@@ -105,7 +105,7 @@ fn shouldNotAssessCost8WhenNoTriggerTimeIsGiven() {
     let result = statuses(
         RunPhase::new(measured(Measured {
             rule: "COST-8",
-            moments: &[0],
+            moments: &[0, 0, 0],
         }))
         .run(&untriggered()),
     );
@@ -131,7 +131,7 @@ fn shouldNotAssessCost8WhenTheTriggerIsAfterTheVerdict() {
     let result = statuses(
         RunPhase::new(measured(Measured {
             rule: "COST-8",
-            moments: &[5],
+            moments: &[5, 5, 5],
         }))
         .run(&triggered_after_the_verdict()),
     );
@@ -144,7 +144,7 @@ fn shouldNotAssessCost7WhenTheClockGoesBackwards() {
     let result = statuses(
         RunPhase::new(measured(Measured {
             rule: "COST-7",
-            moments: &[100, 50],
+            moments: &[100, 50, 50],
         }))
         .run(&untriggered()),
     );

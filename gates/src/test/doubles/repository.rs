@@ -49,11 +49,15 @@ pub struct LinedRepository(pub Vec<String>);
 
 impl Repository for LinedRepository {
     fn snapshot(&self) -> Result<Snapshot, ReadError> {
-        EmptyRepository.snapshot()
+        Ok(Snapshot::new(Parts {
+            documents: Vec::new(),
+            paths: Vec::new(),
+            journeys: Vec::new(),
+        }))
     }
 
     fn tracked(&self) -> Result<Vec<Tracked>, ReadError> {
-        EmptyRepository.tracked()
+        Ok(Vec::new())
     }
 
     fn exceptions(&self) -> Result<Vec<String>, ReadError> {
