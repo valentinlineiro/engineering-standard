@@ -36,10 +36,10 @@ fn faults(unit: &Unit) -> Vec<Violation> {
         .collect()
 }
 
-/// In in/, and not the error mapper.
+/// In in/, and not the error mapper of a role.
 fn is_outside(unit: &Unit) -> bool {
     let segments = module(unit);
-    let inside = segments.get(1..);
-    let inbound = inside.is_some_and(|inner| inner.starts_with(&INBOUND));
-    inbound && segments.last() != Some(&MAPPER)
+    let inside = segments.get(1..).unwrap_or_default();
+    let mapper = matches!(inside, [_, _, _, MAPPER]);
+    inside.starts_with(&INBOUND) && !mapper
 }

@@ -12,6 +12,7 @@
   ],
   "scope": [
     "gates/",
+    "docs/superpowers/specs/2026-12-31-domain-rules-design.md",
     "changes/formatted-errors.json"
   ],
   "dependencies": [],

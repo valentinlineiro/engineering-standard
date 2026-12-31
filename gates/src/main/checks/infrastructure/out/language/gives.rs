@@ -1,4 +1,4 @@
-//! Whether what an arm gives is an error, and whether it formats one.
+//! Whether what an arm gives is an error.
 
 use super::handling::is_outcome;
 use super::syntax::{Source, children, descendants, last_segment, text};
@@ -6,25 +6,8 @@ use tree_sitter::Node;
 
 /// What stops the run: no value stands for the error.
 const PANICS: [&str; 4] = ["panic", "unreachable", "todo", "unimplemented"];
-const FORMATS: [&str; 14] = [
-    "format",
-    "format_args",
-    "write",
-    "writeln",
-    "print",
-    "println",
-    "eprint",
-    "eprintln",
-    "panic",
-    "error",
-    "warn",
-    "info",
-    "debug",
-    "trace",
-];
 /// What holds an error and is still one.
 const WRAPPERS: [&str; 3] = ["Some", "Ready", "Ok"];
-const TEXTED: &str = "to_string";
 const TRANSLATION: &str = "map_err";
 
 /// Whether the body ends in an error, and every early return gives one.
@@ -105,35 +88,10 @@ fn tail(block: Node<'_>) -> Option<Node<'_>> {
         .last()
 }
 
-fn named<'held>(said: Source<'held>) -> impl Fn(&str) -> &'held str {
+pub(super) fn named<'held>(said: Source<'held>) -> impl Fn(&str) -> &'held str {
     move |field| {
         let node = said.node.child_by_field_name(field);
         let path = node.map(|node| text(Source { node, ..said }));
         last_segment(path.unwrap_or_default())
     }
-}
-
-pub(super) fn formats(said: Source<'_>) -> bool {
-    let mut nodes = descendants(said.node).into_iter();
-    nodes.any(|node| formatting(Source { node, ..said }))
-}
-
-fn formatting(said: Source<'_>) -> bool {
-    let node = said.node;
-    match node.kind() {
-        "macro_invocation" => FORMATS.contains(&named(said)("macro")),
-        "field_identifier" | "scoped_identifier" => last_segment(text(said)) == TEXTED,
-        "identifier" => unparsed(said),
-        _ => false,
-    }
-}
-
-/// The same inside a macro, where nothing is parsed.
-fn unparsed(said: Source<'_>) -> bool {
-    let node = said.node;
-    let held = node.parent();
-    let held = held.is_some_and(|parent| parent.kind() == "token_tree");
-    let called = node.next_sibling().is_some_and(|next| next.kind() == "!");
-    let name = text(said);
-    held && (name == TEXTED || (called && FORMATS.contains(&name)))
 }

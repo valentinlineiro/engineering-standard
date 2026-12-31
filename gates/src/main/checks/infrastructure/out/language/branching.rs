@@ -59,7 +59,7 @@ fn handled(nodes: &[Found<'_>]) -> Handling {
     Handling {
         crowded: nodes.iter().copied().filter_map(handling).collect(),
         swallowed: nodes.iter().copied().flat_map(swallowed).collect(),
-        formatted: nodes.iter().copied().filter_map(formatted).collect(),
+        formatted: nodes.iter().copied().flat_map(formatted).collect(),
     }
 }
 
