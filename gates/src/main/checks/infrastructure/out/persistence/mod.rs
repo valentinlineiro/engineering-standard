@@ -1,3 +1,4 @@
+pub mod agents;
 mod contents;
 mod declaration;
 mod declarations;

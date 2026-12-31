@@ -1,4 +1,5 @@
 use super::changes::Changes;
+use super::check_agents::{Compared, based, check_agents};
 use super::check_files::check_files;
 use super::clock::Clock;
 use super::formatter::Formatter;
@@ -84,6 +85,8 @@ impl RunPhase {
         let ended = self.sources.clock.now();
         ran.push(hook_timed(Span { started, ended }));
         ran.extend(self.changed(asked));
+        let changes = self.sources.changes.as_ref();
+        ran.push(check_agents(Compared { changes, asked }));
         ran.push(run_timed(Triggered {
             at: asked.triggered,
             verdict: self.sources.clock.now(),
@@ -141,11 +144,6 @@ impl RunPhase {
     }
 
     fn change(&self, asked: &Asked) -> Result<Change, ReadError> {
-        match &asked.base {
-            Some(base) => self.sources.changes.since(base),
-            None => Err(ReadError {
-                message: "no base given".to_string(),
-            }),
-        }
+        self.sources.changes.since(based(asked)?)
     }
 }

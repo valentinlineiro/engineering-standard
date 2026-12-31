@@ -1,0 +1,1 @@
+{"environments":[{"name":"reviewer","harness":{"name":"claude-code","version":"2.1.358"},"models":[],"tools":[],"skills":[],"plugins":[],"servers":[],"network":[],"secrets":[],"stop":"Cancel its run.","defined":[".github/workflows/review.yml"]}]}

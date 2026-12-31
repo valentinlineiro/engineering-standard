@@ -4,7 +4,7 @@ use serde_json::Deserializer;
 use std::collections::HashSet;
 
 /// Whether an object of a valid JSON text names one key twice.
-pub(super) fn repeats_a_key(text: &str) -> bool {
+pub(in super::super) fn repeats_a_key(text: &str) -> bool {
     let mut objects = Objects(Vec::new());
     let mut rest = text;
     while let Some(at) = rest.find(['{', '}', '"']) {

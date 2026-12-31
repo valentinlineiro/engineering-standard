@@ -5,8 +5,9 @@ mod keys;
 
 use super::markdown::Source;
 use crate::checks::domain::change::Declaration;
+pub(super) use fields::{Allowed, strangers};
 use fields::{mistyped, unknown};
-use keys::repeats_a_key;
+pub(super) use keys::repeats_a_key;
 use serde_json::{Value, json};
 
 pub fn declaration(source: Source) -> Declaration {

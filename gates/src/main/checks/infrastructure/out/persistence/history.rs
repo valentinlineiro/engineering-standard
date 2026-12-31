@@ -1,7 +1,9 @@
+use super::agents::environments;
 use super::declarations::touched;
 use super::git::Git;
 use super::sizes::{Since, sizes};
 use crate::checks::application::changes::Changes;
+use crate::checks::domain::agents::Environments;
 use crate::checks::domain::change::{Change, Parts, Record, Records};
 use crate::checks::domain::shared::{ReadError, is_record};
 use std::path::PathBuf;
@@ -98,6 +100,14 @@ impl Changes for GitHistory {
         let commit = self.git().merge_base(base)?;
         let parts = self.parts(commit.as_str())?;
         Ok(Change::new(parts))
+    }
+
+    fn environments(&self, base: &str) -> Result<Environments, ReadError> {
+        let commit = self.git().merge_base(base)?;
+        environments(Since {
+            git: self.git(),
+            commit: commit.as_str(),
+        })
     }
 
     fn standing(&self, base: &str) -> Result<Vec<String>, ReadError> {

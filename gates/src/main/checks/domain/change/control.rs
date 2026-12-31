@@ -1,4 +1,5 @@
 use super::{Finding, Parts, Violation};
+use crate::checks::domain::shared::{Listing, is_listed};
 
 const LIST: &str = "control-paths";
 
@@ -26,19 +27,6 @@ fn changed(path: &str) -> Violation {
 fn entry(line: &str) -> Option<&str> {
     let text = line.trim();
     (!text.is_empty() && !text.starts_with('#')).then_some(text)
-}
-
-pub(super) struct Listing<'held> {
-    pub(super) path: &'held str,
-    pub(super) entries: &'held [&'held str],
-}
-
-pub(super) fn is_listed(asked: Listing<'_>) -> bool {
-    let Listing { path, entries } = asked;
-    entries.iter().any(|listed| {
-        let inside = listed.ends_with('/') && path.starts_with(listed);
-        inside || path == *listed
-    })
 }
 
 struct Stopped<'held> {

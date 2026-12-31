@@ -19,3 +19,17 @@ pub fn is_source(path: &str) -> bool {
     let mut folders = path.split('/');
     !is_fixture(path) && folders.any(|folder| folder == "src")
 }
+
+/// A path and the entries that may cover it, a folder ending in `/`.
+pub struct Listing<'held> {
+    pub path: &'held str,
+    pub entries: &'held [&'held str],
+}
+
+pub fn is_listed(asked: Listing<'_>) -> bool {
+    let Listing { path, entries } = asked;
+    entries.iter().any(|listed| {
+        let inside = listed.ends_with('/') && path.starts_with(listed);
+        inside || path == *listed
+    })
+}
