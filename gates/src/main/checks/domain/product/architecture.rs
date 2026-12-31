@@ -1,16 +1,13 @@
 //! ARC-1: who may depend on whom, by the path of each unit.
 
-use super::crates::Crates;
+use super::crates::{Crates, Inside};
 use super::location::Layer;
-use super::modules::{Written, module, resolved};
+use super::modules::module;
 use super::{Products, Unit};
 use crate::checks::domain::shared::{Finding, Report, Violation};
 
 const PRODUCTION: &str = "src/main/";
 const RULE: &str = "ARC-1";
-const ROOT: &str = "crate";
-const INTERNAL: [&str; 3] = [ROOT, "self", "super"];
-const ROOTS: [&str; 2] = ["main", "lib"];
 const TESTS: &str = "test";
 
 /// The graph between the layers, and what the inner ones may reach outside.
@@ -51,7 +48,7 @@ impl Judged<'_> {
 
     /// What is wrong with a dependency the unit names.
     fn unseen(&self, path: &str) -> Option<String> {
-        let (first, rest) = path.split_once("::").unwrap_or((path, ""));
+        let first = path.split_once("::").map_or(path, |parts| parts.0);
         let unit = self.unit;
         let crates = Crates {
             unit,
@@ -60,23 +57,15 @@ impl Judged<'_> {
         if crates.is_hidden_by_a_module(first) {
             return None;
         }
-        if INTERNAL.contains(&first) {
-            return self.hidden(path);
-        }
-        let other = crates.is_of_the_workspace(first);
-        let crossed = other.then(|| self.hidden(&format!("{ROOT}::{rest}")));
         let unlisted = crates.unlisted(first);
-        unlisted.or_else(|| crossed.flatten())
+        unlisted.or_else(|| crates.inside(path).and_then(|found| self.hidden(found)))
     }
 
-    fn hidden(&self, path: &str) -> Option<String> {
-        let own = module(self.unit);
-        let root = ROOTS.iter().any(|root| own == [*root]);
-        let from = if root { &[][..] } else { &own[..] };
-        let target = resolved(Written { from, path });
+    fn hidden(&self, found: Inside<'_>) -> Option<String> {
+        let Inside { said, target, .. } = found;
         let layer = self.layer();
         let hidden = !layer.sees(&target);
-        hidden.then(|| format!("{} may not depend on `{path}`", layer.said()))
+        hidden.then(|| format!("{} may not depend on `{said}`", layer.said()))
     }
 
     /// Nondeterminism, input and output, and crates the layer does not list.

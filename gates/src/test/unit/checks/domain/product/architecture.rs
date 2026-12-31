@@ -1,7 +1,7 @@
 use super::{Staged, file};
 use crate::kit::messages;
 use gate::checks::application::parser::Parser;
-use gate::checks::domain::product::{architecture, units};
+use gate::checks::domain::product::{Products, architecture, units};
 use gate::checks::infrastructure::out::language::Rust;
 
 pub(super) const DOMAIN: &str = "src/main/a/domain/order/order.rs";
@@ -29,6 +29,10 @@ const FILED: &str = "use std::fs::read;\n";
 pub(super) const MANIFEST: &str = "[package]\nname = \"sample\"\nedition = \"2024\"\n\n[dependencies]\npercent-encoding = \"2\"\n";
 
 pub(super) fn told(files: &[(&str, &str)]) -> Vec<String> {
+    messages(architecture(&read(files)).violations)
+}
+
+pub(super) fn read(files: &[(&str, &str)]) -> Products {
     let own = files.iter().any(|(path, _)| *path == "Cargo.toml");
     let manifest = (!own).then_some(("Cargo.toml", MANIFEST));
     let tracked: Vec<_> = manifest
@@ -37,8 +41,7 @@ pub(super) fn told(files: &[(&str, &str)]) -> Vec<String> {
         .map(|&(path, text)| file(Staged { path, text }))
         .collect();
     let found = units(&tracked).expect("units");
-    let found = found.described(|text| Rust.facts(text)).expect("facts");
-    messages(architecture(&found).violations)
+    found.described(|text| Rust.facts(text)).expect("facts")
 }
 
 #[test]

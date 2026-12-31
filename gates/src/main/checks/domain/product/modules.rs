@@ -4,6 +4,9 @@ use super::Unit;
 
 const SOURCES: &str = "src/main/";
 const ENTRY: &str = "mod";
+/// The folders of `src/main/` that are no module.
+const COMMON: [&str; 3] = [COMPOSITION, "shared", "catalogs"];
+const COMPOSITION: &str = "composition";
 const ROOT: &str = "crate";
 const SAME: &str = "self";
 const ABOVE: &str = "super";
@@ -18,13 +21,39 @@ pub(super) fn module(unit: &Unit) -> Vec<&str> {
         .collect()
 }
 
-pub(super) struct Written<'held> {
-    pub from: &'held [&'held str],
+/// Whether the unit wires the parts.
+pub(super) fn is_wiring(unit: &Unit) -> bool {
+    module(unit).first() == Some(&COMPOSITION)
+}
+
+/// The folder of a module the unit stands in: its layer.
+pub(super) fn part(unit: &Unit) -> Option<&str> {
+    module(unit).get(1).copied()
+}
+
+/// The module whose folder holds the unit.
+pub(super) fn folder(unit: &Unit) -> Option<&str> {
+    let name = unit.name().strip_prefix(SOURCES)?;
+    let (first, _) = name.split_once('/')?;
+    Some(first).filter(|first| !COMMON.contains(first))
+}
+
+/// The module a unit is part of: its folder, or the one the wiring is named for.
+pub(super) fn owner(unit: &Unit) -> Option<&str> {
+    let wired = match module(unit)[..] {
+        [COMPOSITION, name, ..] => Some(name),
+        _ => None,
+    };
+    folder(unit).or(wired)
+}
+
+pub(super) struct Written<'from, 'held> {
+    pub from: &'from [&'held str],
     pub path: &'held str,
 }
 
 /// A written path from the root of the crate; a bare one starts at a child.
-pub(super) fn resolved<'held>(written: Written<'held>) -> Vec<&'held str> {
+pub(super) fn resolved<'held>(written: Written<'_, 'held>) -> Vec<&'held str> {
     let Written { from, path } = written;
     let mut segments = path.split("::").peekable();
     let mut found = from.to_vec();

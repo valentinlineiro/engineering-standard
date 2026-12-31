@@ -26,7 +26,7 @@ What an `infrastructure/` class is in a language without classes:
 - `domain` and `application` name no nondeterministic source; the adapter lists them. `domain` also names none of the paths in `adapters/rust/io-paths`.
 - A crate of the manifest named in `domain` or `application` is listed for that layer in `dependencies` at the root, one `<layer> <crate>` a line. The file is a control path. This repository lists `percent_encoding` and `spdx` for `domain`.
 
-**MOD-1.** A module is a folder of `src/main/` other than `composition`, `shared` and `catalogs`. Its public entry is what `crate::<module>` names directly. `shared/` holds only value objects, which are types with no method that takes `&mut self`, and domain errors: no trait and no free function. No two modules depend on each other, directly or through others.
+**MOD-1.** A module is a folder of `src/main/` other than `composition`, `shared` and `catalogs`. Its public entry is what `crate::<module>` names directly. `shared/` holds only value objects, which are types with no method that takes `&mut self`, and domain errors: no trait and no free function. Only `infrastructure/` and `composition/` depend on another module, and `composition/<name>` may name anything of module `<name>`. No two modules depend on each other, directly or through others.
 
 **UC-1.** A use case is what UT-1 and TST-1 already take it to be: a unit of `application/` that holds no contract, other than a `mod.rs` with no function. It has one public function, a constructor apart, names no other use case unit, and declares no name with the words the rule bans.
 

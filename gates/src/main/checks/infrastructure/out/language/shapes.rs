@@ -1,5 +1,6 @@
 //! The types and interfaces a source declares, by the query of the adapter.
 
+use super::builds::builds;
 use super::fragments::Fragment;
 use super::queries::{Captured, Searched, captured};
 use super::scopes::scope;
@@ -27,7 +28,8 @@ pub(super) fn declarations(fragments: &[Fragment]) -> Result<Types, ReadError> {
             _ => found.parts.extend(declared(&capture)),
         }
     }
-    Ok(found)
+    let builds = builds(fragments)?;
+    Ok(Types { builds, ..found })
 }
 
 fn declared(capture: &Captured<'_>) -> Option<Part> {

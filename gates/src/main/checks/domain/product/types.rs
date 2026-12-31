@@ -1,8 +1,18 @@
+use super::Mark;
+
 #[derive(Default)]
 pub struct Types {
     /// The types declared and the blocks that add to them.
     pub parts: Vec<Part>,
     pub interfaces: Vec<Interface>,
+    pub builds: Builds,
+}
+
+#[derive(Default)]
+pub struct Builds {
+    /// The functions of no type, those that change their receiver and the
+    /// mutable statics.
+    pub loose: Vec<Mark>,
 }
 
 /// A declaration of a type, or an implementation block for one.
