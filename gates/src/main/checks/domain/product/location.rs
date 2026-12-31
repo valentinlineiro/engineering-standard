@@ -8,6 +8,7 @@ const APPLICATION: &str = "application";
 const INBOUND: &str = "in";
 const OUTBOUND: &str = "out";
 const MAIN: &str = "main";
+const FAKES: &str = "fakes";
 
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Layer {
@@ -37,20 +38,38 @@ impl Layer {
         }
     }
 
-    /// ARC-1: whether a unit of this layer may depend on one of that layer.
-    pub(super) fn sees(self, other: Layer) -> bool {
-        let inner = matches!(other, Layer::Domain | Layer::Application | Layer::Shared);
+    /// The layers a unit of this one may depend on.
+    fn seen(self) -> &'static [Layer] {
+        use Layer::{Application, Composition, Domain, Inbound, Main, Other, Outbound, Shared};
         match self {
-            Layer::Domain => other == Layer::Domain || other == Layer::Other,
-            Layer::Application => {
-                matches!(other, Layer::Domain | Layer::Shared | Layer::Other) || self == other
-            }
-            Layer::Inbound | Layer::Outbound => inner || self == other || other == Layer::Other,
-            Layer::Composition => other != Layer::Main,
-            Layer::Main => other == Layer::Composition,
-            Layer::Shared => other == Layer::Shared,
-            Layer::Other => other != Layer::Composition,
+            Domain => &[Domain, Other],
+            Application => &[Domain, Application, Shared, Other],
+            Inbound => &[Domain, Application, Shared, Inbound, Other],
+            Outbound => &[Domain, Application, Shared, Outbound, Other],
+            Composition => &[
+                Domain,
+                Application,
+                Inbound,
+                Outbound,
+                Composition,
+                Shared,
+                Other,
+            ],
+            Main => &[Composition],
+            Shared => &[Shared],
+            Other => &[Domain, Application, Inbound, Outbound, Shared, Main, Other],
         }
+    }
+
+    /// ARC-1: whether a unit of this layer may depend on these segments.
+    pub(super) fn sees(self, target: &[&str]) -> bool {
+        let fake = self == Layer::Composition && target.contains(&FAKES);
+        self.seen().contains(&Layer::of(target)) && !fake
+    }
+
+    /// The layer that may do no input or output.
+    pub(super) fn is_pure(self) -> bool {
+        self == Layer::Domain
     }
 
     /// The layers that list the crates they may use.

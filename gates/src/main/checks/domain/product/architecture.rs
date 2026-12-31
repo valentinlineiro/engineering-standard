@@ -9,7 +9,6 @@ const PRODUCTION: &str = "src/main/";
 const RULE: &str = "ARC-1";
 const ROOT: &str = "crate";
 const INTERNAL: [&str; 3] = [ROOT, "self", "super"];
-const FAKES: &str = "fakes";
 const MANIFEST: &str = "Cargo.toml";
 const TESTS: &str = "test/";
 
@@ -20,16 +19,7 @@ pub fn architecture(found: &Products) -> Report {
         .iter()
         .filter(|unit| unit.name().starts_with(PRODUCTION));
     let violations = production.flat_map(|unit| {
-        let package = found
-            .packages
-            .iter()
-            .find(|package| package.path.strip_suffix(MANIFEST) == Some(unit.root.as_str()));
-        let allowed = &found.allowed;
-        let judged = Judged {
-            unit,
-            package,
-            allowed,
-        };
+        let judged = Judged { unit, found };
         judged.violations()
     });
     Report {
@@ -39,17 +29,23 @@ pub fn architecture(found: &Products) -> Report {
 
 struct Judged<'held> {
     unit: &'held Unit,
-    package: Option<&'held Package>,
-    allowed: &'held [String],
+    found: &'held Products,
 }
 
 impl Judged<'_> {
+    fn package(&self) -> Option<&Package> {
+        let root = self.unit.root.as_str();
+        let mut packages = self.found.packages.iter();
+        packages.find(|package| package.path.strip_suffix(MANIFEST) == Some(root))
+    }
+
     fn layer(&self) -> Layer {
         Layer::of(&module(self.unit))
     }
 
     fn violations(&self) -> Vec<Violation> {
-        let paths = self.unit.facts.wiring().reach.paths.iter();
+        let wiring = self.unit.facts.wiring();
+        let paths = wiring.reach.paths.iter();
         let mut found: Vec<String> = paths.filter_map(|path| self.unseen(path)).collect();
         found.extend(self.impure());
         found.extend(self.tested());
@@ -61,7 +57,7 @@ impl Judged<'_> {
     /// What is wrong with a dependency the unit names.
     fn unseen(&self, path: &str) -> Option<String> {
         let (first, rest) = path.split_once("::").unwrap_or((path, ""));
-        let library = self.package.map(|package| package.library.as_str());
+        let library = self.package().map(|package| package.library.as_str());
         if library == Some(first) {
             return self.hidden(&format!("{ROOT}::{rest}"));
         }
@@ -76,8 +72,7 @@ impl Judged<'_> {
         let from = &from;
         let target = resolved(Written { from, path });
         let layer = self.layer();
-        let fake = layer == Layer::Composition && target.contains(&FAKES);
-        let hidden = !layer.sees(Layer::of(&target)) || fake;
+        let hidden = !layer.sees(&target);
         hidden.then(|| format!("{} may not depend on `{path}`", layer.said()))
     }
 
@@ -85,10 +80,10 @@ impl Judged<'_> {
     fn unlisted(&self, name: &str) -> Option<String> {
         let layer = self.layer();
         let depended = self
-            .package
+            .package()
             .is_some_and(|package| package.dependencies.iter().any(|found| found == name));
         let line = format!("{} {name}", layer.said());
-        let listed = self.allowed.contains(&line);
+        let listed = self.found.allowed.contains(&line);
         let unlisted = layer.is_core() && depended && !listed;
         unlisted.then(|| format!("{} does not list the crate `{name}`", layer.said()))
     }
@@ -104,7 +99,7 @@ impl Judged<'_> {
         let mut found: Vec<String> = banned
             .map(|banned| format!("{} may not depend on `{}`", layer.said(), banned.mark.text))
             .collect();
-        let io = reach.io.filter(|_| layer == Layer::Domain);
+        let io = reach.io.filter(|_| layer.is_pure());
         found.extend(io.map(|_| "domain may not do input or output".to_string()));
         found
     }
