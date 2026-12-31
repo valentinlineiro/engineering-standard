@@ -4,7 +4,7 @@ mod immutable;
 mod intent;
 mod size;
 
-pub use declared::{Declaration, Recorded};
+pub use declared::{Amended, Declaration, Recorded};
 pub use size::Size;
 
 use super::shared::{Finding, Report, Violation, is_declaration, is_source};
@@ -16,11 +16,12 @@ pub struct Record {
 }
 
 /// The records a change touches: decisions the base holds, and the change
-/// records it adds.
+/// records it adds or amends.
 #[derive(Default)]
 pub struct Records {
     pub decisions: Vec<Record>,
     pub declarations: Vec<Declaration>,
+    pub amended: Vec<Amended>,
 }
 
 pub struct Parts {

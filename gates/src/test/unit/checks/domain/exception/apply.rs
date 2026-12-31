@@ -41,6 +41,7 @@ fn left(asked: Applied<'_>) -> Vec<String> {
     let Applied { rule, lines, ran } = asked;
     let after = applied(Applying {
         lines: Ok(lines),
+        standing: Vec::new(),
         ran,
         window: &FixedClock.window(),
     });
@@ -138,6 +139,7 @@ fn shouldNotAssessEveryExceptionRuleWhenTheFileCannotBeRead() {
         lines: Err(ReadError {
             message: "boom".to_string(),
         }),
+        standing: Vec::new(),
         ran: Vec::new(),
         window: &FixedClock.window(),
     })
@@ -145,5 +147,37 @@ fn shouldNotAssessEveryExceptionRuleWhenTheFileCannotBeRead() {
     .filter(|ran| ran.outcome.is_err())
     .flat_map(|ran| ran.rules.to_vec())
     .collect();
+    assert_eq!(result, expected);
+}
+
+/// What EXC-3 says of a line of LOOP-5 that finds nothing.
+fn idle(standing: Vec<String>) -> Vec<String> {
+    let line = ["LOOP-5", "changes/1.json", "-", "a secret"].join("\t");
+    let violations = Vec::new();
+    let after = applied(Applying {
+        lines: Ok(vec![line]),
+        standing,
+        ran: vec![Ran {
+            rules: &["LOOP-5"],
+            outcome: Ok(Report { violations }),
+        }],
+        window: &FixedClock.window(),
+    });
+    let reports = after.into_iter().filter_map(|ran| ran.outcome.ok());
+    let violations = reports.flat_map(|report| report.violations);
+    violations.map(|violation| violation.message).collect()
+}
+
+#[test]
+fn shouldReportUnusedWhenTheChangeAddsTheLine() {
+    let expected = vec!["line 1: excepts nothing".to_string()];
+    let result = idle(Vec::new());
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldNotReportUnusedWhenTheBaseHeldTheLine() {
+    let expected: Vec<String> = Vec::new();
+    let result = idle(vec!["LOOP-5\tchanges/1.json\t-\ta secret".to_string()]);
     assert_eq!(result, expected);
 }

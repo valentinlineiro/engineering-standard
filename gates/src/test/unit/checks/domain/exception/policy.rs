@@ -32,3 +32,17 @@ fn shouldRefuseSecretWhenItHasADate() {
     let result = faults(line(["SEC-1", VALUE, "2020-01-01", "revoked"]));
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldAcceptRecordWhenSubjectIsItsPath() {
+    let expected: Vec<String> = vec![];
+    let result = faults(line(["LOOP-5", "changes/1.json", "-", "a secret"]));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldRefuseRecordWhenSubjectIsAnotherPath() {
+    let expected = vec![UNWRITTEN.to_string()];
+    let result = faults(line(["LOOP-5", "docs/a.md", "-", "a secret"]));
+    assert_eq!(result, expected);
+}

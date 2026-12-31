@@ -12,6 +12,7 @@ pub(super) const RULES: [&[&str]; 3] = [&["EXC-1"], &["EXC-2"], &["EXC-3"]];
 /// The lines of the file, what the checks found and the dates that count.
 pub struct Applying<'held> {
     pub lines: Result<Vec<String>, ReadError>,
+    pub standing: Vec<String>,
     pub ran: Vec<Ran>,
     pub window: &'held Window,
 }
@@ -21,6 +22,7 @@ pub fn applied(asked: Applying<'_>) -> Vec<Ran> {
     match asked.lines {
         Ok(lines) => registered(Registered {
             lines,
+            standing: asked.standing,
             ran: asked.ran,
             window: asked.window,
         }),
@@ -33,13 +35,21 @@ pub fn applied(asked: Applying<'_>) -> Vec<Ran> {
 
 struct Registered<'held> {
     lines: Vec<String>,
+    standing: Vec<String>,
     ran: Vec<Ran>,
     window: &'held Window,
 }
 
 fn registered(asked: Registered<'_>) -> Vec<Ran> {
-    let Registered { lines, ran, window } = asked;
-    let register = &register(Written { lines, ran: &ran });
+    let Registered {
+        lines,
+        standing,
+        ran,
+        window,
+    } = asked;
+    let mut register = register(Written { lines, ran: &ran });
+    register.standing = standing;
+    let register = &register;
     under_register(Excepting {
         register,
         ran,
@@ -91,6 +101,7 @@ fn register(found: Written<'_>) -> Register {
     Register {
         checked: checked.collect(),
         lines,
+        standing: Vec::new(),
     }
 }
 
@@ -110,7 +121,8 @@ fn excepted(asked: Excepting<'_>) -> (Vec<Ran>, Report) {
     } = asked;
     let mut unused = Vec::new();
     for line in &in_force(Dates { register, window }) {
-        let finds_nothing = is_idle(Claim { line, ran: &ran });
+        let claim = Claim { line, ran: &ran };
+        let finds_nothing = is_idle(claim) && !is_settled(Settled { line, register });
         let runs = ran.into_iter();
         ran = runs.map(|ran| without(Removal { line, ran })).collect();
         unused.extend(finds_nothing.then(|| (line.number, "excepts nothing".to_string())));
@@ -165,6 +177,19 @@ fn is_idle(asked: Claim<'_>) -> bool {
                 violation: found,
             })
         })
+}
+
+struct Settled<'held> {
+    line: &'held Line<'held>,
+    register: &'held Register,
+}
+
+/// EXC-3 judges a line of a rule on one change only where it is added or edited.
+fn is_settled(asked: Settled<'_>) -> bool {
+    let Settled { line, register } = asked;
+    let text = register.lines.get(line.number - 1);
+    let held = text.is_some_and(|text| register.standing.contains(text));
+    held && policy(line.rule).is_some_and(|policy| policy.judges_one_change())
 }
 
 struct Matching<'held> {

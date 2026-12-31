@@ -15,6 +15,8 @@ const NO_DATE: &str = "-";
 pub struct Register {
     pub lines: Vec<String>,
     pub checked: Vec<&'static str>,
+    /// The lines the base of the change already held.
+    pub standing: Vec<String>,
 }
 
 pub struct Line<'held> {

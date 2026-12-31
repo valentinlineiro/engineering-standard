@@ -53,12 +53,11 @@ impl Since<'_> {
         Ok(listed.split_terminator('\0').map(str::to_string).collect())
     }
 
-    /// The files the base does not hold, a moved one among them: a change
-    /// record is new even when git reads it as another file moved.
-    fn added(&self) -> Result<Vec<String>, ReadError> {
+    /// The files of the diff with a moved one read as removed and added: a
+    /// change record is new even when git reads it as another file moved.
+    pub(super) fn unrenamed(&self, filter: &str) -> Result<Vec<String>, ReadError> {
         let mut arguments = DIFF.to_vec();
-        let filter = ["--no-renames", "--name-only", "--diff-filter=A"];
-        arguments.extend(filter);
+        arguments.extend(["--no-renames", "--name-only", filter]);
         arguments.extend([self.commit, "HEAD"]);
         let listed = self.git.output(&arguments)?;
         Ok(listed.split_terminator('\0').map(str::to_string).collect())
@@ -115,7 +114,7 @@ fn size(record: &str) -> Result<Size, ReadError> {
 }
 
 pub(super) fn sizes(since: Since<'_>) -> Result<Vec<Size>, ReadError> {
-    let added = since.added()?;
+    let added = since.unrenamed("--diff-filter=A")?;
     let mut found = since.kept()?;
     for size in &mut found {
         size.added = added.contains(&size.path);

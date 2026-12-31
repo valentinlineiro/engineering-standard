@@ -1,5 +1,5 @@
 use crate::kit::messages;
-use gate::checks::domain::change::{Change, Declaration, Parts, Records};
+use gate::checks::domain::change::{Amended, Change, Declaration, Parts, Records};
 
 const RECORD: &str = "changes/63.json";
 
@@ -136,5 +136,38 @@ fn shouldNotAssessTheScopeWhenThereIsNoRecord() {
 fn shouldReportAnotherRecordWhenItIsOutsideTheScope() {
     let expected = vec!["changes/0.json"];
     let result = strays("changes/0.json");
+    assert_eq!(result, expected);
+}
+
+fn amending(kept: bool) -> Vec<String> {
+    let amended = Amended {
+        path: "changes/0.json".to_string(),
+        kept,
+    };
+    let change = Change::new(Parts {
+        paths: Vec::new(),
+        records: Records {
+            declarations: vec![record()],
+            amended: vec![amended],
+            ..Records::default()
+        },
+        control: Vec::new(),
+        sizes: Vec::new(),
+    });
+    let violations = change.recorded().form().violations.into_iter();
+    violations.map(|found| found.subject).collect()
+}
+
+#[test]
+fn shouldNameTheRecordAsSubjectWhenItKeepsItsProof() {
+    let expected = vec!["changes/0.json"];
+    let result = amending(true);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldNameNoSubjectWhenTheRecordLosesItsProof() {
+    let expected = vec![""];
+    let result = amending(false);
     assert_eq!(result, expected);
 }

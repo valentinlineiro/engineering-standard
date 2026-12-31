@@ -1,4 +1,4 @@
-use crate::scratch::{based, committed, history, submodule};
+use crate::scratch::{Run, based, committed, git, history, submodule};
 use gate::checks::application::changes::Changes;
 use gate::checks::application::check_change::CheckChange;
 use gate::checks::application::check_control::CheckControl;
@@ -96,4 +96,93 @@ fn shouldCountNoRecordWhenGitReadsItAsAMovedFile() {
     let expected: Vec<String> = Vec::new();
     let result = messages(change(moved()).oversize());
     assert_eq!(result, expected);
+}
+
+const PROOF: &str = r#"{"asked": "a", "done": [{"criterion": "c", "evidence": "e"}], "scope": ["a"], "source": {"ref": "r"}}"#;
+
+/// What happens to a record the base holds.
+struct Amending {
+    name: &'static str,
+    after: Option<String>,
+}
+
+fn amending(asked: Amending) -> Vec<String> {
+    let Amending { name, after } = asked;
+    let root = based(name);
+    let path = root.join("changes/1.json");
+    fs::write(&path, PROOF).expect("record");
+    committed(&root);
+    git(Run {
+        root: &root,
+        arguments: &["tag", "-f", "base"],
+    });
+    match after {
+        Some(text) => fs::write(&path, text).expect("record"),
+        None => fs::remove_file(&path).expect("record removed"),
+    }
+    committed(&root);
+    let violations = change(root).recorded().form().violations;
+    let amended = violations
+        .into_iter()
+        .filter(|found| found.rule == "LOOP-5");
+    amended.map(|found| found.subject).collect()
+}
+
+#[test]
+fn shouldKeepTheProofWhenOnlyWhatWasAskedChanges() {
+    let expected = vec!["changes/1.json"];
+    let after = Some(PROOF.replace(r#""a","#, r#""b","#));
+    let result = amending(Amending {
+        name: "record-asked",
+        after,
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldLoseTheProofWhenTheEvidenceChanges() {
+    let expected = vec![""];
+    let after = Some(PROOF.replace(r#""e""#, r#""f""#));
+    let result = amending(Amending {
+        name: "record-evidence",
+        after,
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldLoseTheProofWhenAReplacedLineIsAdded() {
+    let expected = vec![""];
+    let after = Some(PROOF.replace(r#""scope""#, r#""replaces": ["x"], "scope""#));
+    let result = amending(Amending {
+        name: "record-replaces",
+        after,
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldLoseTheProofWhenTheRecordIsDeleted() {
+    let expected = vec![""];
+    let result = amending(Amending {
+        name: "record-deleted",
+        after: None,
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReadTheLinesTheBaseHeldWhenTheChangeAddsAnother() {
+    let root = based("record-standing");
+    fs::write(root.join("exceptions"), "old\n").expect("exceptions");
+    committed(&root);
+    git(Run {
+        root: &root,
+        arguments: &["tag", "-f", "base"],
+    });
+    fs::write(root.join("exceptions"), "old\nnew\n").expect("exceptions");
+    committed(&root);
+    let expected = vec!["old".to_string()];
+    let result = GitHistory::new(root).standing("base");
+    assert_eq!(result.expect("history is readable"), expected);
 }

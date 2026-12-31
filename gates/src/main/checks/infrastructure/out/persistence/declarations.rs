@@ -1,10 +1,11 @@
-//! The change records a repository's head holds and its base does not.
+//! The change records a change adds to its base, and those of the base it
+//! amends.
 
-use super::declaration::{Unread, declaration, unread};
+use super::declaration::{Unread, declaration, proof, unread};
 use super::git::Git;
 use super::markdown::Source;
 use super::sizes::Since;
-use crate::checks::domain::change::Declaration;
+use crate::checks::domain::change::{Amended, Declaration};
 use crate::checks::domain::shared::{ReadError, is_declaration};
 
 /// How git starts the mode of a file that is not a link or a submodule.
@@ -18,6 +19,39 @@ pub(super) fn added(since: Since<'_>) -> Result<Vec<Declaration>, ReadError> {
     let added = records.filter(|path| !base.contains(path));
     let git = &git;
     added.map(|path| declared(Held { git, path })).collect()
+}
+
+/// Every file the base holds under `changes/` and the head no longer as it was.
+pub(super) fn amended(since: Since<'_>) -> Result<Vec<Amended>, ReadError> {
+    let changed = since.unrenamed("--diff-filter=a")?;
+    let records = changed.into_iter().filter(|path| is_declaration(path));
+    records
+        .map(|path| {
+            rewritten(Rewritten {
+                since: &since,
+                path,
+            })
+        })
+        .collect()
+}
+
+struct Rewritten<'held> {
+    since: &'held Since<'held>,
+    path: String,
+}
+
+fn rewritten(asked: Rewritten<'_>) -> Result<Amended, ReadError> {
+    let Rewritten { since, path } = asked;
+    let git = &since.git;
+    let after = declared(Held {
+        git,
+        path: path.clone(),
+    })?;
+    let kept = after.faults.is_empty() && {
+        let before = git.text(format!("{}:{path}", since.commit))?;
+        proof(&before) == proof(&git.text(format!("HEAD:{path}"))?)
+    };
+    Ok(Amended { path, kept })
 }
 
 struct Held<'held> {

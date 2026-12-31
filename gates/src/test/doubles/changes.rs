@@ -10,6 +10,10 @@ impl Changes for UnreadableChanges {
             message: "boom".to_string(),
         })
     }
+
+    fn standing(&self, _base: &str) -> Result<Vec<String>, ReadError> {
+        Ok(Vec::new())
+    }
 }
 
 /// A change of which only the size of each file is stated.
@@ -28,5 +32,9 @@ impl Changes for StatedChanges {
             control: Vec::new(),
             sizes: sizes.collect(),
         }))
+    }
+
+    fn standing(&self, _base: &str) -> Result<Vec<String>, ReadError> {
+        Ok(Vec::new())
     }
 }

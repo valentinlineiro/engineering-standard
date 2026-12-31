@@ -18,7 +18,7 @@ const DOCUMENTATION: &[&str] = &["DOC-1", "DOC-2", "DOC-3", "DOC-7", "DOC-9"];
 const CHANGE: &[&str] = &["DOC-5", "DOC-8"];
 const CONTROL: &[&str] = &["CTL-1"];
 const SIZE: &[&str] = &["FLOW-1"];
-const RECORD: &[&str] = &["LOOP-1", "LOOP-3"];
+const RECORD: &[&str] = &["LOOP-1", "LOOP-3", "LOOP-5"];
 const SCOPE: &[&str] = &["WF-2"];
 const CONTENTS: &[&str] = &["SEC-14"];
 const SECRETS: &[&str] = &["SEC-1"];
@@ -69,11 +69,19 @@ impl RunPhase {
             book,
             ran: applied(Applying {
                 lines: exceptions,
+                standing: self.standing(asked),
                 ran: self.ran(asked),
                 window: &window,
             }),
             window,
         }))
+    }
+
+    /// Without a base to read, every line counts as added by the change.
+    fn standing(&self, asked: &Asked) -> Vec<String> {
+        let base = asked.base.as_deref();
+        let lines = base.and_then(|base| self.sources.changes.standing(base).ok());
+        lines.unwrap_or_default()
     }
 
     /// Every group, then how long they and the whole run took.
