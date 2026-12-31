@@ -96,3 +96,46 @@ fn shouldReadAFileWhenAForgeRunsStepsFromIt() {
     ]);
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldFindTheActionWhenYamlWritesItIndirectly() {
+    let expected = vec![true, true, true, true, true, true];
+    let result = found(&[
+        "uses: &a anthropics/claude-code-action@v1",
+        "uses: !!str anthropics/claude-code-action@v1",
+        "? uses\n: anthropics/claude-code-action@v1",
+        "\"\\x75ses\": anthropics/claude-code-action@v1",
+        "uses: ./fixtures/act",
+        "uses: anthropics/claude-code-action@v1\na: [",
+    ]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFindNoActionWhenAStringOnlySpellsTheWord() {
+    let expected = vec![false];
+    let result = found(&["run: 'echo \"Tool uses: \"'"]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFindTheActionWhenItsPathIsSpeltAnotherWay() {
+    let expected = vec![true, true, true, true, true, true, true];
+    let result = found(&[
+        "uses: 'anthropics\\claude-code-action@v1'",
+        "uses: anthropics//claude-code-action@v1",
+        "uses: ' /anthropics/claude-code-action/base-action@v1'",
+        "uses: ././fixtures/act",
+        "uses: ./x/../gates/./fixtures/act",
+        "!!null : a\nuses: anthropics/claude-code-action@v1",
+        "uses: anthropics/claude-code-base-action@v1",
+    ]);
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFindNoActionWhenAnUnreadFileNamesNone() {
+    let expected = vec![false, false];
+    let result = found(&["a: [", "env: {\nA: b\n}"]);
+    assert_eq!(result, expected);
+}

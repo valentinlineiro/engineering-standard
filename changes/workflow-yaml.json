@@ -1,0 +1,19 @@
+{
+  "source": { "ref": "#63", "defect": false },
+  "asked": "Second part of checking AGT-4: read workflows and frontmatter as YAML, and close what AGT-8 misses when a step is written indirectly.",
+  "done": [
+    {
+      "criterion": "A step that runs a harness is found however YAML writes it, or the file is taken to run one",
+      "evidence": "recognition.rs under gates/src/test/unit/checks/infrastructure/out/persistence/agents"
+    },
+    {
+      "criterion": "What a workflow and a frontmatter name is read with its form",
+      "evidence": "workflows.rs and frontmatter.rs under gates/src/test/unit/checks/infrastructure/out/persistence/agents"
+    }
+  ],
+  "scope": ["gates/", "adapters/claude-code/unread-inputs", "changes/workflow-yaml.json"],
+  "dependencies": ["yaml-rust2"],
+  "replaces": [],
+  "lesson": "",
+  "decision": "yaml-rust2 rather than tree-sitter-yaml: it gives values, where a syntax tree would leave quoting, escapes and block scalars to be decoded by hand. A step of a harness states its harness path and its model."
+}

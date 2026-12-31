@@ -1,10 +1,13 @@
 //! The agent environments of a repository: what `agents` states and what the
 //! tree of the change shows.
 
+pub mod frontmatter;
 pub mod listing;
 pub mod models;
 pub mod recognition;
 pub mod source;
+pub mod workflows;
+mod yaml;
 
 use super::git::Git;
 use super::sizes::Since;
