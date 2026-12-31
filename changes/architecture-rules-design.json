@@ -1,0 +1,11 @@
+{
+  "source": { "ref": "#63", "defect": false },
+  "asked": "Write down the design of the second batch of rules decided from the tree: ARC-1, MOD-1, UC-1, CMP-1 and DLV-1.",
+  "done": [
+    {
+      "criterion": "The design states what each of the five rules judges and what it leaves out",
+      "evidence": "docs/superpowers/specs/2026-12-31-architecture-rules-design.md"
+    }
+  ],
+  "scope": ["docs/superpowers/specs/2026-12-31-architecture-rules-design.md"]
+}
