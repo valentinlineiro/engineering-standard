@@ -9,7 +9,7 @@ mod standard;
 use gate::checks::domain::snapshot::{Parts, Snapshot, Violation};
 use gate::checks::infrastructure::out::persistence::markdown::{Source, parse};
 
-const TEMPLATES: [(&str, &str); 5] = [
+const TEMPLATES: [(&str, &str); 6] = [
     (
         "README.md",
         include_str!("../../../../../../../../templates/README.md"),
@@ -29,6 +29,10 @@ const TEMPLATES: [(&str, &str); 5] = [
     (
         "docs/decisions/0001-x.md",
         include_str!("../../../../../../../../templates/decision.md"),
+    ),
+    (
+        "SECURITY.md",
+        include_str!("../../../../../../../../templates/security.md"),
     ),
 ];
 
