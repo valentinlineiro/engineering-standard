@@ -6,6 +6,7 @@ pub struct Types {
     pub parts: Vec<Part>,
     pub interfaces: Vec<Interface>,
     pub builds: Builds,
+    pub raising: Raising,
 }
 
 #[derive(Default)]
@@ -19,6 +20,25 @@ pub struct Builds {
     pub flow: Vec<Mark>,
     /// The calls a double may not make.
     pub calls: Vec<Mark>,
+}
+
+/// What a source raises, and the errors it declares.
+#[derive(Default)]
+pub struct Raising {
+    /// What stops the run without a typed error.
+    pub raised: Vec<Mark>,
+    /// The untyped errors of public functions.
+    pub untyped: Vec<Mark>,
+    /// The types public functions fail with.
+    pub failing: Vec<Mark>,
+    pub coded: Vec<Coded>,
+}
+
+/// A type with a `code`, and where the method stands.
+pub struct Coded {
+    pub name: String,
+    pub line: usize,
+    pub literal: bool,
 }
 
 /// A declaration of a type, or an implementation block for one.

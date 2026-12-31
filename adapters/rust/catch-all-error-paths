@@ -1,0 +1,4 @@
+# Errors that hold anything (ERR-1).
+anyhow
+eyre
+color_eyre
