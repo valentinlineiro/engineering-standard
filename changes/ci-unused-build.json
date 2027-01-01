@@ -1,0 +1,25 @@
+{
+  "source": {
+    "ref": "#104",
+    "defect": false
+  },
+  "asked": "A pull request builds only what the gate uses.",
+  "done": [
+    {
+      "criterion": "A pull request run no longer builds the tests before the gate",
+      "evidence": ".github/workflows/gates.yml"
+    },
+    {
+      "criterion": "The hook rules stay within their limit",
+      "evidence": "COST-7"
+    }
+  ],
+  "scope": [
+    ".github/workflows/gates.yml",
+    "changes/ci-unused-build.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The push to main still builds the tests, because it hands on their dependencies. Building the release gate at opt-level 1 was tried and dropped: it saved about 3 s of compiling and slowed the hook rules."
+}
