@@ -1,0 +1,7 @@
+# The methods of Result that drop the error (ERR-3), one path a line.
+core::result::Result::ok
+core::result::Result::unwrap_or
+core::result::Result::unwrap_or_default
+core::result::Result::unwrap_or_else
+core::result::Result::map_or
+core::result::Result::map_or_else
