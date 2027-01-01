@@ -2,7 +2,7 @@
 
 use super::assess::{Ran, passing};
 use crate::checks::domain::change::{Change, Outcome, Run};
-use crate::checks::domain::product::failing;
+use crate::checks::domain::product::{Unit, Written, failing, unrun};
 use crate::checks::domain::shared::{ReadError, Report, borrowed};
 use std::collections::BTreeSet;
 
@@ -15,13 +15,14 @@ pub struct Proving<'held, Tests> {
     pub due: bool,
     pub change: Result<Change, ReadError>,
     pub ran: &'held [Ran],
-    pub suite: Suite<Tests>,
+    pub suite: Suite<'held, Tests>,
 }
 
-/// The folder of each product and how its tests run.
-pub struct Suite<Tests> {
+/// The folder of each product, its sources and how its tests run.
+pub struct Suite<'held, Tests> {
     pub products: Result<Vec<String>, ReadError>,
     pub tests: Tests,
+    pub written: Result<&'held [Unit], ReadError>,
 }
 
 /// The tests run only in a phase that holds the rules.
@@ -43,16 +44,13 @@ fn judged<Tests>(proving: Proving<'_, Tests>) -> Vec<Ran>
 where
     Tests: Fn(&str) -> Result<Vec<Outcome>, ReadError>,
 {
-    let suites = every(proving.suite);
-    let failed = Ran {
-        rules: FAILING,
-        outcome: borrowed(&suites).and_then(|suites| failures(suites)),
-    };
+    let ready = every(proving.suite);
+    let failed = tried(&ready);
     let mut rules = passing(proving.ran);
     rules.extend(passing(std::slice::from_ref(&failed)));
     let asked = Evidenced {
         change: proving.change,
-        suites,
+        suites: ready.tried,
         rules,
     };
     vec![failed, evidenced(asked)]
@@ -64,25 +62,59 @@ struct Tried {
     outcomes: Result<Vec<Outcome>, ReadError>,
 }
 
+/// What was tried and what the sources write.
+struct Ready<'held> {
+    tried: Result<Vec<Tried>, ReadError>,
+    written: Result<&'held [Unit], ReadError>,
+}
+
 /// Every product is tried, whatever happens to the others.
-fn every<Tests>(suite: Suite<Tests>) -> Result<Vec<Tried>, ReadError>
+fn every<Tests>(suite: Suite<'_, Tests>) -> Ready<'_>
 where
     Tests: Fn(&str) -> Result<Vec<Outcome>, ReadError>,
 {
-    let Suite { products, tests } = suite;
-    let tried = products?.into_iter().map(|product| {
-        let outcomes = tests(&product);
-        Tried { product, outcomes }
+    let Suite {
+        products,
+        tests,
+        written,
+    } = suite;
+    let tried = products.map(|products| {
+        let tried = products.into_iter().map(|product| {
+            let outcomes = tests(&product);
+            Tried { product, outcomes }
+        });
+        tried.collect()
     });
-    Ok(tried.collect())
+    Ready { tried, written }
+}
+
+/// TST-11, once every product was tried.
+fn tried(ready: &Ready<'_>) -> Ran {
+    let outcome = borrowed(&ready.tried).and_then(|suites| {
+        let units = borrowed(&ready.written)?;
+        failures(Judged { suites, units })
+    });
+    Ran {
+        rules: FAILING,
+        outcome,
+    }
+}
+
+struct Judged<'held> {
+    suites: &'held [Tried],
+    units: &'held [Unit],
 }
 
 /// TST-11 is judged only when the tests of every product ran.
-fn failures(suites: &[Tried]) -> Result<Report, ReadError> {
+fn failures(judged: Judged<'_>) -> Result<Report, ReadError> {
+    let Judged { suites, units } = judged;
     let ran = suites.iter().map(|tried| borrowed(&tried.outcomes));
     let ran: Result<Vec<_>, _> = ran.collect();
-    let all = ran?.into_iter().flatten().cloned();
-    Ok(failing(&all.collect::<Vec<_>>()))
+    let all: Vec<Outcome> = ran?.into_iter().flatten().cloned().collect();
+    let mut found = failing(&all);
+    let written = Written { units, ran: &all };
+    found.violations.extend(unrun(written).violations);
+    Ok(found)
 }
 
 struct Evidenced {

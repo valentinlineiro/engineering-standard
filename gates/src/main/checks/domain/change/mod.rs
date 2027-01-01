@@ -7,7 +7,7 @@ mod proven;
 mod size;
 mod unproven;
 
-pub use cited::{Criterion, Found, Outcome, Target};
+pub use cited::{Criterion, Found, Outcome, Target, module};
 pub use declared::{Amended, Claims, Declaration, Recorded};
 pub use proven::Run;
 pub use size::Size;

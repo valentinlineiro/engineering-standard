@@ -1,7 +1,8 @@
 use crate::checks::application::check_change::CheckChange;
 use crate::checks::application::check_control::CheckControl;
 use crate::checks::application::check_documentation::CheckDocumentation;
-use crate::checks::application::run_phase::{Code, RunPhase, Sources, Toolchain};
+use crate::checks::application::run_phase::RunPhase;
+use crate::checks::application::{Code, Sources, Toolchain};
 use crate::checks::infrastructure::r#in::cli::{self, Checks};
 use crate::checks::infrastructure::out::clock::SystemClock;
 use crate::checks::infrastructure::out::formatter::Rustfmt;

@@ -90,3 +90,60 @@ fn shouldFailToRunWhenAFolderBelowTheRootConfiguresCargo() {
     });
     assert_eq!(result, expected);
 }
+
+const ROOTED: [File; 3] = [
+    File {
+        path: "Cargo.toml",
+        text: "[package]\nname = \"sample\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\
+               [lib]\npath = \"src/main/lib.rs\"\n\
+               [[test]]\nname = \"adding\"\npath = \"src/test/unit/adding.rs\"\n",
+    },
+    File {
+        path: "src/main/lib.rs",
+        text: "",
+    },
+    PASSING,
+];
+
+const DEEPER: [File; 4] = [
+    File {
+        path: "Cargo.toml",
+        text: "[package]\nname = \"sample\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\
+               [lib]\npath = \"src/main/lib.rs\"\n\
+               [[test]]\nname = \"deeper\"\npath = \"src/test/unit/nested/main.rs\"\n",
+    },
+    File {
+        path: "src/main/lib.rs",
+        text: "",
+    },
+    File {
+        path: "src/test/unit/nested/main.rs",
+        text: "mod adding;\n",
+    },
+    File {
+        path: "src/test/unit/nested/adding.rs",
+        text: "#[test]\nfn shouldAdd() {}\n",
+    },
+];
+
+#[test]
+fn shouldNameATestAfterItsFileWhenTheFileIsTheRootOfATarget() {
+    let expected = Ok(vec!["unit adding/shouldAdd true".to_string()]);
+    let result = ran(Layout {
+        name: "runner-rooted",
+        files: &ROOTED,
+        product: "",
+    });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldNameATestAfterItsFolderWhenTheRootOfItsTargetIsNested() {
+    let expected = Ok(vec!["unit nested/adding/shouldAdd true".to_string()]);
+    let result = ran(Layout {
+        name: "runner-deeper",
+        files: &DEEPER,
+        product: "",
+    });
+    assert_eq!(result, expected);
+}

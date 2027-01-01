@@ -1,12 +1,5 @@
-use super::changes::Changes;
-use super::clock::Clock;
-use super::formatter::Formatter;
-use super::linter::Linter;
-use super::parser::Parser;
-use super::repository::Repository;
-use super::rulebook::{Asked, Rulebook};
-use super::runner::Runner;
-use super::scanner::Scanner;
+use super::rulebook::Asked;
+use super::{Code, Sources};
 use crate::checks::domain::agents::judged::{fixed, listed};
 use crate::checks::domain::change::Change;
 use crate::checks::domain::cost::stopwatch::{Group, Stopwatch};
@@ -22,37 +15,19 @@ use crate::checks::domain::coverage::proving::{Proving, Suite, proven};
 use crate::checks::domain::coverage::{Book, Phased};
 use crate::checks::domain::exception::{Applying, applied};
 use crate::checks::domain::product::{Products, Unit, folders, judged, units};
-use crate::checks::domain::shared::{ReadError, unreadable};
-
-pub struct Sources {
-    pub code: Code,
-    pub changes: Box<dyn Changes>,
-    pub rulebook: Box<dyn Rulebook>,
-    pub clock: Box<dyn Clock>,
-}
-
-/// The source of a repository and who reads its language.
-pub struct Code {
-    pub repository: Box<dyn Repository>,
-    pub parser: Box<dyn Parser>,
-    pub toolchain: Toolchain,
-    pub scanner: Box<dyn Scanner>,
-}
-
-/// The tools of the language that read the code.
-pub struct Toolchain {
-    pub formatter: Box<dyn Formatter>,
-    pub linter: Box<dyn Linter>,
-    pub runner: Box<dyn Runner>,
-}
+use crate::checks::domain::shared::{ReadError, borrowed, unreadable};
+use std::cell::OnceCell;
 
 pub struct RunPhase {
     sources: Sources,
+    /// The sources of the products, read once, by the first that asks.
+    read: OnceCell<Result<Products, ReadError>>,
 }
 
 impl RunPhase {
     pub fn new(sources: Sources) -> Self {
-        Self { sources }
+        let read = OnceCell::new();
+        Self { sources, read }
     }
 
     pub fn run(&self, asked: &Asked) -> Result<Assessed, ReadError> {
@@ -81,9 +56,8 @@ impl RunPhase {
         let watch = watch
             .lap(self.read(changed(self.change(asked))))
             .lap(self.read(self.agents(asked)));
-        let sources = &self.sources;
         let ran = &watch.ran;
-        let proof = proved(Proved { sources, due, ran });
+        let proof = proved(Proved { by: self, due, ran });
         let watch = watch.lap(self.read(proof));
         let triggered = Triggered {
             at: asked.triggered,
@@ -109,7 +83,7 @@ impl RunPhase {
         let watch = watch
             .lap(self.read(code.documents()))
             .lap(self.read(vec![leaked(code.scanner.leaks())]));
-        let products = &described(code);
+        let products = read_once(self);
         watch
             .lap(self.read(judged(products)))
             .lap(self.read(formatted(Read {
@@ -146,34 +120,37 @@ impl RunPhase {
     }
 }
 
+fn read_once(phase: &RunPhase) -> &Result<Products, ReadError> {
+    phase.read.get_or_init(|| described(&phase.sources.code))
+}
+
 struct Due<'held> {
     asked: &'held Asked,
     book: &'held Book,
 }
 
 struct Proved<'held> {
-    sources: &'held Sources,
+    by: &'held RunPhase,
     due: Due<'held>,
     ran: &'held [Ran],
 }
 
 /// TST-11 and LOOP-2, with the tests this repository's language runs.
 fn proved(asked: Proved<'_>) -> Vec<Ran> {
-    let Proved { sources, due, ran } = asked;
+    let Proved { by, due, ran } = asked;
     let Due { asked, book } = due;
-    let tools = &sources.code.toolchain;
-    let since = based(asked).and_then(|base| sources.changes.since(base));
+    let code = &by.sources.code;
     let phase = &asked.phase;
     let held = |id| book.asks(Phased { phase, id });
-    let files = sources.code.repository.tracked();
-    let products = files.map(|files| folders(&files));
+    let read = borrowed(read_once(by));
     proven(Proving {
         due: held("TST-11") || held("LOOP-2"),
-        change: since,
+        change: by.change(asked),
         ran,
         suite: Suite {
-            products,
-            tests: |product: &str| tools.runner.ran(product),
+            products: code.repository.tracked().map(|files| folders(&files)),
+            tests: |product: &str| code.toolchain.runner.ran(product),
+            written: read.map(|read| read.units.as_slice()),
         },
     })
 }

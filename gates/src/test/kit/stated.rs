@@ -3,7 +3,7 @@
 
 use crate::changes::StatedChanges;
 use crate::clock::StatedClock;
-use gate::checks::application::run_phase::Sources;
+use gate::checks::application::Sources;
 use gate::checks::domain::change::Size;
 use std::cell::RefCell;
 use std::fs;
