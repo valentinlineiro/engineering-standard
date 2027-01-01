@@ -21,8 +21,8 @@ const SCANNED: &str = "SEC-1";
 /// The one rule judged by the compiler, too slow to run on the others.
 const COMPILED: &str = "ERR-3";
 
-/// The one rule judged by running the tests, too slow to run on the others.
-const TESTED: &str = "LOOP-2";
+/// The rules judged by running the tests, too slow to run on the others.
+const TESTED: [&str; 2] = ["TST-11", "LOOP-2"];
 
 fn scanner(judged: Judged) -> Box<dyn Scanner> {
     let Judged { root, rule } = judged;
@@ -44,7 +44,7 @@ fn linter(judged: Judged) -> Box<dyn Linter> {
 
 fn runner(judged: Judged) -> Box<dyn Runner> {
     let Judged { root, rule } = judged;
-    if rule == TESTED {
+    if TESTED.contains(&rule.as_ref()) {
         Box::new(Nextest::new(root))
     } else {
         Box::new(SilentRunner)

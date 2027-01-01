@@ -187,7 +187,7 @@ fn laps(run: Result<Assessed, ReadError>) -> Vec<String> {
 #[test]
 fn shouldTimeEachGroupWhenItRan() {
     let expected = [
-        "DOC-1 1", "SEC-1 2", "LAY-1 3", "FMT-1 4", "ERR-3 5", "DOC-5 6", "AGT-8 7", "LOOP-2 0",
+        "DOC-1 1", "SEC-1 2", "LAY-1 3", "FMT-1 4", "ERR-3 5", "DOC-5 6", "AGT-8 7", "TST-11 0",
     ];
     let result = laps(
         RunPhase::new(measured(Measured {

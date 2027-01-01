@@ -1,0 +1,11 @@
+[package]
+name = "sample"
+version = "0.0.0"
+edition = "2024"
+
+[lib]
+path = "src/main/lib.rs"
+
+[[test]]
+name = "unit"
+path = "src/test/unit/main.rs"

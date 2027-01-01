@@ -15,12 +15,14 @@ pub struct Criterion {
 
 /// A test, or the tests of a file: the product, the level, and the module and
 /// title with `/` between them.
+#[derive(Clone)]
 pub struct Target {
     pub product: String,
     pub level: String,
     pub name: String,
 }
 
+#[derive(Clone)]
 pub struct Outcome {
     pub test: Target,
     pub passed: bool,
