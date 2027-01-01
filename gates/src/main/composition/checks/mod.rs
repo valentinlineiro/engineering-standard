@@ -10,6 +10,7 @@ use crate::checks::infrastructure::out::linter::Clippy;
 use crate::checks::infrastructure::out::persistence::{
     GitHistory, GitRepository, GitStandard, rooted,
 };
+use crate::checks::infrastructure::out::runner::Nextest;
 use crate::checks::infrastructure::out::secrets::Betterleaks;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -35,6 +36,7 @@ fn run_phase(root: PathBuf) -> RunPhase {
             toolchain: Toolchain {
                 formatter: Box::new(Rustfmt::new(root.clone())),
                 linter: Box::new(Clippy::new(root.clone())),
+                runner: Box::new(Nextest::new(root.clone())),
             },
             scanner: Box::new(Betterleaks::new(root.clone())),
         },

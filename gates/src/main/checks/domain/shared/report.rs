@@ -6,7 +6,7 @@ pub struct Violation {
     pub subject: String,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Default, PartialEq)]
 pub struct Report {
     pub violations: Vec<Violation>,
 }

@@ -7,7 +7,8 @@ use std::time::Duration;
 pub struct Stopwatch {
     last: Duration,
     laps: Vec<Lap>,
-    ran: Vec<Ran>,
+    /// What has run so far.
+    pub ran: Vec<Ran>,
 }
 
 /// A group that ran and the reading of the clock once it had.

@@ -13,6 +13,8 @@ mod leaky;
 mod linter;
 #[path = "../doubles/rulebook.rs"]
 mod rulebook;
+#[path = "../doubles/runner.rs"]
+mod runner;
 #[path = "../doubles/scanner.rs"]
 mod scanner;
 #[path = "../kit/scratch.rs"]

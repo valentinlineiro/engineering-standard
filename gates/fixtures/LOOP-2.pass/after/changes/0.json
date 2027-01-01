@@ -1,0 +1,6 @@
+{
+  "source": { "ref": "#1", "defect": false },
+  "asked": "Return two",
+  "done": [{ "criterion": "It returns two", "evidence": "src/test/unit/adding.rs shouldReturnTwoWhenAsked" }],
+  "scope": ["src/"]
+}

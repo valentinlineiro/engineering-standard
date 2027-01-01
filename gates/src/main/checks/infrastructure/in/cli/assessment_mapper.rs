@@ -2,7 +2,7 @@ use super::error_mapper;
 use super::mapper::{FAIL, NOT_ASSESSED, Outcome, PASS};
 use super::time_mapper;
 use crate::checks::application::rulebook::Asked;
-use crate::checks::application::run_phase::Assessed;
+use crate::checks::domain::cost::times::Assessed;
 use crate::checks::domain::coverage::PHASES;
 use crate::checks::domain::coverage::assess::{Line, Status};
 use crate::checks::domain::shared::{ReadError, written_number};

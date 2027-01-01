@@ -1,0 +1,41 @@
+{
+  "source": { "ref": "#94", "defect": false },
+  "asked": "Check LOOP-2: the evidence of a change must exist and have passed.",
+  "done": [
+    {
+      "criterion": "A cited test that failed does not count",
+      "evidence": "gates/src/test/unit/checks/domain/change/cited.rs shouldFailWhenTheCitedTestFailed"
+    },
+    {
+      "criterion": "A cited test that did not run does not count",
+      "evidence": "gates/src/test/unit/checks/domain/change/cited.rs shouldFailWhenNoTestHasTheCitedTitle"
+    },
+    {
+      "criterion": "A change under src/ cites a test or a rule",
+      "evidence": "gates/src/test/unit/checks/domain/change/proven.rs shouldFailWhenADocumentProvesAChangeOfCode"
+    },
+    {
+      "criterion": "A phase that does not hold the rule runs no test",
+      "evidence": "gates/src/test/unit/checks/domain/coverage/groups.rs shouldRunNoTestWhenThePhaseDoesNotHoldTheRule"
+    },
+    {
+      "criterion": "A rule found broken in the run is not evidence",
+      "evidence": "gates/src/test/unit/checks/domain/coverage/groups.rs shouldNotCountARuleAsPassedWhenItsGroupFoundItBroken"
+    },
+    {
+      "criterion": "The gate runs the tests and judges both fixtures of the rule",
+      "evidence": "gates/src/test/it/checks/application/run_phase.rs shouldMisjudgeNothingWhenEveryCheckedRuleHasFixtures"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "constitution/work.md",
+    "pending-rules",
+    ".github/workflows/gates.yml",
+    "changes/evidence-passed.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The gate runs the tests itself, and a change under src/ proves each criterion with a test or a rule."
+}
