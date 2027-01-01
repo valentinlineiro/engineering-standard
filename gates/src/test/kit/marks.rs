@@ -10,7 +10,7 @@ pub struct Written<'held> {
 
 /// The rule and line of each mark of a unit at this path with this text.
 pub fn said(found: Written<'_>) -> Vec<String> {
-    let Written { path: _, text: _ } = found;
+    let Written { path, text } = found;
     let violations = marks(&product(&[(found.path, found.text)]))
         .violations
         .into_iter();

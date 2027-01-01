@@ -17,7 +17,7 @@ fn file(found: Held<'_>) -> Tracked {
 }
 
 fn reported(found: Held<'_>) -> Vec<String> {
-    let Held { path: _, bytes: _ } = found;
+    let Held { path, bytes } = found;
     let violations = binaries(&[file(found)]).violations.into_iter();
     violations.map(|violation| violation.path).collect()
 }

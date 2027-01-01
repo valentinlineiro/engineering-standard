@@ -1,4 +1,4 @@
-use crate::kit::{Line, conformant, messages, violation};
+use crate::kit::{Line, Repo, conformant, messages, violation};
 
 #[test]
 fn shouldReportDifferenceWhenJourneyNameDiffers() {
