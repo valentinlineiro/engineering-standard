@@ -65,7 +65,12 @@ jobs:
         run: |
           cargo clippy --manifest-path gates/Cargo.toml --locked -- -D warnings
           cargo clippy --manifest-path gates/Cargo.toml --locked --all-targets --quiet
-          cargo test --manifest-path gates/Cargo.toml --locked --no-run --quiet
+      # Builds the test dependencies a push hands on. In a pull request TST-11
+      # builds the tests in its own clone, so a build here is never used.
+      - if: github.event_name == 'push'
+        env:
+          CARGO_TARGET_DIR: gates/target/gate
+        run: cargo test --manifest-path gates/Cargo.toml --locked --no-run --quiet
       - if: github.event_name == 'pull_request'
         id: trigger
         env:
