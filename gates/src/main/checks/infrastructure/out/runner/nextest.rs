@@ -5,10 +5,10 @@ use super::refused::{Cloned, refused};
 use super::targets::{self, Targets};
 use crate::checks::domain::change::Outcome;
 use crate::checks::domain::shared::{ReadError, unreadable};
+use crate::checks::infrastructure::out::config::prefixed;
 use crate::checks::infrastructure::out::metadata::Metadata;
 use crate::checks::infrastructure::out::persistence::git::Git;
 use crate::checks::infrastructure::out::scratch::Scratch;
-use std::ffi::OsString;
 use std::fs;
 use std::path::Path;
 use std::process::{Command, Output};
@@ -70,7 +70,7 @@ fn tested(tested: Tested<'_>) -> Result<Vec<Outcome>, ReadError> {
         targets: &targets,
     })?;
     cargo.current_dir(folder.join("tree").join(product));
-    let output = cargo.output().map_err(unstarted)?;
+    let output = started(cargo)?;
     reported(Ran { output, product })?;
     let xml = &fs::read_to_string(folder.join("store/gate/junit.xml"))?;
     let levels = &targets.levels;
@@ -81,8 +81,10 @@ fn tested(tested: Tested<'_>) -> Result<Vec<Outcome>, ReadError> {
     })
 }
 
-fn unstarted(error: std::io::Error) -> ReadError {
-    unreadable(format!("cargo-nextest did not start: {error}"))
+fn started(command: Command) -> Result<Output, ReadError> {
+    let mut command = command;
+    let output = command.output();
+    output.map_err(|error| unreadable(format!("cargo-nextest did not start: {error}")))
 }
 
 struct Asked<'held> {
@@ -107,15 +109,10 @@ fn nextest(asked: Asked<'_>) -> Result<Command, ReadError> {
     cargo.arg("--target-dir").arg(target.join(APART));
     cargo.arg("--package").arg(&targets.package);
     cargo.args(targets.levels.keys().flat_map(|name| ["--test", name]));
-    for name in inherited() {
+    for name in prefixed(INHERITED) {
         cargo.env_remove(name);
     }
     Ok(cargo)
-}
-
-fn inherited() -> impl Iterator<Item = OsString> {
-    let names = std::env::vars_os().map(|variable| variable.0);
-    names.filter(|name| name.to_string_lossy().starts_with(INHERITED))
 }
 
 /// No retries, so that a test that fails once has failed, and an end to a test

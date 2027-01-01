@@ -7,7 +7,13 @@ use gate::checks::infrastructure::out::runner::Nextest;
 use std::fs;
 use std::path::PathBuf;
 
-fn reported(root: PathBuf, product: &str) -> Result<Vec<String>, String> {
+struct Made<'held> {
+    root: PathBuf,
+    product: &'held str,
+}
+
+fn reported(made: Made<'_>) -> Result<Vec<String>, String> {
+    let Made { root, product } = made;
     let found = told(Nextest::new(root).ran(product));
     found.map(|found| {
         let told = found.into_iter().map(|outcome| {
@@ -22,7 +28,8 @@ fn reported(root: PathBuf, product: &str) -> Result<Vec<String>, String> {
 /// The outcomes of the tests of a repository made of these files.
 pub fn ran(layout: Layout) -> Result<Vec<String>, String> {
     let product = layout.product;
-    reported(repository(&layout), product)
+    let root = repository(&layout);
+    reported(Made { root, product })
 }
 
 /// The same, after the working file at `path` was overwritten and not committed.
@@ -35,5 +42,5 @@ pub fn edited(layout: Layout) -> Result<Vec<String>, String> {
             fs::write(path, "#[test]\nfn shouldAdd() {\n    panic!();\n}\n").expect("edit");
         }
     }
-    reported(root, product)
+    reported(Made { root, product })
 }
