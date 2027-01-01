@@ -2,6 +2,7 @@ pub mod banned;
 pub mod bodies;
 pub mod branching;
 pub mod coverage;
+pub mod fixes;
 pub mod marks;
 pub mod naming;
 pub mod parameters;

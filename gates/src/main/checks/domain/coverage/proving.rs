@@ -1,34 +1,39 @@
-//! TST-11 and LOOP-2, which read one run of the tests of every product.
+//! TST-11 and LOOP-2, which read one run of the tests of every product, and
+//! LOOP-4, which runs the cited ones again without the fix.
 
 use super::assess::{Ran, passing};
-use crate::checks::domain::change::{Change, Outcome, Run};
+use crate::checks::domain::change::{Change, Fix, Outcome, Rerun, Run, Unfixing, unseen};
 use crate::checks::domain::product::{Unit, Written, failing, unrun};
 use crate::checks::domain::shared::{ReadError, Report, borrowed};
 use std::collections::BTreeSet;
 
 const FAILING: &[&str] = &["TST-11"];
 const PROVEN: &[&str] = &["LOOP-2"];
+const SEEN: &[&str] = &["LOOP-4"];
 
 /// What the rules are judged on: the change, what ran before, and the tests.
-pub struct Proving<'held, Tests> {
+pub struct Proving<'held, Tests, Again> {
     /// Whether the phase holds the rules.
     pub due: bool,
     pub change: Result<Change, ReadError>,
     pub ran: &'held [Ran],
-    pub suite: Suite<'held, Tests>,
+    pub suite: Suite<'held, Tests, Again>,
 }
 
 /// The folder of each product, its sources and how its tests run.
-pub struct Suite<'held, Tests> {
+pub struct Suite<'held, Tests, Again> {
     pub products: Result<Vec<String>, ReadError>,
     pub tests: Tests,
+    /// How they run without a fix.
+    pub rerun: Again,
     pub written: Result<&'held [Unit], ReadError>,
 }
 
 /// The tests run only in a phase that holds the rules.
-pub fn proven<Tests>(proving: Proving<'_, Tests>) -> Vec<Ran>
+pub fn proven<Tests, Again>(proving: Proving<'_, Tests, Again>) -> Vec<Ran>
 where
     Tests: Fn(&str) -> Result<Vec<Outcome>, ReadError>,
+    Again: Fn(Fix<'_>) -> Result<Rerun, ReadError>,
 {
     if proving.due {
         return judged(proving);
@@ -37,23 +42,27 @@ where
         rules,
         outcome: Ok(Report::default()),
     };
-    vec![nothing(FAILING), nothing(PROVEN)]
+    vec![nothing(FAILING), nothing(PROVEN), nothing(SEEN)]
 }
 
-fn judged<Tests>(proving: Proving<'_, Tests>) -> Vec<Ran>
+fn judged<Tests, Again>(proving: Proving<'_, Tests, Again>) -> Vec<Ran>
 where
     Tests: Fn(&str) -> Result<Vec<Outcome>, ReadError>,
+    Again: Fn(Fix<'_>) -> Result<Rerun, ReadError>,
 {
-    let ready = every(proving.suite);
+    let Parted { committed, rerun } = parted(proving.suite);
+    let ready = every(committed);
     let failed = tried(&ready);
     let mut rules = passing(proving.ran);
     rules.extend(passing(std::slice::from_ref(&failed)));
+    let change = proving.change;
+    let again = seen(borrowed(&change).map(|change| Unfixing { change, rerun }));
     let asked = Evidenced {
-        change: proving.change,
+        change,
         suites: ready.tried,
         rules,
     };
-    vec![failed, evidenced(asked)]
+    vec![failed, evidenced(asked), again]
 }
 
 /// The run of the tests of one product.
@@ -68,12 +77,40 @@ struct Ready<'held> {
     written: Result<&'held [Unit], ReadError>,
 }
 
+/// What the runs on the committed tree need.
+struct Committed<'held, Tests> {
+    products: Result<Vec<String>, ReadError>,
+    tests: Tests,
+    written: Result<&'held [Unit], ReadError>,
+}
+
+struct Parted<'held, Tests, Again> {
+    committed: Committed<'held, Tests>,
+    rerun: Again,
+}
+
+/// The runs on the committed tree apart from the one without a fix.
+fn parted<Tests, Again>(suite: Suite<'_, Tests, Again>) -> Parted<'_, Tests, Again> {
+    let Suite {
+        products,
+        tests,
+        rerun,
+        written,
+    } = suite;
+    let committed = Committed {
+        products,
+        tests,
+        written,
+    };
+    Parted { committed, rerun }
+}
+
 /// Every product is tried, whatever happens to the others.
-fn every<Tests>(suite: Suite<'_, Tests>) -> Ready<'_>
+fn every<Tests>(suite: Committed<'_, Tests>) -> Ready<'_>
 where
     Tests: Fn(&str) -> Result<Vec<Outcome>, ReadError>,
 {
-    let Suite {
+    let Committed {
         products,
         tests,
         written,
@@ -140,5 +177,16 @@ fn evidenced(asked: Evidenced) -> Ran {
     Ran {
         rules: PROVEN,
         outcome: change.and_then(|change| change.recorded().proven_by(run)),
+    }
+}
+
+/// LOOP-4, on the runs without the fix.
+fn seen<Again>(asked: Result<Unfixing<'_, Again>, ReadError>) -> Ran
+where
+    Again: Fn(Fix<'_>) -> Result<Rerun, ReadError>,
+{
+    Ran {
+        rules: SEEN,
+        outcome: asked.and_then(unseen),
     }
 }

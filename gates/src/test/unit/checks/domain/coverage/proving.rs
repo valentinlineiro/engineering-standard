@@ -1,10 +1,14 @@
 use crate::checks::domain::product::product;
 use crate::kit::proofs::{Citing, change};
-use gate::checks::domain::change::{Outcome, Target};
+use gate::checks::domain::change::{Fix, Outcome, Rerun, Target};
 use gate::checks::domain::coverage::assess::Ran;
 use gate::checks::domain::coverage::proving::{Proving, Suite, proven};
 use gate::checks::domain::product::Unit;
 use gate::checks::domain::shared::{ReadError, unreadable};
+
+fn unasked(_: Fix<'_>) -> Result<Rerun, ReadError> {
+    panic!("the tests ran again")
+}
 
 fn run(_product: &str) -> Result<Vec<Outcome>, ReadError> {
     panic!("the tests ran")
@@ -49,6 +53,7 @@ where
         suite: Suite {
             products: Ok(vec!["a/".to_string(), "b/".to_string()]),
             tests,
+            rerun: unasked,
             written: Ok(&[]),
         },
     })
@@ -56,7 +61,7 @@ where
 
 #[test]
 fn shouldRunNoTestWhenThePhaseDoesNotHoldTheRule() {
-    let expected = vec![Ok(0), Ok(0)];
+    let expected = vec![Ok(0), Ok(0), Ok(0)];
     let result: Vec<Result<usize, ReadError>> = proven(Proving {
         due: false,
         change: Err(unreadable("no base given")),
@@ -64,6 +69,7 @@ fn shouldRunNoTestWhenThePhaseDoesNotHoldTheRule() {
         suite: Suite {
             products: Err(unreadable("no file read")),
             tests: run,
+            rerun: unasked,
             written: Err(unreadable("no source read")),
         },
     })
@@ -116,6 +122,7 @@ fn shouldJudgeTheEvidenceWhenAProductItDoesNotCiteCannotRun() {
         suite: Suite {
             products: Ok(vec!["a/".to_string(), "b/".to_string()]),
             tests: half,
+            rerun: unasked,
             written: Ok(&[]),
         },
     }));
@@ -130,6 +137,7 @@ fn judging(written: Result<&[Unit], ReadError>) -> Vec<Ran> {
         suite: Suite {
             products: Ok(vec![String::new()]),
             tests: broken,
+            rerun: unasked,
             written,
         },
     })

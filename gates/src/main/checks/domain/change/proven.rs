@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 
 impl Recorded<'_> {
     /// The products whose tests a change record cites.
-    fn cited(&self) -> BTreeSet<String> {
+    pub(super) fn cited(&self) -> BTreeSet<String> {
         let declarations = self.parts.records.declarations.iter();
         let done = declarations.flat_map(|declaration| &declaration.claims.done);
         let cited = done.filter_map(|criterion| Cited::of(&criterion.evidence).product());

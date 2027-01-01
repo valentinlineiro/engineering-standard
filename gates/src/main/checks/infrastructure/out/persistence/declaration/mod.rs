@@ -37,6 +37,7 @@ fn read(found: Read) -> Declaration {
         claims: Claims {
             scope: texts(&record["scope"]),
             decision: has_text(&record["decision"]),
+            defect: record["source"]["defect"] == true,
             done: criteria(&record["done"]),
         },
     }

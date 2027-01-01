@@ -7,12 +7,14 @@ mod proven;
 mod rerun;
 mod size;
 mod unproven;
+mod unseen;
 
 pub use cited::{Criterion, Found, Outcome, Target, module};
 pub use declared::{Amended, Claims, Declaration, Recorded};
 pub use proven::Run;
 pub use rerun::{Fix, Rerun};
 pub use size::Size;
+pub use unseen::{Unfixing, unseen};
 
 use super::shared::{Finding, Report, Violation, is_declaration, is_fixture, is_source};
 

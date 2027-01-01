@@ -22,7 +22,7 @@ const SCANNED: &str = "SEC-1";
 const COMPILED: &str = "ERR-3";
 
 /// The rules judged by running the tests, too slow to run on the others.
-const TESTED: [&str; 2] = ["TST-11", "LOOP-2"];
+const TESTED: [&str; 3] = ["TST-11", "LOOP-2", "LOOP-4"];
 
 fn scanner(judged: Judged) -> Box<dyn Scanner> {
     let Judged { root, rule } = judged;

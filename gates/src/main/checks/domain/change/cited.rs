@@ -80,19 +80,30 @@ impl<'held> Cited<'held> {
         }
     }
 
+    /// The level of the tests the line names.
+    pub fn level(self) -> Option<String> {
+        match self {
+            Self::Test(named) | Self::File(named) => Some(named.wanted.level),
+            _ => None,
+        }
+    }
+
+    /// Whether a test the line names failed an assertion.
+    pub fn sees(self, ran: &[Outcome]) -> bool {
+        match self {
+            Self::Test(named) | Self::File(named) => {
+                let mut failed = ran.iter().filter(|outcome| outcome.asserted);
+                failed.any(|outcome| named.means(&outcome.test))
+            }
+            _ => false,
+        }
+    }
+
     /// Why this is no proof, if it is none.
     pub fn problem(self, judging: &Judging<'_>) -> Option<String> {
         match self {
             Self::Nothing => Some("names no evidence".to_string()),
-            Self::Test(named) => {
-                let name = named.wanted.name.clone();
-                let cases = under(&name);
-                named.unpassed(judging)(&|test| test == name || cases(test))
-            }
-            Self::File(named) => {
-                let within = under(&named.wanted.name);
-                named.unpassed(judging)(&within)
-            }
+            Self::Test(named) | Self::File(named) => named.unpassed(judging),
             Self::Rule(id) => judging.ruled(id),
             Self::Path(path) => judging.pathed(path),
         }
@@ -111,20 +122,20 @@ impl<'held> Named<'held> {
         Self { wanted, ..self }
     }
 
+    /// What is named is meant with everything inside it: cases or modules.
+    fn means(&self, test: &Target) -> bool {
+        let wanted = &self.wanted;
+        let placed = (&test.product, &test.level) == (&wanted.product, &wanted.level);
+        placed && (test.name == wanted.name || under(&wanted.name)(&test.name))
+    }
+
     /// Nothing when some test is meant and every one meant passed.
-    fn unpassed(self, judging: &Judging<'_>) -> impl Fn(&dyn Fn(&str) -> bool) -> Option<String> {
-        move |meant| {
-            let outcomes = judging.found.outcomes.iter();
-            let wanted = &self.wanted;
-            let mut of_file = outcomes.filter(|outcome| {
-                let test = &outcome.test;
-                (&test.product, &test.level) == (&wanted.product, &wanted.level)
-                    && meant(&test.name)
-            });
-            let first = of_file.next();
-            let passed = first.is_some_and(|first| first.passed) && of_file.all(|more| more.passed);
-            (!passed).then(|| format!("{} did not pass", self.written))
-        }
+    fn unpassed(self, judging: &Judging<'_>) -> Option<String> {
+        let outcomes = judging.found.outcomes.iter();
+        let mut meant = outcomes.filter(|outcome| self.means(&outcome.test));
+        let first = meant.next();
+        let passed = first.is_some_and(|first| first.passed) && meant.all(|more| more.passed);
+        (!passed).then(|| format!("{} did not pass", self.written))
     }
 }
 

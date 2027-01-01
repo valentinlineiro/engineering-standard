@@ -8,6 +8,7 @@ fn record() -> Declaration {
         path: RECORD.to_string(),
         faults: Vec::new(),
         claims: Claims {
+            defect: false,
             scope: vec!["gates/".to_string(), "pending-rules".to_string()],
             decision: false,
             done: Vec::new(),
