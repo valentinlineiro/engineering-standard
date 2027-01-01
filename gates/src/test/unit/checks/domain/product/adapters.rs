@@ -1,5 +1,5 @@
 use super::architecture::read;
-use super::assembly::{CALLER, PORT, UNIT, WIRING};
+use super::assembly::{CALLER, PORT, UNIT};
 use crate::kit::messages;
 use gate::checks::domain::product::assembly;
 

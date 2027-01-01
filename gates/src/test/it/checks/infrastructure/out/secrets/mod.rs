@@ -5,7 +5,6 @@ use crate::leaky::{Written, committed, line, run, seen, write};
 use crate::scratch::{cleared, empty};
 use gate::checks::application::scanner::Scanner;
 use gate::checks::infrastructure::out::secrets::Betterleaks;
-use std::fs;
 
 #[test]
 fn shouldFindSecretWhenItWasCommittedAndThenDeleted() {

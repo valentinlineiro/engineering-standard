@@ -1,4 +1,4 @@
-use crate::kit::{Line, Page, Repo, conformant, messages, violation};
+use crate::kit::{Line, Page, Repo, conformant, violation};
 
 fn notes(words: usize) -> Repo {
     let page = Page {

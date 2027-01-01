@@ -64,7 +64,7 @@ impl<'held> Cited<'held> {
                 }
             }
             _ if is_rule(written) => Self::Rule(written),
-            _ => Self::Path(path),
+            _ => Self::Path(written),
         }
     }
 
@@ -82,11 +82,12 @@ impl<'held> Cited<'held> {
             Self::Nothing => Some("names no evidence".to_string()),
             Self::Test(named) => {
                 let name = named.wanted.name.clone();
-                named.unpassed(judging)(&|test| test == name)
+                let cases = under(&name);
+                named.unpassed(judging)(&|test| test == name || cases(test))
             }
             Self::File(named) => {
-                let within = format!("{}/", named.wanted.name);
-                named.unpassed(judging)(&|test| test.starts_with(&within))
+                let within = under(&named.wanted.name);
+                named.unpassed(judging)(&within)
             }
             Self::Rule(id) => judging.ruled(id),
             Self::Path(path) => judging.pathed(path),
@@ -96,7 +97,8 @@ impl<'held> Cited<'held> {
 
 impl<'held> Named<'held> {
     fn titled(self, title: &str) -> Self {
-        let parts = [self.wanted.name.as_str(), title].into_iter();
+        let title = title.replace("::", "/");
+        let parts = [self.wanted.name.as_str(), &title].into_iter();
         let parts: Vec<&str> = parts.filter(|part| !part.is_empty()).collect();
         let wanted = Target {
             name: parts.join("/"),
@@ -144,6 +146,13 @@ impl Judging<'_> {
         let asked = format!("a change under src/ cites a test or a rule, not {path}");
         (!proven).then_some(asked)
     }
+}
+
+/// Whether a test is inside a module or is one case of a test; every test is
+/// inside the root of a level, which has no name.
+fn under(name: &str) -> impl Fn(&str) -> bool + use<> {
+    let within = (!name.is_empty()).then(|| format!("{name}/"));
+    move |test| within.iter().all(|within| test.starts_with(within))
 }
 
 /// The module a test file is, as its path mirrors it.

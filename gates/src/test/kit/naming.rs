@@ -10,7 +10,7 @@ pub struct Written<'held> {
 
 /// What the names rules say of a unit at this path with this text.
 pub fn said(found: Written<'_>) -> Vec<String> {
-    let Written { path, text } = found;
+    let Written { path: _, text: _ } = found;
     let products = Products {
         units: product(&[(found.path, found.text)]),
         strays: Vec::new(),
