@@ -43,6 +43,10 @@ rule. A document cannot show that code does what is asked. `constitution/work.md
 
 - Whether a test proves its criterion: JDG-4 judges that.
 - COST-8 cannot be cited: it is judged after LOOP-2.
+- A cited test file counts the tests of its child modules, and an ignored test is not
+  reported, so TST-8 is what blocks it.
+- A rule is cited as it stood before the exceptions were applied, so an excepted rule and
+  the EXC rules do not count.
 - An end to end test runs at `rc`. At `pr` its file is accepted if the change touches it.
 - A failing test that nothing cites. No rule blocks on it: LOOP-6 covers the trace, and a
   new test joins the trace only after the merge. The `cargo test` step therefore stays in
