@@ -20,7 +20,7 @@
     },
     {
       "criterion": "A rule found broken in the run is not evidence",
-      "evidence": "gates/src/test/unit/checks/domain/coverage/assess.rs shouldNotCountARuleAsPassedWhenItsGroupFoundItBroken"
+      "evidence": "gates/src/test/unit/checks/domain/coverage/groups.rs shouldNotCountARuleAsPassedWhenItsGroupFoundItBroken"
     },
     {
       "criterion": "The gate runs the tests and judges both fixtures of the rule",
