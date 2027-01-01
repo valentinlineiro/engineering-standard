@@ -12,14 +12,14 @@ It applies to a change whose record says `source.defect: true` and that touches 
 
 1. In a clone of the committed tree, each touched product's `src/main/` is replaced by the one of the base commit.
 2. The tests of the products the record cites run there, only at the levels it cites, with the gate's runner configuration.
-3. The change passes when at least one test cited as evidence, by file or by file and title, fails an assertion. A cited rule id or other path does not count.
+3. The change passes when at least one test cited as evidence, by file or by file and title, fails an assertion or panics in production code. A cited rule id or other path does not count.
 
-An assertion failure is a failed test whose failure has a line starting with `assertion `, as `assert!`, `assert_eq!` and `assert_ne!` panic without a message of their own. A build failure, another panic or a test that did not run is not one.
+An assertion failure is a failed test whose failure has a line starting with `assertion `, as `assert!`, `assert_eq!` and `assert_ne!` panic without a message of their own. A panic counts when it names a relative path under `src/main/`, as the base code raises on the crash a fix removes. A build failure, a panic raised elsewhere or a test that did not run counts for neither.
 
 ## Outcomes
 | case | outcome |
 |---|---|
-| a cited test fails an assertion on the base code | pass |
+| a cited test fails an assertion, or panics in production code, on the base code | pass |
 | every cited test passes on the base code | violation |
 | the tests do not build on the base code | violation, saying so and that the test must use an interface the base already had |
 | no test is cited | violation |
@@ -35,7 +35,7 @@ A fix proven by a fixture cites the test that judges the fixture pairs (`shouldM
 
 ## Known limits
 - One test that does not build on the base code blocks every cited level of its product, not only itself.
-- A fix is not seen when the base code panics before the assertion is reached, as with an index out of bounds or an `unwrap`.
+- A fix of a hang is not seen: a test ended by the timeout tells of no panic.
 - The manifest is the change's and the sources the base's: a fix that drops a dependency the base code used does not build there.
 - A fix outside `src/main/`, as in `build.rs`, is not judged.
 - A marked change run again on one machine reuses `gate-unfixed`; a clock that steps back between two such runs can keep the build of the first.

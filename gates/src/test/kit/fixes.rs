@@ -24,7 +24,7 @@ fn outcome(name: &str) -> Outcome {
             name: name.to_string(),
         },
         passed: name.ends_with("shouldPass"),
-        asserted: name.ends_with("shouldAssert"),
+        caught: name.ends_with("shouldAssert"),
     }
 }
 

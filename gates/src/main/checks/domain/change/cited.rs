@@ -26,8 +26,8 @@ pub struct Target {
 pub struct Outcome {
     pub test: Target,
     pub passed: bool,
-    /// Whether it failed an assertion.
-    pub asserted: bool,
+    /// Whether it failed an assertion or panicked in production code.
+    pub caught: bool,
 }
 
 /// The tests that ran and the rules that passed.
@@ -88,11 +88,11 @@ impl<'held> Cited<'held> {
         }
     }
 
-    /// Whether a test the line names failed an assertion.
+    /// Whether a test the line names caught the fault.
     pub fn sees(self, ran: &[Outcome]) -> bool {
         match self {
             Self::Test(named) | Self::File(named) => {
-                let mut failed = ran.iter().filter(|outcome| outcome.asserted);
+                let mut failed = ran.iter().filter(|outcome| outcome.caught);
                 failed.any(|outcome| named.means(&outcome.test))
             }
             _ => false,

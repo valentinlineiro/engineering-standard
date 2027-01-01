@@ -23,7 +23,7 @@ fn broken(product: &str) -> Result<Vec<Outcome>, ReadError> {
     Ok(vec![Outcome {
         test,
         passed: false,
-        asserted: false,
+        caught: false,
     }])
 }
 

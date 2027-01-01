@@ -73,7 +73,7 @@ impl Held<'_> {
         Outcome {
             test,
             passed: !failed,
-            asserted: case.children().any(|child| is_assertion(&child)),
+            caught: case.children().any(|child| is_caught(&child)),
         }
     }
 
@@ -86,10 +86,21 @@ impl Held<'_> {
     }
 }
 
-/// A failure with a line that opens as the panic of an assert macro does.
-fn is_assertion(child: &Node<'_, '_>) -> bool {
+/// A failure that an assert macro told, or a panic raised in production code.
+fn is_caught(child: &Node<'_, '_>) -> bool {
     let said = [child.attribute("message"), child.text()];
-    let mut said = said.into_iter().flatten();
-    named("failure")(child)
-        && said.any(|text| text.lines().any(|line| line.starts_with("assertion ")))
+    let mut lines = said.into_iter().flatten().flat_map(str::lines);
+    named("failure")(child) && lines.any(|line| is_assertion(line) || is_raised(line))
+}
+
+fn is_assertion(line: &str) -> bool {
+    line.starts_with("assertion ")
+}
+
+/// A panic names where it was raised; the path of a dependency is absolute.
+fn is_raised(line: &str) -> bool {
+    let at = line.split_once("panicked at ").map_or("", |parts| parts.1);
+    let within = format!("/{at}");
+    let own = !at.starts_with('/') && !within.contains("/src/test/");
+    own && within.contains("/src/main/")
 }

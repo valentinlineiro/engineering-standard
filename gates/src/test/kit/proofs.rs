@@ -15,7 +15,7 @@ fn outcome(name: &str) -> Outcome {
             name: name.to_string(),
         },
         passed: !name.ends_with("Broken"),
-        asserted: false,
+        caught: false,
     }
 }
 

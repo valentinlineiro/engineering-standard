@@ -17,7 +17,7 @@ fn blocked(why: &str) -> Vec<String> {
     vec![why.to_string()]
 }
 
-const UNSEEN: &str = "no cited test fails an assertion on the base code";
+const UNSEEN: &str = "no cited test fails on the base code by an assertion or a panic in that code";
 
 #[test]
 fn shouldPassWhenACitedTestFailsAnAssertionOnTheBase() {

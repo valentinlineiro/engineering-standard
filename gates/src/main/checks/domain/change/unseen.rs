@@ -6,7 +6,7 @@ use super::{Change, Declaration, Finding, Outcome, Parts, Recorded};
 use crate::checks::domain::shared::{ReadError, Report, is_fixture, rooted, unreadable};
 use std::collections::BTreeSet;
 
-const UNSEEN: &str = "no cited test fails an assertion on the base code";
+const UNSEEN: &str = "no cited test fails on the base code by an assertion or a panic in that code";
 
 /// A change and how the tests of a product run without its fix.
 pub struct Unfixing<'held, Tests> {
