@@ -17,8 +17,8 @@ pub struct Stated {
 impl Stated {
     pub fn read(folder: &Path) -> Self {
         Self {
-            sizes: fs::read_to_string(folder.join("sizes")).ok(),
-            clock: fs::read_to_string(folder.join("clock")).ok(),
+            sizes: written(&folder.join("sizes")),
+            clock: written(&folder.join("clock")),
         }
     }
 
@@ -63,4 +63,10 @@ fn size(line: &str) -> Size {
         added: false,
         deleted: false,
     }
+}
+
+/// The text of a file a fixture may have.
+fn written(file: &Path) -> Option<String> {
+    let there = file.exists();
+    there.then(|| fs::read_to_string(file).expect("stated file"))
 }

@@ -75,12 +75,19 @@ pub fn tree(fixture: &str) -> PathBuf {
     root
 }
 
+/// Removes the folder an earlier run left.
+pub fn cleared(folder: &Path) {
+    if folder.exists() {
+        fs::remove_dir_all(folder).expect("cleared folder");
+    }
+}
+
 /// A folder of this test alone, empty.
 fn scratch(fixture: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("gate-{fixture}-{}", std::process::id()));
     let thread = std::thread::current();
     let root = root.join(thread.name().unwrap_or("main").replace(':', "-"));
-    let _ = fs::remove_dir_all(&root);
+    cleared(&root);
     fs::create_dir_all(&root).expect("scratch folder");
     root
 }
@@ -88,7 +95,7 @@ fn scratch(fixture: &str) -> PathBuf {
 /// A repository with nothing in it, of this process alone.
 pub fn empty(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("gate-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&root);
+    cleared(&root);
     fs::create_dir_all(&root).expect("scratch folder");
     git(Run {
         root: &root,
@@ -146,7 +153,7 @@ fn mirror(copy: Copied) {
     let Copied { from, to } = copy;
     fs::create_dir_all(to).expect("folder");
     let entries = fs::read_dir(from);
-    let entries = entries.unwrap_or_else(|error| panic!("{}: {error}", from.display()));
+    let entries = entries.expect("fixture folder");
     for entry in entries {
         let path = entry.expect("fixture entry").path();
         let target = to.join(path.file_name().expect("name"));

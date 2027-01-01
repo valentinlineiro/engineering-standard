@@ -2,7 +2,7 @@ mod copies;
 mod listing;
 
 use crate::leaky::{Written, committed, line, run, seen, write};
-use crate::scratch::empty;
+use crate::scratch::{cleared, empty};
 use gate::checks::application::scanner::Scanner;
 use gate::checks::infrastructure::out::secrets::Betterleaks;
 use std::fs;
@@ -88,7 +88,7 @@ fn shouldFindSecretWhenRunFromALinkedWorktree() {
     let expected = vec!["a.rs committed"];
     let root = committed("secrets-worktree");
     let linked = root.with_extension("linked");
-    let _ = fs::remove_dir_all(&linked);
+    cleared(&linked);
     let path = linked.to_str().expect("path");
     run(&root)(&["worktree", "add", "-q", "--detach", path]);
     let result = seen(linked.clone());

@@ -9,6 +9,7 @@ pub mod reach;
 pub mod shapes;
 pub mod sources;
 pub mod swallowing;
+pub mod told;
 
 use gate::checks::domain::snapshot::{Parts, Snapshot, Violation};
 use gate::checks::infrastructure::out::persistence::markdown::{Source, parse};

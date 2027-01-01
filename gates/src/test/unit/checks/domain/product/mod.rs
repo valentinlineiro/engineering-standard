@@ -32,6 +32,7 @@ mod titles;
 mod use_cases;
 mod wiring;
 
+use crate::kit::told::told;
 use gate::checks::application::parser::Parser;
 use gate::checks::domain::contents::Tracked;
 use gate::checks::domain::product::{Unit, units};
@@ -82,24 +83,21 @@ pub fn paths(report: Report) -> Vec<String> {
         .collect()
 }
 
-fn found(files: &[(&str, &str)]) -> Option<Vec<String>> {
+fn found(files: &[(&str, &str)]) -> Result<Vec<String>, String> {
     let tracked: Vec<Tracked> = files
         .iter()
         .map(|&(path, text)| file(Staged { path, text }))
         .collect();
-    let units = units(&tracked).ok()?;
-    Some(
-        units
-            .units
-            .iter()
-            .map(|unit| unit.name().to_string())
-            .collect(),
-    )
+    let found = told(units(&tracked));
+    found.map(|found| {
+        let units = found.units.iter();
+        units.map(|unit| unit.name().to_string()).collect()
+    })
 }
 
 #[test]
 fn shouldNameUnitsFromTheDeepestRootWhenProductsNest() {
-    let expected = Some(vec!["src/a.rs".to_string()]);
+    let expected = Ok(vec!["src/a.rs".to_string()]);
     let result = found(&[
         ("Cargo.toml", ""),
         ("in/Cargo.toml", ""),
@@ -110,42 +108,42 @@ fn shouldNameUnitsFromTheDeepestRootWhenProductsNest() {
 
 #[test]
 fn shouldNotAssessWhenSourceOfAnotherLanguageHasNoAdapter() {
-    let expected = None;
+    let expected = Err("web/src/main.ts: no adapter for its language".to_string());
     let result = found(&[("web/src/main.ts", "")]);
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldFindNoUnitWhenTheFileIsAFixture() {
-    let expected = Some(Vec::new());
+    let expected = Ok(Vec::new());
     let result = found(&[("gates/fixtures/a/src/b.ts", "")]);
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldNotAssessWhenAFileUnderSrcIsOfNoKnownKind() {
-    let expected = None;
+    let expected = Err("src/main/run.sh: no adapter for its language".to_string());
     let result = found(&[("src/main/run.sh", "")]);
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldNotAssessWhenCodeOfAnotherLanguageIsAnywhere() {
-    let expected = None;
+    let expected = Err("tools/test_a.PY: no adapter for its language".to_string());
     let result = found(&[("tools/test_a.PY", "")]);
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldFindNoUnitWhenTheFileIsDataOrBelongsToThePlatform() {
-    let expected = Some(Vec::new());
+    let expected = Ok(Vec::new());
     let result = found(&[("src/main/catalogs/en.ftl", ""), (".github/probe.sh", "")]);
     assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldKeepTheOuterRootWhenAManifestSitsUnderSrc() {
-    let expected = Some(vec!["src/main/a/mod.rs".to_string()]);
+    let expected = Ok(vec!["src/main/a/mod.rs".to_string()]);
     let result = found(&[
         ("Cargo.toml", ""),
         ("src/main/a/Cargo.toml", ""),

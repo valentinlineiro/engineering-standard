@@ -1,6 +1,7 @@
 use crate::scratch::empty;
 use gate::checks::application::formatter::Formatter;
 use gate::checks::domain::product::{Facts, Source, Unit};
+use gate::checks::domain::shared::ReadError;
 use gate::checks::infrastructure::out::formatter::Rustfmt;
 use std::fs;
 
@@ -21,15 +22,23 @@ struct Sample<'held> {
     text: &'held str,
 }
 
-fn unformatted(found: Sample<'_>) -> Option<Vec<String>> {
+/// The units, or the unit a failure names.
+fn named(outcome: Result<Vec<String>, ReadError>) -> Result<Vec<String>, String> {
+    outcome.map_err(|error| {
+        let unit = error.message.split(':').next();
+        unit.unwrap_or_default().to_string()
+    })
+}
+
+fn unformatted(found: Sample<'_>) -> Result<Vec<String>, String> {
     let Sample { root, text } = found;
     let formatter = Rustfmt::new(empty(root));
-    formatter.unformatted(&[unit(text)]).ok()
+    named(formatter.unformatted(&[unit(text)]))
 }
 
 #[test]
 fn shouldNameTheUnitWhenRustfmtWouldChangeIt() {
-    let expected = Some(vec!["p/src/a.rs".to_string()]);
+    let expected = Ok(vec!["p/src/a.rs".to_string()]);
     let result = unformatted(Sample {
         root: "changed",
         text: "fn  a(){}\n",
@@ -39,7 +48,7 @@ fn shouldNameTheUnitWhenRustfmtWouldChangeIt() {
 
 #[test]
 fn shouldNameNothingWhenTheUnitIsFormatted() {
-    let expected = Some(Vec::new());
+    let expected = Ok(Vec::new());
     let result = unformatted(Sample {
         root: "formatted",
         text: "mod gone;\n\nfn a() {}\n",
@@ -49,7 +58,7 @@ fn shouldNameNothingWhenTheUnitIsFormatted() {
 
 #[test]
 fn shouldNotAssessWhenTheUnitDoesNotParse() {
-    let expected = None;
+    let expected = Err("p/src/a.rs".to_string());
     let result = unformatted(Sample {
         root: "unparsed",
         text: "fn {\n",
@@ -59,11 +68,11 @@ fn shouldNotAssessWhenTheUnitDoesNotParse() {
 
 #[test]
 fn shouldNameTheUnitWhenAConfigBesideItSilencesTheFormatter() {
-    let expected = Some(vec!["p/src/a.rs".to_string()]);
+    let expected = Ok(vec!["p/src/a.rs".to_string()]);
     let root = empty("silenced");
     fs::create_dir(root.join("p")).expect("folder");
     let config = root.join("p/rustfmt.toml");
     fs::write(config, "disable_all_formatting = true\n").expect("config");
-    let result = Rustfmt::new(root).unformatted(&[unit("fn  a(){}\n")]).ok();
+    let result = named(Rustfmt::new(root).unformatted(&[unit("fn  a(){}\n")]));
     assert_eq!(result, expected);
 }

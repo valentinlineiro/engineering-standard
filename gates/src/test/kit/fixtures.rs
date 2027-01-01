@@ -3,7 +3,7 @@
 use crate::clock::FixedClock;
 use crate::rulebook::HookRulebook;
 use crate::scanner::SilentScanner;
-use crate::scratch::{history, tree};
+use crate::scratch::{cleared, history, tree};
 use crate::stated::Stated;
 use gate::checks::application::rulebook::{Asked, Rulebook};
 use gate::checks::application::run_phase::{Code, RunPhase, Sources};
@@ -14,6 +14,7 @@ use gate::checks::infrastructure::out::language::Rust;
 use gate::checks::infrastructure::out::persistence::{GitHistory, GitRepository, GitStandard};
 use gate::checks::infrastructure::out::secrets::Betterleaks;
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 /// The one rule whose failure is escalated to the human.
@@ -24,6 +25,9 @@ const UNBREAKABLE: &str = "INH-1";
 
 /// The one rule judged by the pinned scanner, too slow to run on the others.
 const SCANNED: &str = "SEC-1";
+
+/// Why a scratch folder may not be removable: in use, or already gone.
+const STAYS: [ErrorKind; 2] = [ErrorKind::DirectoryNotEmpty, ErrorKind::NotFound];
 
 struct Case {
     rule: String,
@@ -97,7 +101,7 @@ impl Case {
         }));
         let lines = RunPhase::new(measured).run(&asked);
         discard(&root);
-        lines.unwrap_or_else(|error| panic!("{}: {}", self.name, error.message))
+        lines.expect(&self.name)
     }
 }
 
@@ -118,8 +122,16 @@ fn hooked(based: Based) -> Asked {
 
 /// Removes a scratch repository, and its folder once no other test is in it.
 fn discard(root: &Path) {
-    let _ = fs::remove_dir_all(root);
-    let _ = root.parent().map(fs::remove_dir);
+    cleared(root);
+    root.parent().into_iter().for_each(vacated);
+}
+
+/// Removes the folder, which stays while another test is in it.
+fn vacated(folder: &Path) {
+    match fs::remove_dir(folder) {
+        Err(error) if !STAYS.contains(&error.kind()) => panic!("{error}"),
+        _ => {}
+    }
 }
 
 struct Judged<'held> {

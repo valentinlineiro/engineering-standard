@@ -114,7 +114,7 @@ fn shouldCountLinesDeletionsAndMovesWhenAChangeIsMeasured() {
     let change = GitHistory::new(root.clone())
         .since("base")
         .expect("history");
-    let _ = fs::remove_dir_all(&root);
+    fs::remove_dir_all(&root).expect("removed");
     let expected = vec!["1012 lines, limit 1000"];
     let violations = change.oversize().violations.into_iter();
     let result: Vec<String> = violations.map(|found| found.message).collect();
