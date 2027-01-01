@@ -1,5 +1,5 @@
 use super::control;
-use super::{Finding, Parts, Report, Violation};
+use super::{Criterion, Finding, Parts, Report, Violation};
 use crate::checks::domain::shared::{Listing, ReadError, is_listed, unreadable};
 
 const FOLDER: &str = "changes/";
@@ -9,9 +9,16 @@ pub struct Declaration {
     pub path: String,
     /// Why the file is not a whole record.
     pub faults: Vec<String>,
+    pub claims: Claims,
+}
+
+/// What a record says of its change.
+#[derive(Default)]
+pub struct Claims {
     pub scope: Vec<String>,
     /// Whether it names the decision of intent it needs.
     pub decision: bool,
+    pub done: Vec<Criterion>,
 }
 
 /// A change record of the base that the change edits, renames or deletes.
@@ -23,7 +30,7 @@ pub struct Amended {
 
 /// The change record of a change, judged.
 pub struct Recorded<'held> {
-    parts: &'held Parts,
+    pub(super) parts: &'held Parts,
 }
 
 impl<'held> Recorded<'held> {
@@ -39,7 +46,7 @@ impl<'held> Recorded<'held> {
             [only] => faults(only),
             more => vec![lacking(format!("{} change records, not one", more.len()))],
         };
-        let decided = matches!(declarations, [only] if only.decision);
+        let decided = matches!(declarations, [only] if only.claims.decision);
         if !decided && !control::check(self.parts).is_empty() {
             violations.push(undecided());
         }
@@ -53,10 +60,10 @@ impl<'held> Recorded<'held> {
         let [declared] = self.parts.records.declarations.as_slice() else {
             return Err(unstated());
         };
-        if declared.scope.is_empty() {
+        if declared.claims.scope.is_empty() {
             return Err(unstated());
         }
-        let entries: Vec<&str> = declared.scope.iter().map(String::as_str).collect();
+        let entries: Vec<&str> = declared.claims.scope.iter().map(String::as_str).collect();
         let entries = &entries;
         let paths = self.parts.paths.iter();
         let changed = paths.filter(|path| **path != declared.path);

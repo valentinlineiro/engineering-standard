@@ -1,0 +1,31 @@
+{
+  "source": { "ref": "#94", "defect": false },
+  "asked": "Judge whether the evidence of a change exists and passed, ahead of the gate running the tests.",
+  "done": [
+    {
+      "criterion": "A cited test that failed does not count",
+      "evidence": "gates/src/test/unit/checks/domain/change/proven.rs shouldFailWhenTheCitedTestFailed"
+    },
+    {
+      "criterion": "A cited test that did not run does not count",
+      "evidence": "gates/src/test/unit/checks/domain/change/proven.rs shouldFailWhenNoTestHasTheCitedTitle"
+    },
+    {
+      "criterion": "A change under src/ cites a test or a rule",
+      "evidence": "gates/src/test/unit/checks/domain/change/proven.rs shouldFailWhenADocumentProvesAChangeOfCode"
+    },
+    {
+      "criterion": "Tests that cannot run leave the evidence unjudged",
+      "evidence": "gates/src/test/unit/checks/domain/change/proven.rs shouldFailToAssessWhenTheCitedTestsCannotRun"
+    }
+  ],
+  "scope": [
+    "gates/src/",
+    "docs/superpowers/specs/2027-01-01-evidence-passed-design.md",
+    "changes/evidence-domain.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "A change under src/ proves each criterion with a test or a rule, and the judgement of evidence lives in the domain."
+}

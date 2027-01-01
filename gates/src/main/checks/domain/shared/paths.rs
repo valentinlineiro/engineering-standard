@@ -20,6 +20,20 @@ pub fn is_source(path: &str) -> bool {
     !is_fixture(path) && folders.any(|folder| folder == "src")
 }
 
+/// A marker that starts a folder of a path, and the folder of the product before it.
+pub fn rooted<'held>(path: &'held str) -> impl Fn(&str) -> Option<(&'held str, &'held str)> {
+    move |marker| {
+        let found = path.match_indices(marker);
+        let mut split = found.map(|(at, _)| (&path[..at], &path[at + marker.len()..]));
+        split.find(|(root, _)| root.is_empty() || root.ends_with('/'))
+    }
+}
+
+/// The product of a test file and the path of the file under its tests.
+pub fn tested(path: &str) -> Option<(&str, &str)> {
+    rooted(path)("src/test/").filter(|_| !is_fixture(path))
+}
+
 /// A path and the entries that may cover it, a folder ending in `/`.
 pub struct Listing<'held> {
     pub path: &'held str,
