@@ -8,6 +8,12 @@ const RULE: &str = "ERR-3";
 const INBOUND: [&str; 2] = ["infrastructure", "in"];
 const MAPPER: &str = "error_mapper";
 
+/// A line where the compiled product discards an error.
+pub struct Discarded {
+    pub path: String,
+    pub mark: Mark,
+}
+
 /// What drops an error, and what formats one in in/ outside the mapper.
 pub fn swallowing(units: &[Unit]) -> Report {
     Report {

@@ -3,6 +3,8 @@ mod changes;
 mod checks;
 #[path = "../doubles/clock.rs"]
 mod clock;
+#[path = "../kit/compiled.rs"]
+mod compiled;
 #[path = "../kit/fixtures.rs"]
 mod fixtures;
 #[path = "../kit/leaky.rs"]

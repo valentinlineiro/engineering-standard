@@ -1,0 +1,22 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Find with Clippy where a product discards an error, without wiring it to ERR-3 yet.",
+  "done": [
+    {
+      "criterion": "A discarding method or a Result bound or dropped is found, and a product that does not compile is not read",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/linter/cargo.rs"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "adapters/rust/discarding-methods",
+    "changes/clippy-adapter.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The adapter is not wired to the rule: it comes with the next change. Reading it compiles the product, so its build scripts and macros run; EVD-1 governs where."
+}
