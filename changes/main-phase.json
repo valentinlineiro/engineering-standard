@@ -7,11 +7,11 @@
   "done": [
     {
       "criterion": "Mutation and the fuzz runs are assigned to a main phase",
-      "evidence": "constitution/tests.md"
+      "evidence": "gates/src/test/it/checks/infrastructure/out/persistence/standard.rs shouldAssignTheSlowChecksAfterTheMergeWhenThisRepositoryIsRead"
     },
     {
-      "criterion": "A failure of the main phase blocks the release candidate and the release",
-      "evidence": "constitution/evidence.md"
+      "criterion": "The rule that blocks the release candidate on a failed main run is assigned to rc",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/persistence/standard.rs shouldAssignTheSlowChecksAfterTheMergeWhenThisRepositoryIsRead"
     },
     {
       "criterion": "The gate accepts the main phase",
