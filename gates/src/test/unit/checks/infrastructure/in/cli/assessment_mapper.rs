@@ -70,6 +70,13 @@ fn shouldAskNothingWhenPhaseIsUnknown() {
 }
 
 #[test]
+fn shouldAskTheRunWhenPhaseIsMain() {
+    let expected = Some("main".to_string());
+    let result = asked(&["run", "--phase", "main"]).map(|found| found.phase);
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn shouldKeepBaseWhenBaseIsGiven() {
     let expected = Some(Some("main".to_string()));
     let result = asked(&["run", "--phase", "pr", "--base", "main"]).map(|found| found.base);

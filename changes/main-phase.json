@@ -1,0 +1,39 @@
+{
+  "source": {
+    "ref": "#106",
+    "defect": false
+  },
+  "asked": "What does not fit a pull request runs unattended after the merge and blocks delivery, never a merge.",
+  "done": [
+    {
+      "criterion": "Mutation and the fuzz runs are assigned to a main phase",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/persistence/standard.rs shouldAssignTheSlowChecksAfterTheMergeWhenThisRepositoryIsRead"
+    },
+    {
+      "criterion": "The rule that blocks the release candidate on a failed main run is assigned to rc",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/persistence/standard.rs shouldAssignTheSlowChecksAfterTheMergeWhenThisRepositoryIsRead"
+    },
+    {
+      "criterion": "The gate accepts the main phase",
+      "evidence": "gates/src/test/unit/checks/infrastructure/in/cli/assessment_mapper.rs shouldAskTheRunWhenPhaseIsMain"
+    },
+    {
+      "criterion": "A fuzz test no longer runs or is judged before the merge",
+      "evidence": "gates/src/test/unit/checks/domain/product/unrun.rs shouldPassWhenTheTestThatDidNotRunIsAFuzzTest"
+    }
+  ],
+  "scope": [
+    "constitution/",
+    "gates/",
+    "pending-rules",
+    "docs/superpowers/specs/2027-01-01-main-phase-design.md",
+    "changes/main-phase.json",
+    "README.md",
+    "docs/coverage.md",
+    "docs/coverage/security.md"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The main phase, which ran nothing, takes the slow checks, so the culprit of a failure is one merge. Running them at rc or nightly only was dropped: a fault would show late."
+}

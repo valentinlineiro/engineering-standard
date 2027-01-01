@@ -21,7 +21,7 @@ Goal: human on the loop. The system must stop itself; the human supervises, not 
 - A finding that cannot be fixed is recorded as an [exception](exceptions.md), never suppressed in code.
 - A change a person makes is judged as the builder's: every rule applies to it.
 - A rule that fails is retried by the builder at most 3 times, then the run escalates to the human with the failing rule and evidence.
-- Each phase runs the test levels assigned to it: `hook` unit; `pr` unit, integration and fuzz; `rc` end to end.
+- Each phase runs the test levels assigned to it: `hook` unit; `pr` unit and integration; `main` fuzz; `rc` end to end.
 - Principles (no checks): minimal code, simplest implementation, patterns are tools, ties broken by fewer abstractions, fewer dependencies, clearer names, lowest test level that proves the behaviour. They are the tie-break text of JDG-1.
 
 ## Parts
@@ -66,8 +66,8 @@ CTL-1 covers `constitution/`, fixtures, limits, baselines, CI and hook configura
 
 ## Phases
 `hook` (pre-push, ≤ 10 s, which [COST-7](cost.md) checks at `pr`): unit tests and static checks. It can be skipped, so no gate.
-`pr`: the hook set, integration tests, mutation on changed files, judge. In the factory this verifies a PR before merge.
-`main`: nothing is re-run, which [ACC-3](access.md) makes valid.
+`pr`: the hook set, integration tests, judge. In the factory this verifies a PR before merge.
+`main`: every commit that reaches main or an [LTS branch](release.md), for what does not fit `pr`: mutation on changed files and fuzz of the inlets reached. Each rule judges what changed since the nearest ancestor on which that rule passed, everything where there is none, so a skipped run loses nothing and a pending rule starts from nothing. A failure blocks the release candidate and the release, never a merge. No `hook` or `pr` rule is run again, which [ACC-3](access.md) makes valid.
 `rc`: an `-rc.N` artifact is cut from main or an [LTS branch](release.md) on demand; smoke and all e2e run on it.
 `release`: the same artifact (same digest) is promoted to a final version; nothing is rebuilt.
 `ship`: deploy to production; only final versions. Going back to a version that already passed `ship` is not a run of this phase: it has its own path, which no rule of `ship` stops.

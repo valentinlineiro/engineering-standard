@@ -26,6 +26,6 @@ pub struct Book {
     pub base_pending: Option<Vec<Entry>>,
 }
 
-pub const PHASES: [&str; 6] = ["hook", "pr", "rc", "release", "ship", "nightly"];
+pub const PHASES: [&str; 7] = ["hook", "pr", "main", "rc", "release", "ship", "nightly"];
 
 pub use assess::Phased;

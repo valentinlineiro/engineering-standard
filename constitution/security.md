@@ -41,7 +41,7 @@ An **inlet** is an element of `infrastructure/in/` through which data comes in f
 | SEC-14 | A | hook | a tracked file that is not text, other than an image, a font, sound or video, told by content and not by name | 0 |
 | SEC-15 | A | ship | a stored secret that automation or production can read, older than 90 days, or whose age cannot be read, stops the run and escalates to the human | 0 |
 
-SEC-15 also runs at nightly. A secret's age counts from when its issuer made the value, so storing it again changes nothing; where only the date of storing can be read, the age cannot be read. A secret issued for one run and expiring within a day is not a stored one. [TST-9 and TST-10](tests.md) fuzz the inlets.
+SEC-15 also runs at nightly. A secret's age counts from when its issuer made the value, so storing it again changes nothing; where only the date of storing can be read, the age cannot be read. A secret issued for one run and expiring within a day is not a stored one. [TST-9, TST-10 and TST-12](tests.md) fuzz the inlets.
 
 ## Standards
 | standard | rules |

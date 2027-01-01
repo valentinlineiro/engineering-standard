@@ -33,11 +33,11 @@ Gaps and partials of the four matrices, grouped. Order is the proposed one.
 | Flow and validation | left after the flow rules: whether a reached target is acted on; lessons of a request abandoned before anything merges |
 | Defects and incidents | left after LOOP-4 and OPS-6: severity and communication during an incident; a defect nobody reports; where users report one |
 | Vulnerability response | left after SEC-8 to SEC-11: a disclosure policy beyond contact and time to answer; VEX for what does not affect |
-| Verification depth | left after SEC-12 to SEC-15, TST-9 and TST-10: scanning the deployed product; generated text artifacts; test data beyond personal data (DATA-9) is only judged |
+| Verification depth | left after SEC-12 to SEC-15, TST-9, TST-10 and TST-12: scanning the deployed product; generated text artifacts; test data beyond personal data (DATA-9) is only judged |
 | Licensing | left after LIC-1 to LIC-5: third-party code copied into the tree; base images and system packages; licence marks per file; patents and trademarks |
 | Infrastructure and configuration | left after INF-1 to INF-5: security requirements of infrastructure; a layout for infrastructure repositories; how providers and dependencies are chosen beyond a justification |
 | Access and governance | left after ACC-1 to ACC-6: whether a declared access is still used; recovery of a single owner’s account; roles other than owner; public discussion |
-| Release and end of life | left after REL-4 to REL-13: keeping versions whose support ended; telling installed copies; a minimum support period |
+| Release and end of life | left after REL-4 to REL-14: keeping versions whose support ended; telling installed copies; a minimum support period |
 | Usability and capacity | left after USE-1 to USE-3 and CAP-1 to CAP-3: learnability, recognizability, operability, engagement, assistance and self-descriptiveness; user errors other than bad values and destructive slips; how much a product consumes; planning beyond 30 days |
 | Products that use a model | left after MDL-1 to MDL-7: truth, tone and bias; watching live outputs; training; what is sent to a model beyond the data rules |
 | Internationalisation | left after I18N-1 to I18N-11: right-to-left writing; confusable characters; cultural conventions beyond formats |
