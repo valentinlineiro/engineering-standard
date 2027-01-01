@@ -5,6 +5,7 @@ pub mod coverage;
 pub mod marks;
 pub mod naming;
 pub mod parameters;
+pub mod proofs;
 pub mod reach;
 pub mod shapes;
 pub mod sources;

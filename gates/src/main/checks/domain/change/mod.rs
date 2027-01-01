@@ -1,11 +1,15 @@
+mod cited;
 mod control;
 mod declared;
 mod immutable;
 mod intent;
+mod proven;
 mod size;
 mod unproven;
 
-pub use declared::{Amended, Declaration, Recorded};
+pub use cited::{Criterion, Found, Outcome, Target};
+pub use declared::{Amended, Claims, Declaration, Recorded};
+pub use proven::Run;
 pub use size::Size;
 
 use super::shared::{Finding, Report, Violation, is_declaration, is_fixture, is_source};

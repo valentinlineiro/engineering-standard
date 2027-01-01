@@ -1,5 +1,5 @@
 use crate::kit::messages;
-use gate::checks::domain::change::{Amended, Change, Declaration, Parts, Records};
+use gate::checks::domain::change::{Amended, Change, Claims, Declaration, Parts, Records};
 
 const RECORD: &str = "changes/63.json";
 
@@ -7,8 +7,11 @@ fn record() -> Declaration {
     Declaration {
         path: RECORD.to_string(),
         faults: Vec::new(),
-        scope: vec!["gates/".to_string(), "pending-rules".to_string()],
-        decision: false,
+        claims: Claims {
+            scope: vec!["gates/".to_string(), "pending-rules".to_string()],
+            decision: false,
+            done: Vec::new(),
+        },
     }
 }
 
@@ -20,10 +23,9 @@ fn faulty() -> Declaration {
 }
 
 fn decided() -> Declaration {
-    Declaration {
-        decision: true,
-        ..record()
-    }
+    let mut found = record();
+    found.claims.decision = true;
+    found
 }
 
 struct Touching {

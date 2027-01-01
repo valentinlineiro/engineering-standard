@@ -1,4 +1,5 @@
 use super::{Finding, Parts, Violation, is_fixture};
+use crate::checks::domain::shared::rooted;
 use std::collections::{BTreeMap, BTreeSet};
 
 const PRODUCTION: &str = "src/main/";
@@ -12,15 +13,6 @@ const LEVELS: [&str; 4] = [
     "src/test/e2e/",
     "src/test/fuzz/",
 ];
-
-/// A marker that starts a folder of a path, and the folder of the product before it.
-fn rooted<'held>(path: &'held str) -> impl Fn(&str) -> Option<(&'held str, &'held str)> {
-    move |marker| {
-        let found = path.match_indices(marker);
-        let mut split = found.map(|(at, _)| (&path[..at], &path[at + marker.len()..]));
-        split.find(|(root, _)| root.is_empty() || root.ends_with('/'))
-    }
-}
 
 /// The kind of a file, by the end of its name.
 fn extension(path: &str) -> &str {
@@ -38,7 +30,7 @@ fn produced(path: &str) -> Option<(&str, &str)> {
 }
 
 /// The product and kind of a test.
-fn tested(path: &str) -> Option<(&str, &str)> {
+fn levelled(path: &str) -> Option<(&str, &str)> {
     let (root, _) = LEVELS.into_iter().find_map(rooted(path))?;
     Some((root, extension(path)))
 }
@@ -64,7 +56,7 @@ impl<'held> Proof<'held> {
         move |removed| {
             let paths = self.paths.iter();
             let chosen = paths.filter(|path| self.gone.contains(*path) == removed);
-            chosen.filter_map(|path| tested(path)).collect()
+            chosen.filter_map(|path| levelled(path)).collect()
         }
     }
 

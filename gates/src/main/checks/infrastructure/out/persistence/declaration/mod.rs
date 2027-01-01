@@ -5,7 +5,7 @@ mod keys;
 mod object;
 
 use super::markdown::Source;
-use crate::checks::domain::change::Declaration;
+use crate::checks::domain::change::{Claims, Criterion, Declaration};
 pub(super) use fields::{Allowed, strangers};
 use fields::{mistyped, unknown};
 pub(super) use object::{object, record};
@@ -34,8 +34,11 @@ fn read(found: Read) -> Declaration {
     Declaration {
         path,
         faults: faults(&record),
-        scope: texts(&record["scope"]),
-        decision: has_text(&record["decision"]),
+        claims: Claims {
+            scope: texts(&record["scope"]),
+            decision: has_text(&record["decision"]),
+            done: criteria(&record["done"]),
+        },
     }
 }
 
@@ -59,8 +62,7 @@ pub(super) fn unread(found: Unread) -> Declaration {
     Declaration {
         path,
         faults: vec![fault.to_string()],
-        scope: Vec::new(),
-        decision: false,
+        claims: Claims::default(),
     }
 }
 
@@ -86,6 +88,15 @@ fn texts(value: &Value) -> Vec<String> {
     let items = value.as_array().into_iter().flatten();
     let texts = items.filter_map(Value::as_str);
     texts.map(str::to_string).collect()
+}
+
+fn criteria(done: &Value) -> Vec<Criterion> {
+    let items = done.as_array().into_iter().flatten();
+    let criterion = |item: &Value| Criterion {
+        text: item["criterion"].as_str().unwrap_or_default().to_string(),
+        evidence: item["evidence"].as_str().unwrap_or_default().to_string(),
+    };
+    items.map(criterion).collect()
 }
 
 fn states_done(done: &Value) -> bool {
