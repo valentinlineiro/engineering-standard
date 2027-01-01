@@ -1,0 +1,30 @@
+{
+  "source": {
+    "ref": "#102",
+    "defect": false
+  },
+  "asked": "Cache the CI build of a pull request.",
+  "done": [
+    {
+      "criterion": "A pull request restores the dependencies built on main and saves nothing a later run reads",
+      "evidence": ".github/workflows/gates.yml"
+    },
+    {
+      "criterion": "The format is judged once, by the gate",
+      "evidence": "FMT-1"
+    },
+    {
+      "criterion": "Clippy still denies warnings",
+      "evidence": ".github/workflows/gates.yml"
+    }
+  ],
+  "scope": [
+    ".github/workflows/gates.yml",
+    "docs/superpowers/specs/",
+    "changes/ci-cache.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The build travels as an artifact of main, not as a cache, which a pull request could write. Cheaper tests and parallel rules wait for the measured time."
+}
