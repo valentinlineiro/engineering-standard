@@ -75,7 +75,7 @@ pub use raising::raising;
 pub use reach::reach;
 pub use shapes::shapes;
 pub use signature::{Fault, Parameter};
-pub use swallowing::{Discarded, swallowing};
+pub use swallowing::{Discarded, Judging, swallowing};
 pub use tested::tested;
 pub use titles::titles;
 pub use types::{Builds, Coded, Interface, Kind, Part, Place, Raising, Types, Weight};

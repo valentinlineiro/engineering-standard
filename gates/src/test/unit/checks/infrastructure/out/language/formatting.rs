@@ -1,5 +1,5 @@
 use crate::kit::banned::Written;
-use crate::kit::swallowing::{INBOUND, faults, reported, silent, unreported};
+use crate::kit::swallowing::{INBOUND, faults, formatting_at, reported, silent, unreported};
 
 const MACROS: [&str; 22] = [
     "format",
@@ -44,6 +44,12 @@ const PLAIN: [&str; 5] = [
 ];
 const SECOND: &str = "fn read() -> u8 {\n    match load() {\n        Ok(found) => found,\n        Err(Fault::A(f)) => code(f.to_string()),\n        Err(Fault::B(f)) => code(f.to_string()),\n    }\n}\n";
 
+const NO_MAPPERS: [&str; 3] = [
+    "src/main/a/infrastructure/in/error_mapper.rs",
+    "src/main/a/infrastructure/in/cli/deep/error_mapper.rs",
+    "src/main/a/infrastructure/in/cli/dto_error_mapper.rs",
+];
+
 #[test]
 fn shouldReportTheAdapterWhenAnyMacroFormats() {
     let expected: Vec<&str> = Vec::new();
@@ -72,5 +78,12 @@ fn shouldReportEveryArmWhenTwoFormat() {
         path: INBOUND,
         text: SECOND,
     });
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldReportEveryPathWhenItIsNoMapperOfARole() {
+    let expected = NO_MAPPERS.len();
+    let result = formatting_at(&NO_MAPPERS);
     assert_eq!(result, expected);
 }

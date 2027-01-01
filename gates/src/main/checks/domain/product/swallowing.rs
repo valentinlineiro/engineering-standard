@@ -14,11 +14,31 @@ pub struct Discarded {
     pub mark: Mark,
 }
 
+/// The units, and what the compiler found discarded in them.
+pub struct Judging<'held> {
+    pub units: &'held [Unit],
+    pub discarded: &'held [Discarded],
+}
+
 /// What drops an error, and what formats one in in/ outside the mapper.
-pub fn swallowing(units: &[Unit]) -> Report {
+pub fn swallowing(asked: Judging<'_>) -> Report {
+    let Judging { units, discarded } = asked;
+    let read = units.iter().flat_map(faults);
+    let compiled = discarded.iter().map(dropped);
     Report {
-        violations: units.iter().flat_map(faults).collect(),
+        violations: read.chain(compiled).collect(),
     }
+}
+
+fn dropped(found: &Discarded) -> Violation {
+    let path = &found.path;
+    let message = swallows(&found.mark);
+    Finding { path, message }.under(RULE)
+}
+
+fn swallows(mark: &Mark) -> String {
+    let (line, text) = (mark.line, &mark.text);
+    format!("line {line}: `{text}` swallows the error")
 }
 
 fn faults(unit: &Unit) -> Vec<Violation> {
@@ -28,10 +48,7 @@ fn faults(unit: &Unit) -> Vec<Violation> {
     } else {
         &[]
     };
-    let dropped = handling.swallowed.iter().map(|mark| {
-        let (line, text) = (mark.line, &mark.text);
-        format!("line {line}: `{text}` swallows the error")
-    });
+    let dropped = handling.swallowed.iter().map(swallows);
     let written = formatted.iter().map(|mark| {
         let (line, text) = (mark.line, &mark.text);
         format!("line {line}: `{text}` formats an error outside the error mapper")

@@ -9,6 +9,8 @@ mod compiled;
 mod fixtures;
 #[path = "../kit/leaky.rs"]
 mod leaky;
+#[path = "../doubles/linter.rs"]
+mod linter;
 #[path = "../doubles/rulebook.rs"]
 mod rulebook;
 #[path = "../doubles/scanner.rs"]
@@ -19,3 +21,5 @@ mod scratch;
 mod stated;
 #[path = "../kit/told.rs"]
 mod told;
+#[path = "../kit/tools.rs"]
+mod tools;

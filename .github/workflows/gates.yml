@@ -34,6 +34,12 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: cargo test --manifest-path gates/Cargo.toml --locked
       - run: bash .github/builder-probe.test.sh
+      # ERR-3 compiles the product in target/gate. A developer's has the
+      # dependencies built; without this, COST-7 would time building them on a fresh
+      # runner. The gate still checks the product's own crates.
+      - env:
+          CARGO_TARGET_DIR: gates/target/gate
+        run: cargo clippy --manifest-path gates/Cargo.toml --locked --all-targets --quiet
       - if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
