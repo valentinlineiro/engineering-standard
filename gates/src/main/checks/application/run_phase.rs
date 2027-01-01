@@ -21,7 +21,7 @@ use crate::checks::domain::coverage::groups::{
 use crate::checks::domain::coverage::proving::{Proving, Suite, proven};
 use crate::checks::domain::coverage::{Book, Phased};
 use crate::checks::domain::exception::{Applying, applied};
-use crate::checks::domain::product::{Products, Unit, judged, units};
+use crate::checks::domain::product::{Products, Unit, folders, judged, units};
 use crate::checks::domain::shared::{ReadError, unreadable};
 
 pub struct Sources {
@@ -166,7 +166,7 @@ fn proved(asked: Proved<'_>) -> Vec<Ran> {
     let phase = &asked.phase;
     let held = |id| book.asks(Phased { phase, id });
     let files = sources.code.repository.tracked();
-    let products = files.and_then(|files| Ok(units(&files)?.folders()));
+    let products = files.map(|files| folders(&files));
     proven(Proving {
         due: held("TST-11") || held("LOOP-2"),
         change: since,

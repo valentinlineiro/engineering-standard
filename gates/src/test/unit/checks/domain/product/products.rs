@@ -1,5 +1,7 @@
 use super::{Staged, file};
 use gate::checks::application::parser::Parser;
+use gate::checks::domain::contents::Tracked;
+use gate::checks::domain::product::folders;
 use gate::checks::domain::product::{Facts, Products, units};
 use gate::checks::domain::shared::{ReadError, unreadable};
 use gate::checks::infrastructure::out::language::Rust;
@@ -58,5 +60,25 @@ fn shouldKeepTheFactsWithTheirUnitWhenThereAreMoreUnitsThanCores() {
 fn shouldReportTheFirstUnreadSourceWhenSeveralFail() {
     let expected = Some("2".to_string());
     let result = found().described(refused).err().map(|error| error.message);
+    assert_eq!(result, expected);
+}
+
+fn hidden(path: &str) -> Tracked {
+    let text = "[ package ]\nname = \"held\"\n";
+    file(Staged { path, text })
+}
+
+#[test]
+fn shouldNameEveryProductWhenAManifestHidesItsPackage() {
+    let expected = ["", "tool/"];
+    let result = folders(
+        &[
+            "Cargo.toml",
+            "tool/Cargo.toml",
+            "src/main/Cargo.toml",
+            "gates/fixtures/A.pass/Cargo.toml",
+        ]
+        .map(hidden),
+    );
     assert_eq!(result, expected);
 }

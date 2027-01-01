@@ -43,35 +43,51 @@ fn judged<Tests>(proving: Proving<'_, Tests>) -> Vec<Ran>
 where
     Tests: Fn(&str) -> Result<Vec<Outcome>, ReadError>,
 {
-    let outcomes = every(proving.suite);
+    let suites = every(proving.suite);
     let failed = Ran {
         rules: FAILING,
-        outcome: borrowed(&outcomes).map(|outcomes| failing(outcomes)),
+        outcome: borrowed(&suites).and_then(|suites| failures(suites)),
     };
     let mut rules = passing(proving.ran);
     rules.extend(passing(std::slice::from_ref(&failed)));
     let asked = Evidenced {
         change: proving.change,
-        outcomes,
+        suites,
         rules,
     };
     vec![failed, evidenced(asked)]
 }
 
-/// Every test of every product as it ran.
-fn every<Tests>(suite: Suite<Tests>) -> Result<Vec<Outcome>, ReadError>
+/// The run of the tests of one product.
+struct Tried {
+    product: String,
+    outcomes: Result<Vec<Outcome>, ReadError>,
+}
+
+/// Every product is tried, whatever happens to the others.
+fn every<Tests>(suite: Suite<Tests>) -> Result<Vec<Tried>, ReadError>
 where
     Tests: Fn(&str) -> Result<Vec<Outcome>, ReadError>,
 {
     let Suite { products, tests } = suite;
-    let products = products?.into_iter();
-    let ran: Result<Vec<_>, _> = products.map(|product| tests(&product)).collect();
-    Ok(ran?.into_iter().flatten().collect())
+    let tried = products?.into_iter().map(|product| {
+        let outcomes = tests(&product);
+        Tried { product, outcomes }
+    });
+    Ok(tried.collect())
+}
+
+/// TST-11 is judged only when the tests of every product ran.
+fn failures(suites: &[Tried]) -> Result<Report, ReadError> {
+    let ran = suites.iter().map(|tried| borrowed(&tried.outcomes));
+    let ran: Result<Vec<_>, _> = ran.collect();
+    let all = ran?.into_iter().flatten().cloned();
+    Ok(failing(&all.collect::<Vec<_>>()))
 }
 
 struct Evidenced {
     change: Result<Change, ReadError>,
-    outcomes: Result<Vec<Outcome>, ReadError>,
+    suites: Result<Vec<Tried>, ReadError>,
     rules: BTreeSet<&'static str>,
 }
 
@@ -79,13 +95,14 @@ struct Evidenced {
 fn evidenced(asked: Evidenced) -> Ran {
     let Evidenced {
         change,
-        outcomes,
+        suites,
         rules,
     } = asked;
     let tests = |product: &str| {
-        let all = borrowed(&outcomes)?.iter();
-        let own = all.filter(|outcome| outcome.test.product == product);
-        Ok(own.cloned().collect())
+        let mut all = borrowed(&suites)?.iter();
+        let own = all.find(|tried| tried.product == product);
+        let outcomes = own.map(|tried| borrowed(&tried.outcomes));
+        outcomes.map_or_else(|| Ok(Vec::new()), |found| found.cloned())
     };
     let run = Run { tests, rules };
     Ran {

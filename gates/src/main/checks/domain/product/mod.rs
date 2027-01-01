@@ -119,6 +119,7 @@ pub struct Stray {
 }
 
 pub use failing::failing;
+pub use products::folders;
 
 pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
     let judged = || files.iter().filter(|file| !is_fixture(&file.path));

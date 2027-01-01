@@ -1,10 +1,21 @@
 //! The products of a repository and their manifests.
 
-use super::{Facts, Stray, Unit};
-use crate::checks::domain::shared::{ReadError, unreadable};
+use super::{Facts, Stray, Unit, manifest};
+use crate::checks::domain::contents::Tracked;
+use crate::checks::domain::shared::{ReadError, is_fixture, unreadable};
 use std::num::NonZero;
 use std::sync::OnceLock;
 use std::thread;
+
+/// The folder of each product, ending in `/` unless it is the root. Every
+/// manifest counts, whether or not its package can be read here.
+pub fn folders(files: &[Tracked]) -> Vec<String> {
+    let judged = files.iter().filter(|file| !is_fixture(&file.path));
+    let roots = judged.filter(|file| manifest::is_root(file));
+    roots
+        .map(|file| manifest::folder(file).to_string())
+        .collect()
+}
 
 pub struct Products {
     pub units: Vec<Unit>,
@@ -16,13 +27,6 @@ pub struct Products {
 }
 
 impl Products {
-    /// The folder of each product, ending in `/` unless it is the root.
-    pub fn folders(&self) -> Vec<String> {
-        let manifests = self.packages.iter().map(|package| &package.path);
-        let folders = manifests.filter_map(|path| path.strip_suffix("Cargo.toml"));
-        folders.map(str::to_string).collect()
-    }
-
     /// Each unit with what its source says, read on every core.
     pub fn described(
         self,

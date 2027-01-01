@@ -107,7 +107,7 @@ fn named(found: Sectioned<'_>) -> Option<String> {
     quoted(lines.find(|line| line.starts_with("name"))?)
 }
 
-fn folder(manifest: &Tracked) -> &str {
+pub(super) fn folder(manifest: &Tracked) -> &str {
     &manifest.path[..manifest.path.len() - MANIFEST.len()]
 }
 

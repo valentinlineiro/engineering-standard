@@ -7,6 +7,14 @@
       "evidence": "gates/src/test/unit/checks/domain/coverage/proving.rs shouldNameEachFailedTestWhenEveryProductHasOne"
     },
     {
+      "criterion": "A product counts even when its manifest hides its package",
+      "evidence": "gates/src/test/unit/checks/domain/product/products.rs shouldNameEveryProductWhenAManifestHidesItsPackage"
+    },
+    {
+      "criterion": "A product that cannot run does not keep LOOP-2 from judging the others",
+      "evidence": "gates/src/test/unit/checks/domain/coverage/proving.rs shouldJudgeTheEvidenceWhenAProductItDoesNotCiteCannotRun"
+    },
+    {
       "criterion": "Tests that cannot run are not assessed",
       "evidence": "gates/src/test/unit/checks/domain/coverage/proving.rs shouldFailToAssessWhenTheTestsOfAProductCannotRun"
     },

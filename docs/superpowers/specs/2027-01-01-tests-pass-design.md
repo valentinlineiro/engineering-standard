@@ -22,6 +22,7 @@ NISTIR 8397 counts automated testing among the least a developer verifies. Neith
 
 - The products are the folders with a `Cargo.toml` outside `src/`, the ones the other rules judge, whether or not the change touches them.
 - The tests of each product run once, with the runner LOOP-2 already uses. TST-11 and LOOP-2 read the same outcomes.
+- A product that cannot run leaves TST-11 not assessed. LOOP-2 still judges evidence in the other products.
 - One violation for each failing test: its product and level, then its module and title.
 - A product with no test target passes. TST-1 judges a missing test.
 - A product the runner refuses (a `.cargo/config` or a toolchain file below the root) is not assessed.

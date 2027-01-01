@@ -1,3 +1,4 @@
+use crate::kit::proofs::{Citing, change};
 use gate::checks::domain::change::{Outcome, Target};
 use gate::checks::domain::coverage::assess::Ran;
 use gate::checks::domain::coverage::proving::{Proving, Suite, proven};
@@ -81,5 +82,36 @@ fn shouldNameEachFailedTestWhenEveryProductHasOne() {
 fn shouldFailToAssessWhenTheTestsOfAProductCannotRun() {
     let expected = Err(unreadable("no test ran"));
     let result = first(due(unrunnable));
+    assert_eq!(result, expected);
+}
+
+fn half(product: &str) -> Result<Vec<Outcome>, ReadError> {
+    if product == "a/" {
+        return Ok(Vec::new());
+    }
+    Err(unreadable("no test ran"))
+}
+
+/// What LOOP-2 says of a change citing a test of the product that did run.
+fn second(ran: Vec<Ran>) -> Result<usize, ReadError> {
+    let proof = ran.into_iter().nth(1).expect("two rules");
+    proof.outcome.map(|report| report.violations.len())
+}
+
+#[test]
+fn shouldJudgeTheEvidenceWhenAProductItDoesNotCiteCannotRun() {
+    let expected = Ok(1);
+    let result = second(proven(Proving {
+        due: true,
+        change: Ok(change(Citing {
+            evidence: "a/src/test/unit/a.rs shouldPass",
+            path: "docs/a.md",
+        })),
+        ran: &[],
+        suite: Suite {
+            products: Ok(vec!["a/".to_string(), "b/".to_string()]),
+            tests: half,
+        },
+    }));
     assert_eq!(result, expected);
 }
