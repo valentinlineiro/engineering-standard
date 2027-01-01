@@ -5,12 +5,19 @@ use crate::checks::domain::shared::{ReadError, unreadable};
 use roxmltree::{Document, Node};
 use std::collections::BTreeMap;
 
-/// A report, the product whose tests it tells of and the level each of its test
-/// targets holds.
+/// A report, the product whose tests it tells of and where each of its test
+/// targets has its root.
 pub struct Report<'held> {
     pub product: &'held str,
     pub xml: &'held str,
-    pub levels: &'held BTreeMap<String, String>,
+    pub roots: &'held BTreeMap<String, Root>,
+}
+
+/// The level of a test target and the module of its root file, which the names
+/// of its tests leave out.
+pub struct Root {
+    pub level: String,
+    pub module: String,
 }
 
 /// What a test case holds when it did not pass.
@@ -26,9 +33,9 @@ pub fn outcomes(report: Report<'_>) -> Result<Vec<Outcome>, ReadError> {
     let Report {
         product,
         xml,
-        levels,
+        roots,
     } = report;
-    let held = Held { product, levels };
+    let held = Held { product, roots };
     let parsed = parsed(xml)?;
     let cases = parsed.descendants().filter(named("testcase"));
     Ok(cases.map(|case| held.outcome(case)).collect())
@@ -45,16 +52,21 @@ fn named(tag: &str) -> impl Fn(&Node<'_, '_>) -> bool {
 /// What the report is read against.
 struct Held<'held> {
     product: &'held str,
-    levels: &'held BTreeMap<String, String>,
+    roots: &'held BTreeMap<String, Root>,
 }
 
 impl Held<'_> {
     fn outcome(&self, case: Node<'_, '_>) -> Outcome {
         let name = case.attribute("name").unwrap_or_default();
+        let name = name.replace("r#", "").replace("::", "/");
+        let root = self.root(case);
+        let module = root.map_or("", |root| root.module.as_str());
+        let parts = [module, &name].into_iter();
+        let parts: Vec<&str> = parts.filter(|part| !part.is_empty()).collect();
         let test = Target {
             product: self.product.to_string(),
-            level: self.level(case),
-            name: name.replace("r#", "").replace("::", "/"),
+            level: root.map_or_else(String::new, |root| root.level.clone()),
+            name: parts.join("/"),
         };
         let mut children = case.children();
         let failed = children.any(|child| UNPASSED.contains(&child.tag_name().name()));
@@ -64,12 +76,11 @@ impl Held<'_> {
         }
     }
 
-    /// The level of the test target the suite of a case is named after.
-    fn level(&self, case: Node<'_, '_>) -> String {
+    /// The root of the test target the suite of a case is named after.
+    fn root(&self, case: Node<'_, '_>) -> Option<&Root> {
         let mut suites = case.ancestors().filter(named("testsuite"));
         let suite = suites.next().and_then(|suite| suite.attribute("name"));
         let target = suite.and_then(|name| name.rsplit_once("::"));
-        let level = target.and_then(|parts| self.levels.get(parts.1));
-        level.cloned().unwrap_or_default()
+        target.and_then(|parts| self.roots.get(parts.1))
     }
 }

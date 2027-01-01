@@ -1,6 +1,6 @@
 use gate::checks::domain::change::Outcome;
 use gate::checks::domain::shared::ReadError;
-use gate::checks::infrastructure::out::runner::junit::{Report, outcomes};
+use gate::checks::infrastructure::out::runner::junit::{Report, Root, outcomes};
 use std::collections::BTreeMap;
 
 const XML: &str = r#"<?xml version="1.0"?>
@@ -18,11 +18,15 @@ const XML: &str = r#"<?xml version="1.0"?>
 
 fn found(xml: &str) -> Result<Vec<Outcome>, ReadError> {
     let product = "gates/";
-    let levels = &BTreeMap::from([("unit".to_string(), "unit".to_string())]);
+    let root = Root {
+        level: "unit".to_string(),
+        module: String::new(),
+    };
+    let roots = &BTreeMap::from([("unit".to_string(), root)]);
     outcomes(Report {
         product,
         xml,
-        levels,
+        roots,
     })
 }
 

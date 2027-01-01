@@ -49,7 +49,7 @@ pub(super) fn outcomes(run: Run<'_>) -> Result<Vec<Outcome>, ReadError> {
         product,
     })?;
     let targets = targets::of(&tree.join(product))?;
-    if targets.levels.is_empty() {
+    if targets.roots.is_empty() {
         return Ok(Vec::new());
     }
     tested(Tested { run, targets })
@@ -74,11 +74,11 @@ fn tested(tested: Tested<'_>) -> Result<Vec<Outcome>, ReadError> {
     let output = started(cargo.output())?;
     reported(Ran { output, product })?;
     let xml = &fs::read_to_string(folder.join("store/gate/junit.xml"))?;
-    let levels = &targets.levels;
+    let roots = &targets.roots;
     junit::outcomes(Report {
         product,
         xml,
-        levels,
+        roots,
     })
 }
 
@@ -107,7 +107,7 @@ fn nextest(asked: Asked<'_>) -> Result<Command, ReadError> {
     cargo.args(ARGUMENTS).arg("--config-file").arg(&config);
     cargo.arg("--target-dir").arg(target.join(APART));
     cargo.arg("--package").arg(&targets.package);
-    cargo.args(targets.levels.keys().flat_map(|name| ["--test", name]));
+    cargo.args(targets.roots.keys().flat_map(|name| ["--test", name]));
     for name in prefixed(INHERITED) {
         cargo.env_remove(name);
     }

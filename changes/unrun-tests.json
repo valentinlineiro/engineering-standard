@@ -1,0 +1,59 @@
+{
+  "source": {
+    "ref": "#100",
+    "defect": false
+  },
+  "asked": "Block a written unit, integration or fuzz test of a product that does not run.",
+  "done": [
+    {
+      "criterion": "A written test that did not run is a violation",
+      "evidence": "gates/src/test/unit/checks/domain/coverage/proving.rs shouldNameFailedAndUnrunTestsWhenAProductHasBoth"
+    },
+    {
+      "criterion": "A run of another level or module does not vouch for a test",
+      "evidence": "gates/src/test/unit/checks/domain/product/unrun.rs shouldNameTheTestWhenOnlyAnotherLevelOrModuleRanItsTitle"
+    },
+    {
+      "criterion": "Cases, inline modules and raw identifiers count as run",
+      "evidence": "gates/src/test/unit/checks/domain/product/unrun.rs shouldPassWhenEveryFormOfATestRan"
+    },
+    {
+      "criterion": "A test a macro makes without a name asks for a test of its module",
+      "evidence": "gates/src/test/unit/checks/domain/product/unrun.rs shouldNameTheFileWhenNoTestOfAMacroRan"
+    },
+    {
+      "criterion": "Sources that cannot be read leave the rule not assessed",
+      "evidence": "gates/src/test/unit/checks/domain/coverage/proving.rs shouldFailToAssessWhenTheSourcesCannotBeRead"
+    },
+    {
+      "criterion": "The names of the real runner match the written tests",
+      "evidence": "gates/src/test/it/checks/application/run_phase.rs shouldMisjudgeNothingWhenEveryCheckedRuleHasFixtures"
+    },
+    {
+      "criterion": "A test in a module of another file does not vouch for its parent",
+      "evidence": "gates/src/test/unit/checks/domain/product/unrun.rs shouldNameTheTestWhenOnlyAModuleInsideItsOwnRanItsTitle"
+    },
+    {
+      "criterion": "A test with several cases is one violation",
+      "evidence": "gates/src/test/unit/checks/domain/product/unrun.rs shouldNameATestOnceWhenItHasSeveralCases"
+    },
+    {
+      "criterion": "The root file of a target names its tests after itself",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/runner.rs shouldNameATestAfterItsFileWhenTheFileIsTheRootOfATarget"
+    },
+    {
+      "criterion": "A nested root names its tests after its folder",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/runner.rs shouldNameATestAfterItsFolderWhenTheRootOfItsTargetIsNested"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "constitution/tests.md",
+    "docs/superpowers/specs/",
+    "changes/unrun-tests.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "A test that is written and does not run blocks in pr, with no exception, including one for another platform."
+}

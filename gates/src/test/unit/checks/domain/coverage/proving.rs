@@ -1,7 +1,9 @@
+use crate::checks::domain::product::product;
 use crate::kit::proofs::{Citing, change};
 use gate::checks::domain::change::{Outcome, Target};
 use gate::checks::domain::coverage::assess::Ran;
 use gate::checks::domain::coverage::proving::{Proving, Suite, proven};
+use gate::checks::domain::product::Unit;
 use gate::checks::domain::shared::{ReadError, unreadable};
 
 fn run(_product: &str) -> Result<Vec<Outcome>, ReadError> {
@@ -46,6 +48,7 @@ where
         suite: Suite {
             products: Ok(vec!["a/".to_string(), "b/".to_string()]),
             tests,
+            written: Ok(&[]),
         },
     })
 }
@@ -60,6 +63,7 @@ fn shouldRunNoTestWhenThePhaseDoesNotHoldTheRule() {
         suite: Suite {
             products: Err(unreadable("no file read")),
             tests: run,
+            written: Err(unreadable("no source read")),
         },
     })
     .into_iter()
@@ -111,7 +115,44 @@ fn shouldJudgeTheEvidenceWhenAProductItDoesNotCiteCannotRun() {
         suite: Suite {
             products: Ok(vec!["a/".to_string(), "b/".to_string()]),
             tests: half,
+            written: Ok(&[]),
         },
     }));
+    assert_eq!(result, expected);
+}
+
+fn judging(written: Result<&[Unit], ReadError>) -> Vec<Ran> {
+    proven(Proving {
+        due: true,
+        change: Err(unreadable("no base given")),
+        ran: &[],
+        suite: Suite {
+            products: Ok(vec![String::new()]),
+            tests: broken,
+            written,
+        },
+    })
+}
+
+/// What TST-11 says of a product whose only written test is not the one that ran.
+fn unwritten() -> Result<Vec<String>, ReadError> {
+    let units = product(&[("src/test/unit/b.rs", "#[test]\nfn shouldAWhenB() {}\n")]);
+    first(judging(Ok(&units)))
+}
+
+#[test]
+fn shouldNameFailedAndUnrunTestsWhenAProductHasBoth() {
+    let expected = Ok(vec![
+        "src/test/unit a/shouldPass failed".to_string(),
+        "src/test/unit/b.rs shouldAWhenB did not run".to_string(),
+    ]);
+    let result = unwritten();
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFailToAssessWhenTheSourcesCannotBeRead() {
+    let expected = Err(unreadable("no source read"));
+    let result = first(judging(Err(unreadable("no source read"))));
     assert_eq!(result, expected);
 }

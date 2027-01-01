@@ -44,6 +44,7 @@ mod swallowing;
 mod tested;
 mod titles;
 mod types;
+mod unrun;
 mod use_cases;
 mod wiring;
 
@@ -120,6 +121,7 @@ pub struct Stray {
 
 pub use failing::failing;
 pub use products::folders;
+pub use unrun::{Written, unrun};
 
 pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
     let judged = || files.iter().filter(|file| !is_fixture(&file.path));

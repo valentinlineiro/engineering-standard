@@ -158,7 +158,7 @@ fn under(name: &str) -> impl Fn(&str) -> bool + use<> {
 }
 
 /// The module a test file is, as its path mirrors it.
-fn module(path: &str) -> Option<Target> {
+pub fn module(path: &str) -> Option<Target> {
     let (product, within) = tested(path)?;
     let (level, file) = within.split_once('/')?;
     let stem = file.rsplit_once('.').map_or(file, |parts| parts.0);

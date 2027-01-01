@@ -8,7 +8,7 @@ use crate::doubles::rulebook::HookRulebook;
 use crate::doubles::runner::SilentRunner;
 use crate::doubles::scanner::{SilentScanner, UnreadableScanner};
 use gate::checks::application::rulebook::Rulebook;
-use gate::checks::application::run_phase::{Code, Sources, Toolchain};
+use gate::checks::application::{Code, Sources, Toolchain};
 use std::cell::RefCell;
 
 const MERGED: &str = "LOOP-5\tchanges/1.json\t-\ta secret";
