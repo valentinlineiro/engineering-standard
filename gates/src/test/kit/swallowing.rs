@@ -2,11 +2,14 @@
 
 use crate::checks::domain::product::product;
 use crate::kit::banned::{DOMAIN, Written};
-use gate::checks::domain::product::swallowing;
+use gate::checks::domain::product::{Judging, swallowing};
 
 /// The rule of each fault of a unit at this path with this text.
 pub fn faults(found: Written<'_>) -> Vec<&'static str> {
-    let report = swallowing(&product(&[(found.path, found.text)]));
+    let report = swallowing(Judging {
+        units: &product(&[(found.path, found.text)]),
+        discarded: &[],
+    });
     report
         .violations
         .into_iter()
@@ -50,4 +53,12 @@ pub fn silent(names: &[&'static str]) -> Vec<&'static str> {
         told(&said).is_empty()
     });
     quiet.collect()
+}
+
+/// How many of these paths are reported for formatting a translation.
+pub fn formatting_at(paths: &[&'static str]) -> usize {
+    let text = "fn read() {\n    load().map_err(|fault| fault.to_string());\n}\n";
+    let found = paths.iter().copied();
+    let reported = found.filter(|path| !faults(Written { path, text }).is_empty());
+    reported.count()
 }

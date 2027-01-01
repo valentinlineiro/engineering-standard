@@ -1,0 +1,28 @@
+{
+  "source": {
+    "ref": "#63",
+    "defect": false
+  },
+  "asked": "Check ERR-3 with what Clippy finds discarded, and register the rule.",
+  "done": [
+    {
+      "criterion": "ERR-3 is judged on its fixtures and leaves pending-rules",
+      "evidence": "gates/fixtures/ERR-3.fail"
+    }
+  ],
+  "scope": [
+    "gates/",
+    ".github/workflows/gates.yml",
+    "pending-rules",
+    "docs/superpowers/specs/2026-12-31-domain-rules-design.md",
+    "changes/discarded-errors-check.json"
+  ],
+  "dependencies": [],
+  "replaces": [
+    "gates/src/test/unit/checks/domain/product/swallowing.rs shouldReportTheMapperWhenNoRoleHoldsIt -> gates/src/test/unit/checks/infrastructure/out/language/formatting.rs shouldReportEveryPathWhenItIsNoMapperOfARole",
+    "gates/src/test/unit/checks/domain/product/swallowing.rs shouldReportTheMapperWhenItIsNested -> gates/src/test/unit/checks/infrastructure/out/language/formatting.rs shouldReportEveryPathWhenItIsNoMapperOfARole",
+    "gates/src/test/unit/checks/domain/product/swallowing.rs shouldReportTheAdapterWhenItsNameOnlyEndsInMapper -> gates/src/test/unit/checks/infrastructure/out/language/formatting.rs shouldReportEveryPathWhenItIsNoMapperOfARole"
+  ],
+  "lesson": "",
+  "decision": "Judging ERR-3 compiles the product, so its build scripts and macros run; EVD-1 governs where. A let _ on a must_use type that is no Result is reported too. The rule stays in hook, and CI builds target/gate before the gate times it."
+}

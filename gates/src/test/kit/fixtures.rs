@@ -2,17 +2,13 @@
 
 use crate::clock::FixedClock;
 use crate::rulebook::HookRulebook;
-use crate::scanner::SilentScanner;
 use crate::scratch::{cleared, history, tree};
 use crate::stated::Stated;
+use crate::tools::code;
 use gate::checks::application::rulebook::{Asked, Rulebook};
-use gate::checks::application::run_phase::{Code, RunPhase, Sources};
-use gate::checks::application::scanner::Scanner;
+use gate::checks::application::run_phase::{RunPhase, Sources};
 use gate::checks::domain::coverage::assess::{Line, Status};
-use gate::checks::infrastructure::out::formatter::Rustfmt;
-use gate::checks::infrastructure::out::language::Rust;
-use gate::checks::infrastructure::out::persistence::{GitHistory, GitRepository, GitStandard};
-use gate::checks::infrastructure::out::secrets::Betterleaks;
+use gate::checks::infrastructure::out::persistence::{GitHistory, GitStandard};
 use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -22,9 +18,6 @@ const ESCALATING: &str = "CTL-1";
 
 /// The one rule no Rust source can break: no class extends a class.
 const UNBREAKABLE: &str = "INH-1";
-
-/// The one rule judged by the pinned scanner, too slow to run on the others.
-const SCANNED: &str = "SEC-1";
 
 /// Why a scratch folder may not be removable: in use, or already gone.
 const STAYS: [ErrorKind; 2] = [ErrorKind::DirectoryNotEmpty, ErrorKind::NotFound];
@@ -129,14 +122,15 @@ fn discard(root: &Path) {
 /// Removes the folder, which stays while another test is in it.
 fn vacated(folder: &Path) {
     match fs::remove_dir(folder) {
-        Err(error) if !STAYS.contains(&error.kind()) => panic!("{error}"),
-        _ => {}
+        Ok(()) => {}
+        Err(error) if STAYS.contains(&error.kind()) => {}
+        Err(error) => panic!("{error}"),
     }
 }
 
-struct Judged<'held> {
-    root: PathBuf,
-    rule: &'held str,
+pub struct Judged<'held> {
+    pub root: PathBuf,
+    pub rule: &'held str,
 }
 
 fn sources(judged: Judged) -> Sources {
@@ -149,21 +143,6 @@ fn sources(judged: Judged) -> Sources {
         changes: Box::new(GitHistory::new(root)),
         rulebook: Box::new(HookRulebook(rule.to_string())),
         clock: Box::new(FixedClock),
-    }
-}
-
-fn code(judged: Judged) -> Code {
-    let Judged { root, rule } = judged;
-    let scanner: Box<dyn Scanner> = if rule == SCANNED {
-        Box::new(Betterleaks::new(root.clone()))
-    } else {
-        Box::new(SilentScanner)
-    };
-    Code {
-        repository: Box::new(GitRepository::new(root.clone())),
-        parser: Box::new(Rust),
-        formatter: Box::new(Rustfmt::new(root)),
-        scanner,
     }
 }
 

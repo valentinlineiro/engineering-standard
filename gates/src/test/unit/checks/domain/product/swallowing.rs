@@ -2,7 +2,7 @@ use crate::checks::domain::product::product;
 use crate::kit::banned::{DOMAIN, Written};
 use crate::kit::messages;
 use crate::kit::swallowing::{INBOUND, faults};
-use gate::checks::domain::product::swallowing;
+use gate::checks::domain::product::{Discarded, Judging, Mark, swallowing};
 
 const DROPPING: &str = "fn read() {\n    if let Err(_) = load() {}\n}\n";
 const MAPPER: &str = "src/main/a/infrastructure/in/cli/error_mapper.rs";
@@ -11,34 +11,18 @@ const TRANSLATING: &str =
     "fn read() -> Result<u8, Lost> {\n    load().map_err(|fault| Lost(fault.to_string()))\n}\n";
 
 const SPLIT: &str = "fn read() {\n    load()\n        .map_err(|fault| fault.to_string());\n}\n";
-const ROLELESS: &str = "src/main/a/infrastructure/in/error_mapper.rs";
-const NESTED: &str = "src/main/a/infrastructure/in/cli/deep/error_mapper.rs";
 const DEEPER: &str = "src/main/a/infrastructure/out/in/x.rs";
 
 #[test]
 fn shouldSayTheLineOfTheCallWhenAChainIsSplit() {
     let expected = vec!["line 3: `map_err` formats an error outside the error mapper"];
-    let result = messages(swallowing(&product(&[(INBOUND, SPLIT)])).violations);
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportTheMapperWhenNoRoleHoldsIt() {
-    let expected: Vec<&str> = vec!["ERR-3"];
-    let result = faults(Written {
-        path: ROLELESS,
-        text: TRANSLATING,
-    });
-    assert_eq!(result, expected);
-}
-
-#[test]
-fn shouldReportTheMapperWhenItIsNested() {
-    let expected: Vec<&str> = vec!["ERR-3"];
-    let result = faults(Written {
-        path: NESTED,
-        text: TRANSLATING,
-    });
+    let result = messages(
+        swallowing(Judging {
+            units: &product(&[(INBOUND, SPLIT)]),
+            discarded: &[],
+        })
+        .violations,
+    );
     assert_eq!(result, expected);
 }
 
@@ -163,16 +147,6 @@ fn shouldPassTheFormatWhenTheSideIsOut() {
 }
 
 #[test]
-fn shouldReportTheAdapterWhenItsNameOnlyEndsInMapper() {
-    let expected: Vec<&str> = vec!["ERR-3"];
-    let result = faults(Written {
-        path: "src/main/a/infrastructure/in/cli/dto_error_mapper.rs",
-        text: TRANSLATING,
-    });
-    assert_eq!(result, expected);
-}
-
-#[test]
 fn shouldPassTheFormatWhenTheMapperIsAFolder() {
     let expected: Vec<&str> = Vec::new();
     let result = faults(Written {
@@ -185,6 +159,31 @@ fn shouldPassTheFormatWhenTheMapperIsAFolder() {
 #[test]
 fn shouldSayTheLineAndTheArmWhenItDropsAnError() {
     let expected = vec!["line 2: `Err(_)` swallows the error"];
-    let result = messages(swallowing(&product(&[(DOMAIN, DROPPING)])).violations);
+    let result = messages(
+        swallowing(Judging {
+            units: &product(&[(DOMAIN, DROPPING)]),
+            discarded: &[],
+        })
+        .violations,
+    );
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldSayTheLineWhenTheCompilerFindsADiscard() {
+    let expected = vec!["line 3: `load().ok();` swallows the error"];
+    let result = messages(
+        swallowing(Judging {
+            units: &[],
+            discarded: &[Discarded {
+                path: DOMAIN.to_string(),
+                mark: Mark {
+                    line: 3,
+                    text: "load().ok();".to_string(),
+                },
+            }],
+        })
+        .violations,
+    );
     assert_eq!(result, expected);
 }

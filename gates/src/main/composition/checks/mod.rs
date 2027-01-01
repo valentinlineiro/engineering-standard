@@ -1,11 +1,12 @@
 use crate::checks::application::check_change::CheckChange;
 use crate::checks::application::check_control::CheckControl;
 use crate::checks::application::check_documentation::CheckDocumentation;
-use crate::checks::application::run_phase::{Code, RunPhase, Sources};
+use crate::checks::application::run_phase::{Code, RunPhase, Sources, Toolchain};
 use crate::checks::infrastructure::r#in::cli::{self, Checks};
 use crate::checks::infrastructure::out::clock::SystemClock;
 use crate::checks::infrastructure::out::formatter::Rustfmt;
 use crate::checks::infrastructure::out::language::Rust;
+use crate::checks::infrastructure::out::linter::Clippy;
 use crate::checks::infrastructure::out::persistence::{
     GitHistory, GitRepository, GitStandard, rooted,
 };
@@ -31,7 +32,10 @@ fn run_phase(root: PathBuf) -> RunPhase {
         code: Code {
             repository: Box::new(GitRepository::new(root.clone())),
             parser: Box::new(Rust),
-            formatter: Box::new(Rustfmt::new(root.clone())),
+            toolchain: Toolchain {
+                formatter: Box::new(Rustfmt::new(root.clone())),
+                linter: Box::new(Clippy::new(root.clone())),
+            },
             scanner: Box::new(Betterleaks::new(root.clone())),
         },
         changes: Box::new(GitHistory::new(root.clone())),

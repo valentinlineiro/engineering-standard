@@ -1,12 +1,13 @@
 use crate::doubles::changes::{StatedChanges, UnreadableChanges};
 use crate::doubles::clock::{FixedClock, StatedClock};
 use crate::doubles::formatter::SilentFormatter;
+use crate::doubles::linter::SilentLinter;
 use crate::doubles::parser::SilentParser;
 use crate::doubles::repository::{EmptyRepository, LinedRepository};
 use crate::doubles::rulebook::HookRulebook;
 use crate::doubles::scanner::{SilentScanner, UnreadableScanner};
 use gate::checks::application::rulebook::Rulebook;
-use gate::checks::application::run_phase::{Code, Sources};
+use gate::checks::application::run_phase::{Code, Sources, Toolchain};
 use std::cell::RefCell;
 
 const MERGED: &str = "LOOP-5\tchanges/1.json\t-\ta secret";
@@ -16,7 +17,10 @@ pub fn sources(rulebook: Box<dyn Rulebook>) -> Sources {
         code: Code {
             repository: Box::new(EmptyRepository),
             parser: Box::new(SilentParser),
-            formatter: Box::new(SilentFormatter),
+            toolchain: Toolchain {
+                formatter: Box::new(SilentFormatter),
+                linter: Box::new(SilentLinter),
+            },
             scanner: Box::new(SilentScanner),
         },
         changes: Box::new(UnreadableChanges),

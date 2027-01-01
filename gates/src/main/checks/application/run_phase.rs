@@ -1,6 +1,7 @@
 use super::changes::Changes;
 use super::clock::Clock;
 use super::formatter::Formatter;
+use super::linter::Linter;
 use super::parser::Parser;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
@@ -11,10 +12,13 @@ use crate::checks::domain::cost::timed::{Span, Triggered, hook_timed, run_timed}
 use crate::checks::domain::coverage::assess::{Evidence, Line, Ran, assess};
 use crate::checks::domain::coverage::groups::{Held, changed, held};
 use crate::checks::domain::exception::{Applying, applied};
-use crate::checks::domain::product::{Formatting, Products, format, judged, units};
+use crate::checks::domain::product::{
+    Formatting, Judging, Products, format, judged, swallowing, units,
+};
 use crate::checks::domain::shared::{ReadError, borrowed, unreadable};
 
 const FORMAT: &[&str] = &["FMT-1"];
+const SWALLOWED: &[&str] = &["ERR-3"];
 
 pub struct Sources {
     pub code: Code,
@@ -27,8 +31,14 @@ pub struct Sources {
 pub struct Code {
     pub repository: Box<dyn Repository>,
     pub parser: Box<dyn Parser>,
-    pub formatter: Box<dyn Formatter>,
+    pub toolchain: Toolchain,
     pub scanner: Box<dyn Scanner>,
+}
+
+/// The tools of the language that read the code.
+pub struct Toolchain {
+    pub formatter: Box<dyn Formatter>,
+    pub linter: Box<dyn Linter>,
 }
 
 pub struct RunPhase {
@@ -85,6 +95,7 @@ impl RunPhase {
         let read = self.products();
         ran.extend(judged(&read));
         ran.push(self.formatted(&read));
+        ran.push(self.swallowed(&read));
         ran
     }
 
@@ -95,14 +106,27 @@ impl RunPhase {
     }
 
     fn formatted(&self, read: &Result<Products, ReadError>) -> Ran {
-        let formatter = &self.sources.code.formatter;
+        let tools = &self.sources.code.toolchain;
         let outcome = borrowed(read).and_then(|found| {
             let units = &found.units;
-            let unformatted = &formatter.unformatted(units)?;
+            let unformatted = &tools.formatter.unformatted(units)?;
             Ok(format(Formatting { units, unformatted }))
         });
         Ran {
             rules: FORMAT,
+            outcome,
+        }
+    }
+
+    fn swallowed(&self, read: &Result<Products, ReadError>) -> Ran {
+        let tools = &self.sources.code.toolchain;
+        let outcome = borrowed(read).and_then(|found| {
+            let units = &found.units;
+            let discarded = &tools.linter.discarded(units)?;
+            Ok(swallowing(Judging { units, discarded }))
+        });
+        Ran {
+            rules: SWALLOWED,
             outcome,
         }
     }
