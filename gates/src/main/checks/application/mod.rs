@@ -9,4 +9,5 @@ pub mod parser;
 pub mod repository;
 pub mod rulebook;
 pub mod run_phase;
+pub mod runner;
 pub mod scanner;

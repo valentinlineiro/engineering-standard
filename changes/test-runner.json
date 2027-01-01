@@ -1,0 +1,33 @@
+{
+  "source": { "ref": "#94", "defect": false },
+  "asked": "Check LOOP-2: the evidence of a change must exist and have passed.",
+  "done": [
+    {
+      "criterion": "The gate reads the results from a JUnit report",
+      "evidence": "gates/src/test/unit/checks/infrastructure/out/runner/mod.rs shouldTellEachTestByLevelAndModuleWhenTheReportIsJunit"
+    },
+    {
+      "criterion": "Only the unit, integration and fuzz tests of the product run",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/runner.rs shouldRunOnlyTheStandardLevelsOfTheProductWhenItHoldsOtherTests"
+    },
+    {
+      "criterion": "The tests judged are the committed ones",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/runner.rs shouldRunTheCommittedTestsWhenTheWorkingFileDiffers"
+    },
+    {
+      "criterion": "A Cargo configuration below the root does not decide the results",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/runner.rs shouldFailToRunWhenAFolderBelowTheRootConfiguresCargo"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "adapters/rust/",
+    ".github/workflows/gates.yml",
+    "docs/superpowers/specs/2027-01-01-evidence-passed-design.md",
+    "changes/test-runner.json"
+  ],
+  "dependencies": ["roxmltree 0.21.3"],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The gate will run the tests itself through this adapter rather than read a report that the builder writes."
+}

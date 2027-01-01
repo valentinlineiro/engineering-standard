@@ -1,10 +1,10 @@
 //! Cargo, asked where a product builds and what Clippy says of it.
 
 use super::copy::Copy;
-use super::metadata::Metadata;
 use super::place::{Held, inside};
 use super::report;
 use crate::checks::domain::shared::{ReadError, unreadable};
+use crate::checks::infrastructure::out::metadata::Metadata;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 

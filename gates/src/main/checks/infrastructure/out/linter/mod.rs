@@ -2,7 +2,6 @@
 
 mod cargo;
 mod copy;
-mod metadata;
 mod place;
 pub mod report;
 

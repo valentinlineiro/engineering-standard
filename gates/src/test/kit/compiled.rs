@@ -48,7 +48,7 @@ struct Made {
 }
 
 /// A repository of these files, committed.
-fn repository(layout: &Layout) -> PathBuf {
+pub fn repository(layout: &Layout) -> PathBuf {
     let root = empty(layout.name);
     for file in layout.files {
         let path = root.join(file.path);

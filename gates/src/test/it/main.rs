@@ -19,6 +19,8 @@ mod scanner;
 mod scratch;
 #[path = "../kit/stated.rs"]
 mod stated;
+#[path = "../kit/tested.rs"]
+mod tested;
 #[path = "../kit/told.rs"]
 mod told;
 #[path = "../kit/tools.rs"]

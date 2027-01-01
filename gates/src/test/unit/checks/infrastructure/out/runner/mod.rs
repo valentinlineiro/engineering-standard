@@ -1,0 +1,56 @@
+use gate::checks::domain::change::Outcome;
+use gate::checks::domain::shared::ReadError;
+use gate::checks::infrastructure::out::runner::junit::{Report, outcomes};
+use std::collections::BTreeMap;
+
+const XML: &str = r#"<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="gate::unit">
+    <testcase name="checks::r#in::shouldPass"/>
+    <testcase name="checks::r#in::shouldBeBroken"><failure type="x"/></testcase>
+    <testcase name="shouldBeFlaky"><flakyFailure type="x"/></testcase>
+  </testsuite>
+  <testsuite name="gate">
+    <testcase name="shouldBeSkipped"><skipped/></testcase>
+  </testsuite>
+</testsuites>
+"#;
+
+fn found(xml: &str) -> Result<Vec<Outcome>, ReadError> {
+    let product = "gates/";
+    let levels = &BTreeMap::from([("unit".to_string(), "unit".to_string())]);
+    outcomes(Report {
+        product,
+        xml,
+        levels,
+    })
+}
+
+fn read(xml: &str) -> Result<Vec<String>, ReadError> {
+    let found = found(xml)?;
+    let told = found.into_iter().map(|outcome| {
+        let test = outcome.test;
+        let passed = outcome.passed;
+        format!("{} {} {} {passed}", test.product, test.level, test.name)
+    });
+    Ok(told.collect())
+}
+
+#[test]
+fn shouldTellEachTestByLevelAndModuleWhenTheReportIsJunit() {
+    let expected: Vec<String> = vec![
+        "gates/ unit checks/in/shouldPass true".to_string(),
+        "gates/ unit checks/in/shouldBeBroken false".to_string(),
+        "gates/ unit shouldBeFlaky false".to_string(),
+        "gates/  shouldBeSkipped false".to_string(),
+    ];
+    let result = read(XML).expect("a JUnit report");
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldFailWhenTheReportIsNotXml() {
+    let expected = true;
+    let result = read("<testsuites>").is_err();
+    assert_eq!(result, expected);
+}
