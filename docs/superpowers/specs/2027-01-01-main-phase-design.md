@@ -17,14 +17,15 @@ Chosen: A. A merge queue that runs everything before the merge was dropped: it b
 ## Rules
 
 - `main` runs on every commit that reaches main or an LTS branch. Its record is over the git tree, as for `pr`.
-- A `main` run judges what changed since the last commit whose `main` record passed, everything where there is none. So a run that was skipped loses nothing, and a fault stays red until it is fixed, with no state to keep.
+- Each rule judges what changed since the nearest ancestor on which it passed, everything where there is none. So a skipped run loses nothing, a pending rule starts from nothing, and a fault stays red until it is fixed.
+- TST-7 scores each file, so later files cannot hide a weak one. A tree on which TST-12 failed stays failed, and a later one passes only with the failing input kept.
 - A rule that fails there is already a source of a change ([work.md](../../../constitution/work.md)), so the fix needs nothing new.
 - TST-7 moves from `pr` to `main`. Its `nightly` run on all files stays.
 - TST-9 keeps what is static, at `pr`: an inlet with no fuzz test, or one that lost a kept input.
-- New TST-12 (A, `main`): a fuzz test of the inlets the change reaches failing, which share 60 s with at least 1 s each.
+- New TST-12 (A, `main`): a fuzz test of the inlets the change reaches failing or not running, which share 60 s, or longer where that is needed for at least 1 s each.
 - New REL-14 (A, `rc`): an `-rc.N` of a commit whose tree has a `main` rule, not pending, that has not passed.
 - EVD-2 adds `main` to the rules of the tree that a release needs.
-- TST-11 stays at `pr`. Moving slow integration tests is a later decision, taken only if `pr` stays above 60 s.
+- TST-11 stays at `pr`, for unit and integration tests: a fuzz test is TST-12's. Moving slow integration tests is a later decision, taken only if `pr` stays above 60 s.
 
 [rules.md](../../../constitution/rules.md) changes under Phases, and [evidence.md](../../../constitution/evidence.md) names `main` among the phases over a git tree.
 

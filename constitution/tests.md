@@ -11,9 +11,9 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | TST-4 | A | hook | any mocking library or API (mocks, spies, stubs with behaviour, module replacement, fake timers); time is an application contract | 0 |
 | TST-5 | A | hook | fixed waits (`sleep`, `setTimeout`, polling without a deadline) | 0 |
 | TST-6 | A | hook | duration of a unit test above 50 ms; of an integration test above 1 s | 0 |
-| TST-7 | B | main | mutation score on changed domain and application files; nightly on all of them | ≥ 80 %, ratchet |
+| TST-7 | B | main | mutation score of each changed domain and application file; nightly of each of them | ≥ 80 %, ratchet |
 | TST-8 | A | hook | `skip`, `only`, `todo` or `fixme` in any test file of any level | 0 |
-| TST-11 | A | pr | a unit, integration or fuzz test of a product that fails or does not run | 0 |
+| TST-11 | A | pr | a unit or integration test of a product that fails or does not run | 0 |
 
 A test that fails once has failed, and TST-11 accepts no exception. A test for a platform the gate does not run on does not run. It is not assessed when the tests of a product do not build or cannot be run.
 
@@ -24,7 +24,9 @@ A **fuzz test** lives in `src/test/fuzz/`, mirrors an [inlet](security.md) and c
 |---|---|---|---|---|
 | TST-9 | A | pr | an inlet with no fuzz test, or one that lost a kept input | 0 |
 | TST-10 | A | nightly | a fuzz test failing within its own 10 minutes | 0 |
-| TST-12 | A | main | a fuzz test of the inlets the change reaches failing, which share 60 s with at least 1 s each | 0 |
+| TST-12 | A | main | a fuzz test of the inlets the change reaches failing or not running, which share 60 s, or longer where that is needed for at least 1 s each | 0 |
+
+A tree on which TST-12 failed stays failed whatever a later run of it finds, and a later tree passes only with the failing input kept.
 
 [NISTIR 8397](https://www.nist.gov/publications/guidelines-minimum-standards-developer-verification-software) counts fuzzing among the least a developer verifies; [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/running-clusterfuzzlite/github-actions/) runs it on each change and on a schedule. The times are this constitution's own.
 

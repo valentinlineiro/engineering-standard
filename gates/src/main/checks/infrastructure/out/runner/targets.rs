@@ -3,14 +3,13 @@
 
 use super::junit::Root;
 use crate::checks::domain::change::module;
+use crate::checks::domain::product::LEVELS;
 use crate::checks::domain::shared::ReadError;
 use crate::checks::infrastructure::out::metadata::Metadata;
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
-
-const LEVELS: [&str; 3] = ["unit", "it", "fuzz"];
 
 #[derive(Default)]
 pub(super) struct Targets {

@@ -1,6 +1,6 @@
 # Release and end of life rules
 
-Part of the [engineering constitution](rules.md); its conventions apply here. REL-1 to REL-3 are among the [test rules](tests.md).
+Part of the [engineering constitution](rules.md); its conventions apply here. REL-1 to REL-3 and REL-14 are among the [test rules](tests.md).
 
 ## Versions and support
 A **final version** is what REL-2 promotes, and its **line** is its major number. Its **assets** are what it gives users: artifacts, notes and bill of materials. The run record of `release` names each by digest.

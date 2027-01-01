@@ -138,3 +138,14 @@ fn shouldNameATestOnceWhenItHasSeveralCases() {
     });
     assert_eq!(result, expected);
 }
+
+#[test]
+fn shouldPassWhenTheTestThatDidNotRunIsAFuzzTest() {
+    let expected = Vec::<String>::new();
+    let result = reported(Judged {
+        path: "src/test/fuzz/a.rs",
+        text: ONE,
+        ran: &[],
+    });
+    assert_eq!(result, expected);
+}

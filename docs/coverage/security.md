@@ -52,7 +52,7 @@ States are those of [coverage](../coverage.md).
 | PW.4 | reuse secured software | covered | DEP-1, SEC-2 |
 | PW.5 | secure coding | covered | SEC-3, code rules |
 | PW.6 | hardened build | adapter | |
-| PW.7, PW.8 | analyse and test | partial | SEC-3, SEC-6, TST-9, TST-10; nothing scans the deployed product |
+| PW.7, PW.8 | analyse and test | partial | SEC-3, SEC-6, TST-9, TST-10, TST-12; nothing scans the deployed product |
 | PW.9 | secure default settings | covered | SEC-6, through ASVS |
 | RV.1 | identify vulnerabilities continuously | partial | SEC-7 and reports from outside; no policy of roles and disclosure |
 | RV.2 | assess and remediate | covered | SEC-9 deadlines; acceptance for at most 180 days |

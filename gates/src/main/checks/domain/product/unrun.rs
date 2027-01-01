@@ -6,7 +6,7 @@ use crate::checks::domain::shared::{Finding, Report, Violation};
 use std::collections::BTreeSet;
 
 /// The levels whose tests run on every change.
-const LEVELS: [&str; 3] = ["unit", "it", "fuzz"];
+pub const LEVELS: [&str; 2] = ["unit", "it"];
 /// What a test a macro makes is called when it has no name of its own.
 const UNNAMED: &str = "a test made by a macro";
 
