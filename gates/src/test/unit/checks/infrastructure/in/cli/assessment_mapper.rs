@@ -1,4 +1,4 @@
-use gate::checks::application::run_phase::Assessed;
+use gate::checks::domain::cost::times::Assessed;
 use gate::checks::domain::cost::times::{Lap, Times};
 use gate::checks::domain::coverage::Rule;
 use gate::checks::domain::coverage::assess::{Line, Status};

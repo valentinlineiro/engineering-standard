@@ -1,7 +1,8 @@
 use crate::doubles::rulebook::{OneRulebook, UnreadableRulebook};
 use crate::kit::sources::{Measured, measured, merged, sources, without_a_scanner};
 use gate::checks::application::rulebook::Asked;
-use gate::checks::application::run_phase::{Assessed, RunPhase};
+use gate::checks::application::run_phase::RunPhase;
+use gate::checks::domain::cost::times::Assessed;
 use gate::checks::domain::coverage::Rule;
 use gate::checks::domain::coverage::assess::{Line, Status};
 use gate::checks::domain::shared::ReadError;
@@ -92,7 +93,7 @@ fn shouldFailCost7WhenHookRulesAreOverTheLimit() {
     let result = statuses(
         RunPhase::new(measured(Measured {
             rule: "COST-7",
-            moments: &[0, 0, 0, 0, 0, 11, 11, 11, 11],
+            moments: &[0, 0, 0, 0, 0, 11, 11, 11, 11, 11],
         }))
         .run(&untriggered()),
     );
@@ -105,7 +106,7 @@ fn shouldNotAssessCost8WhenNoTriggerTimeIsGiven() {
     let result = statuses(
         RunPhase::new(measured(Measured {
             rule: "COST-8",
-            moments: &[0, 0, 0, 0, 0, 0, 0, 0, 0],
+            moments: &[0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         }))
         .run(&untriggered()),
     );
@@ -118,7 +119,7 @@ fn shouldFailCost8WhenTheVerdictComesLateAfterTheTrigger() {
     let result = statuses(
         RunPhase::new(measured(Measured {
             rule: "COST-8",
-            moments: &[600, 600, 600, 600, 600, 600, 600, 600, 601],
+            moments: &[600, 600, 600, 600, 600, 600, 600, 600, 601, 601],
         }))
         .run(&triggered_at_the_epoch()),
     );
@@ -131,7 +132,7 @@ fn shouldNotAssessCost8WhenTheTriggerIsAfterTheVerdict() {
     let result = statuses(
         RunPhase::new(measured(Measured {
             rule: "COST-8",
-            moments: &[5, 5, 5, 5, 5, 5, 5, 5, 5],
+            moments: &[5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
         }))
         .run(&triggered_after_the_verdict()),
     );
@@ -144,7 +145,7 @@ fn shouldNotAssessCost7WhenTheClockGoesBackwards() {
     let result = statuses(
         RunPhase::new(measured(Measured {
             rule: "COST-7",
-            moments: &[100, 50, 50, 50, 50, 50, 50, 50, 50],
+            moments: &[100, 50, 50, 50, 50, 50, 50, 50, 50, 50],
         }))
         .run(&untriggered()),
     );
@@ -186,12 +187,12 @@ fn laps(run: Result<Assessed, ReadError>) -> Vec<String> {
 #[test]
 fn shouldTimeEachGroupWhenItRan() {
     let expected = [
-        "DOC-1 1", "SEC-1 2", "LAY-1 3", "FMT-1 4", "ERR-3 5", "DOC-5 6", "AGT-8 7",
+        "DOC-1 1", "SEC-1 2", "LAY-1 3", "FMT-1 4", "ERR-3 5", "DOC-5 6", "AGT-8 7", "LOOP-2 0",
     ];
     let result = laps(
         RunPhase::new(measured(Measured {
             rule: "COST-7",
-            moments: &[0, 1, 3, 6, 10, 15, 21, 28, 28],
+            moments: &[0, 1, 3, 6, 10, 15, 21, 28, 28, 28],
         }))
         .run(&untriggered()),
     );

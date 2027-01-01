@@ -5,6 +5,7 @@ use crate::doubles::linter::SilentLinter;
 use crate::doubles::parser::SilentParser;
 use crate::doubles::repository::{EmptyRepository, LinedRepository};
 use crate::doubles::rulebook::HookRulebook;
+use crate::doubles::runner::SilentRunner;
 use crate::doubles::scanner::{SilentScanner, UnreadableScanner};
 use gate::checks::application::rulebook::Rulebook;
 use gate::checks::application::run_phase::{Code, Sources, Toolchain};
@@ -20,6 +21,7 @@ pub fn sources(rulebook: Box<dyn Rulebook>) -> Sources {
             toolchain: Toolchain {
                 formatter: Box::new(SilentFormatter),
                 linter: Box::new(SilentLinter),
+                runner: Box::new(SilentRunner),
             },
             scanner: Box::new(SilentScanner),
         },

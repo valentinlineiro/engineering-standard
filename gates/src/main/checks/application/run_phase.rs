@@ -5,22 +5,23 @@ use super::linter::Linter;
 use super::parser::Parser;
 use super::repository::Repository;
 use super::rulebook::{Asked, Rulebook};
+use super::runner::Runner;
 use super::scanner::Scanner;
 use crate::checks::domain::agents::judged::{fixed, listed};
 use crate::checks::domain::change::Change;
-use crate::checks::domain::cost::stopwatch::{Group, Stopped, Stopwatch};
-use crate::checks::domain::cost::timed::{Span, Triggered, hook_timed, run_timed};
-use crate::checks::domain::cost::times::{Taken, Times};
-use crate::checks::domain::coverage::assess::{Evidence, Line, Ran, assess};
-use crate::checks::domain::coverage::groups::{Held, changed, held, leaked};
-use crate::checks::domain::exception::{Applying, applied};
-use crate::checks::domain::product::{
-    Formatting, Judging, Products, format, judged, swallowing, units,
+use crate::checks::domain::cost::stopwatch::{Group, Stopwatch};
+use crate::checks::domain::cost::timed::Triggered;
+use crate::checks::domain::cost::times::{
+    Assessed, Finishing, Hooked, Opened, Watched, closed, finished,
 };
-use crate::checks::domain::shared::{ReadError, borrowed, unreadable};
-
-const FORMAT: &[&str] = &["FMT-1"];
-const SWALLOWED: &[&str] = &["ERR-3"];
+use crate::checks::domain::coverage::assess::{Evidence, Ran, assess};
+use crate::checks::domain::coverage::groups::{
+    Held, Proving, Read, changed, formatted, held, leaked, proven, swallowed,
+};
+use crate::checks::domain::coverage::{Book, Phased};
+use crate::checks::domain::exception::{Applying, applied};
+use crate::checks::domain::product::{Products, Unit, judged, units};
+use crate::checks::domain::shared::{ReadError, unreadable};
 
 pub struct Sources {
     pub code: Code,
@@ -41,26 +42,11 @@ pub struct Code {
 pub struct Toolchain {
     pub formatter: Box<dyn Formatter>,
     pub linter: Box<dyn Linter>,
+    pub runner: Box<dyn Runner>,
 }
 
 pub struct RunPhase {
     sources: Sources,
-}
-
-/// What a run says of each rule and how long it took to say it.
-pub struct Assessed {
-    pub lines: Vec<Line>,
-    pub times: Times,
-}
-
-struct Hooked {
-    watch: Stopwatch,
-    span: Span,
-}
-
-struct Watched {
-    ran: Vec<Ran>,
-    times: Times,
 }
 
 impl RunPhase {
@@ -72,7 +58,7 @@ impl RunPhase {
         let book = self.sources.rulebook.book(asked)?;
         let window = self.sources.clock.window();
         let exceptions = self.sources.code.repository.exceptions();
-        let Watched { ran, times } = self.watched(asked);
+        let Watched { ran, times } = self.watched(Due { asked, book: &book });
         let lines = assess(Evidence {
             phase: asked.phase.clone(),
             book,
@@ -88,42 +74,51 @@ impl RunPhase {
     }
 
     /// Every group, then how long they and the whole run took.
-    fn watched(&self, asked: &Asked) -> Watched {
+    fn watched(&self, due: Due<'_>) -> Watched {
+        let asked = due.asked;
         let Hooked { watch, span } = self.hooked();
         let watch = watch
             .lap(self.read(changed(self.change(asked))))
             .lap(self.read(self.agents(asked)));
-        let (at, verdict) = (asked.triggered, self.sources.clock.now());
-        let triggered = Triggered { at, verdict };
-        let Stopped { ran, laps } = watch.noted(run_timed(triggered)).stop();
-        let times = Times::of(Taken {
-            laps,
+        let sources = &self.sources;
+        let ran = &watch.ran;
+        let proof = proved(Proved { sources, due, ran });
+        let watch = watch.lap(self.read(proof));
+        let triggered = Triggered {
+            at: asked.triggered,
+            verdict: self.sources.clock.now(),
+        };
+        finished(Finishing {
+            watch,
             span,
             triggered,
-        });
-        Watched { ran, times }
+        })
     }
 
     /// The groups of `hook` and the readings COST-7 is judged on.
     fn hooked(&self) -> Hooked {
         let started = self.sources.clock.now();
         let watch = self.held(Stopwatch::start(started));
-        let ended = watch.last();
-        let span = Span { started, ended };
-        let watch = watch.noted(hook_timed(span));
-        Hooked { watch, span }
+        closed(Opened { watch, started })
     }
 
     fn held(&self, watch: Stopwatch) -> Stopwatch {
         let code = &self.sources.code;
+        let tools = &code.toolchain;
         let watch = watch
-            .lap(self.read(code.held()))
+            .lap(self.read(code.documents()))
             .lap(self.read(vec![leaked(code.scanner.leaks())]));
-        let read = code.products();
+        let products = &described(code);
         watch
-            .lap(self.read(judged(&read)))
-            .lap(self.read(vec![code.formatted(&read)]))
-            .lap(self.read(vec![code.swallowed(&read)]))
+            .lap(self.read(judged(products)))
+            .lap(self.read(formatted(Read {
+                products,
+                tool: |units: &[Unit]| tools.formatter.unformatted(units),
+            })))
+            .lap(self.read(swallowed(Read {
+                products,
+                tool: |units: &[Unit]| tools.linter.discarded(units),
+            })))
     }
 
     /// What ran, stamped with the clock once it had.
@@ -150,45 +145,45 @@ impl RunPhase {
     }
 }
 
+struct Due<'held> {
+    asked: &'held Asked,
+    book: &'held Book,
+}
+
+struct Proved<'held> {
+    sources: &'held Sources,
+    due: Due<'held>,
+    ran: &'held [Ran],
+}
+
+/// LOOP-2, with the tests this repository's language runs.
+fn proved(asked: Proved<'_>) -> Vec<Ran> {
+    let Proved { sources, due, ran } = asked;
+    let Due { asked, book } = due;
+    let tools = &sources.code.toolchain;
+    let since = based(asked).and_then(|base| sources.changes.since(base));
+    let (phase, id) = (&asked.phase, "LOOP-2");
+    proven(Proving {
+        due: book.asks(Phased { phase, id }),
+        change: since,
+        ran,
+        tests: |product: &str| tools.runner.ran(product),
+    })
+}
+
 impl Code {
     /// The rules judged on the files of the repository as they are.
-    fn held(&self) -> Vec<Ran> {
+    fn documents(&self) -> Vec<Ran> {
         held(Held {
             snapshot: self.repository.snapshot(),
             files: self.repository.tracked(),
         })
     }
+}
 
-    fn products(&self) -> Result<Products, ReadError> {
-        let found = units(&self.repository.tracked()?)?;
-        found.described(|text| self.parser.facts(text))
-    }
-
-    fn formatted(&self, read: &Result<Products, ReadError>) -> Ran {
-        let tools = &self.toolchain;
-        let outcome = borrowed(read).and_then(|found| {
-            let units = &found.units;
-            let unformatted = &tools.formatter.unformatted(units)?;
-            Ok(format(Formatting { units, unformatted }))
-        });
-        Ran {
-            rules: FORMAT,
-            outcome,
-        }
-    }
-
-    fn swallowed(&self, read: &Result<Products, ReadError>) -> Ran {
-        let tools = &self.toolchain;
-        let outcome = borrowed(read).and_then(|found| {
-            let units = &found.units;
-            let discarded = &tools.linter.discarded(units)?;
-            Ok(swallowing(Judging { units, discarded }))
-        });
-        Ran {
-            rules: SWALLOWED,
-            outcome,
-        }
-    }
+fn described(code: &Code) -> Result<Products, ReadError> {
+    let found = units(&code.repository.tracked()?)?;
+    found.described(|text| code.parser.facts(text))
 }
 
 /// The base the change is compared with.

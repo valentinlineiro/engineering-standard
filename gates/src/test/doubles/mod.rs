@@ -5,4 +5,5 @@ pub mod linter;
 pub mod parser;
 pub mod repository;
 pub mod rulebook;
+pub mod runner;
 pub mod scanner;

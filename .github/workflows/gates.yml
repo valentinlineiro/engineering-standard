@@ -42,20 +42,28 @@ jobs:
           rm "$archive"
       - run: cargo test --manifest-path gates/Cargo.toml --locked
       - run: bash .github/builder-probe.test.sh
-      # ERR-3 compiles the product in target/gate. A developer's has the
-      # dependencies built; without this, COST-7 would time building them on a fresh
-      # runner. The gate still checks the product's own crates.
+      # ERR-3 and LOOP-2 build the product in target/gate. A developer's has the
+      # dependencies built; without this, COST-7 and COST-8 would time building them
+      # on a fresh runner. The gate still builds the product's own crates.
       - env:
           CARGO_TARGET_DIR: gates/target/gate
-        run: cargo clippy --manifest-path gates/Cargo.toml --locked --all-targets --quiet
+        run: |
+          cargo clippy --manifest-path gates/Cargo.toml --locked --all-targets --quiet
+          cargo test --manifest-path gates/Cargo.toml --locked --no-run --quiet
       - if: github.event_name == 'pull_request'
+        id: trigger
         env:
-          BASE_REF: ${{ github.base_ref }}
           GH_TOKEN: ${{ github.token }}
           RUN: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           started=$(gh api "$RUN" --jq .run_started_at)
-          triggered=$(date -d "$started" +%s)
-          cargo run --release --manifest-path gates/Cargo.toml --locked -- run --phase pr --base "refs/remotes/origin/$BASE_REF" --triggered "$triggered"
+          echo "triggered=$(date -d "$started" +%s)" >> "$GITHUB_OUTPUT"
+      # The gate runs the tests of the change, so this step holds no token.
+      - if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          TRIGGERED: ${{ steps.trigger.outputs.triggered }}
+        run: |
+          cargo run --release --manifest-path gates/Cargo.toml --locked -- run --phase pr --base "refs/remotes/origin/$BASE_REF" --triggered "$TRIGGERED"
       - if: github.event_name == 'push'
         run: cargo run --release --manifest-path gates/Cargo.toml --locked -- run --phase hook

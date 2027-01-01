@@ -2,6 +2,7 @@ use super::pending::{self, Sought, listed};
 use super::verdict::{Judged, judged};
 use super::{Book, Rule};
 use crate::checks::domain::shared::{ReadError, Report};
+use std::collections::BTreeSet;
 
 pub struct Window {
     pub today: String,
@@ -70,14 +71,41 @@ pub(super) fn line(found: Verdict<'_>) -> Line {
     }
 }
 
-struct Phased<'held> {
+struct Covering<'held> {
     phase: &'held str,
     rule: &'held Rule,
 }
 
-fn covers(asked: Phased<'_>) -> bool {
-    let Phased { phase, rule } = asked;
+fn covers(asked: Covering<'_>) -> bool {
+    let Covering { phase, rule } = asked;
     rule.phase == phase || (phase == "pr" && rule.phase == "hook")
+}
+
+/// The rules of the groups read that found nothing of them.
+pub fn passing(ran: &[Ran]) -> BTreeSet<&'static str> {
+    let read = ran.iter().flat_map(|ran| {
+        let reports = ran.outcome.iter();
+        reports.flat_map(|report| {
+            let broken = |id: &&str| report.violations.iter().any(|found| found.rule == *id);
+            ran.rules.iter().copied().filter(move |id| !broken(id))
+        })
+    });
+    read.collect()
+}
+
+/// A rule looked for in a phase.
+pub struct Phased<'held> {
+    pub phase: &'held str,
+    pub id: &'held str,
+}
+
+impl Book {
+    /// Whether the phase judges the rule.
+    pub fn asks(&self, asked: Phased<'_>) -> bool {
+        let Phased { phase, id } = asked;
+        let mut rules = self.rules.iter().filter(|rule| rule.id == id);
+        rules.any(|rule| covers(Covering { phase, rule }))
+    }
 }
 
 /// Rules of the phase on the change or on its base, plus, in any phase,
@@ -85,7 +113,7 @@ fn covers(asked: Phased<'_>) -> bool {
 fn selected(evidence: &Evidence) -> Vec<&Rule> {
     let book = &evidence.book;
     let covered = |rule: &Rule| {
-        covers(Phased {
+        covers(Covering {
             phase: &evidence.phase,
             rule,
         })

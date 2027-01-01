@@ -26,3 +26,5 @@ pub struct Book {
 }
 
 pub const PHASES: [&str; 6] = ["hook", "pr", "rc", "release", "ship", "nightly"];
+
+pub use assess::Phased;

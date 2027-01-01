@@ -3,7 +3,9 @@ use crate::kit::coverage::{
     violation, with_check,
 };
 use gate::checks::domain::coverage::Book;
-use gate::checks::domain::coverage::assess::{Evidence, Status};
+use gate::checks::domain::coverage::assess::{Evidence, Ran, Status, passing};
+use gate::checks::domain::shared::Report;
+use std::collections::BTreeSet;
 
 fn listed(until: &str) -> Evidence {
     evidence(Book {
@@ -184,5 +186,18 @@ fn shouldNotAssessWhenChangeDropsTheEntryOfAnotherPhase() {
         })]),
         ..book(vec![moved("ARC-1")])
     }));
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn shouldNotCountARuleAsPassedWhenItsGroupFoundItBroken() {
+    let expected = BTreeSet::from(["DOC-2"]);
+    let result = passing(&[Ran {
+        rules: &["DOC-1", "DOC-2"],
+        outcome: Ok(Report {
+            violations: vec![violation("DOC-1")],
+            ..Report::default()
+        }),
+    }]);
     assert_eq!(result, expected);
 }
