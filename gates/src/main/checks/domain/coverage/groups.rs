@@ -19,7 +19,6 @@ const SECRETS: &[&str] = &["SEC-1"];
 pub struct Held {
     pub snapshot: Result<Snapshot, ReadError>,
     pub files: Result<Vec<Tracked>, ReadError>,
-    pub leaks: Result<Vec<Leak>, ReadError>,
 }
 
 pub fn held(read: Held) -> Vec<Ran> {
@@ -31,11 +30,15 @@ pub fn held(read: Held) -> Vec<Ran> {
         rules: CONTENTS,
         outcome: read.files.map(|files| binaries(&files)),
     };
-    let leaked = Ran {
+    vec![documentation, contents]
+}
+
+/// Apart from the rest: a scanner reads on its own, and is timed on its own.
+pub fn leaked(leaks: Result<Vec<Leak>, ReadError>) -> Ran {
+    Ran {
         rules: SECRETS,
-        outcome: read.leaks.map(|leaks| secrets(&leaks)),
-    };
-    vec![documentation, contents, leaked]
+        outcome: leaks.map(|leaks| secrets(&leaks)),
+    }
 }
 
 pub fn changed(change: Result<Change, ReadError>) -> Vec<Ran> {

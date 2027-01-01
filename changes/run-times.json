@@ -1,0 +1,31 @@
+{
+  "source": {
+    "ref": "#90",
+    "defect": false
+  },
+  "asked": "Make the time a run takes observable and auditable.",
+  "done": [
+    {
+      "criterion": "A run prints the time of each group of rules, of its hook rules and of the whole run, with their limits",
+      "evidence": "gates/src/test/unit/checks/infrastructure/in/cli/assessment_mapper.rs shouldPrintEachTimeBeforeTheSummaryWhenTheRunWasTimed"
+    },
+    {
+      "criterion": "Each time is the one of its group",
+      "evidence": "gates/src/test/unit/checks/application/run_phase.rs shouldTimeEachGroupWhenItRan"
+    },
+    {
+      "criterion": "The run record is required to hold those times",
+      "evidence": "constitution/evidence.md"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "constitution/evidence.md",
+    "docs/superpowers/specs/2027-01-01-run-times-design.md",
+    "changes/run-times.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The run record holds the time of the run, of its hook rules and of each group of rules read together."
+}

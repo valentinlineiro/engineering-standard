@@ -1,4 +1,6 @@
+mod stopwatch;
 mod timed;
+mod times;
 
 use crate::kit::messages;
 use gate::checks::domain::cost::{hook_time, run_time};

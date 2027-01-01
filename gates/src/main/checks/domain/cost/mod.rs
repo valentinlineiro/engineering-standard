@@ -1,10 +1,12 @@
+pub mod stopwatch;
 pub mod timed;
+pub mod times;
 
 use super::shared::{Finding, Report};
 use std::time::Duration;
 
-const HOOK: Duration = Duration::from_secs(10);
-const RUN: Duration = Duration::from_secs(600);
+pub const HOOK: Duration = Duration::from_secs(10);
+pub const RUN: Duration = Duration::from_secs(600);
 
 /// A measured time, what took it and its limit.
 struct Timed {

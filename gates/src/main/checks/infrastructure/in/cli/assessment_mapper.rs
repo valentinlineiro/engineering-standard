@@ -1,6 +1,8 @@
 use super::error_mapper;
 use super::mapper::{FAIL, NOT_ASSESSED, Outcome, PASS};
+use super::time_mapper;
 use crate::checks::application::rulebook::Asked;
+use crate::checks::application::run_phase::Assessed;
 use crate::checks::domain::coverage::PHASES;
 use crate::checks::domain::coverage::assess::{Line, Status};
 use crate::checks::domain::shared::{ReadError, written_number};
@@ -32,18 +34,20 @@ pub fn asked(words: &[&str]) -> Option<Asked> {
     })
 }
 
-pub fn printed(run: Result<Vec<Line>, ReadError>) -> Outcome {
+pub fn printed(run: Result<Assessed, ReadError>) -> Outcome {
     match run {
         Ok(found) => listed(found),
         Err(error) => error_mapper::unassessed(error),
     }
 }
 
-fn listed(found: Vec<Line>) -> Outcome {
+fn listed(assessed: Assessed) -> Outcome {
+    let found = &assessed.lines;
     let mut lines: Vec<String> = found.iter().map(written).collect();
-    lines.push(summary(&found));
+    lines.extend(time_mapper::written(&assessed.times));
+    lines.push(summary(found));
     Outcome {
-        status: exit(&found),
+        status: exit(found),
         lines,
     }
 }
