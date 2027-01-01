@@ -11,7 +11,7 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | TST-4 | A | hook | any mocking library or API (mocks, spies, stubs with behaviour, module replacement, fake timers); time is an application contract | 0 |
 | TST-5 | A | hook | fixed waits (`sleep`, `setTimeout`, polling without a deadline) | 0 |
 | TST-6 | A | hook | duration of a unit test above 50 ms; of an integration test above 1 s | 0 |
-| TST-7 | B | pr | mutation score on changed domain and application files; nightly on all of them | ≥ 80 %, ratchet |
+| TST-7 | B | main | mutation score on changed domain and application files; nightly on all of them | ≥ 80 %, ratchet |
 | TST-8 | A | hook | `skip`, `only`, `todo` or `fixme` in any test file of any level | 0 |
 | TST-11 | A | pr | a unit, integration or fuzz test of a product that fails or does not run | 0 |
 
@@ -22,8 +22,9 @@ A **fuzz test** lives in `src/test/fuzz/`, mirrors an [inlet](security.md) and c
 
 | id | class | phase | measure | limit |
 |---|---|---|---|---|
-| TST-9 | A | pr | an inlet with no fuzz test, or one that lost a kept input; a fuzz test of the inlets the change reaches failing, which share 60 s with at least 1 s each |  0 |
+| TST-9 | A | pr | an inlet with no fuzz test, or one that lost a kept input | 0 |
 | TST-10 | A | nightly | a fuzz test failing within its own 10 minutes | 0 |
+| TST-12 | A | main | a fuzz test of the inlets the change reaches failing, which share 60 s with at least 1 s each | 0 |
 
 [NISTIR 8397](https://www.nist.gov/publications/guidelines-minimum-standards-developer-verification-software) counts fuzzing among the least a developer verifies; [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/running-clusterfuzzlite/github-actions/) runs it on each change and on a schedule. The times are this constitution's own.
 
@@ -53,6 +54,7 @@ A **fuzz test** lives in `src/test/fuzz/`, mirrors an [inlet](security.md) and c
 | E2E-1 | A | rc | an e2e that depends on `src/main`; retries above 0; a surface without a declared driver (web: a driver of a real browser; CLI: terminal driver on the real binary, API: a client against the deployed RC); environment not deployed as in production; other repos not pinned in `e2e.lock` to RC or final versions | 0 |
 | E2E-2 | A | rc | declared critical journeys without at least one e2e | 0 |
 | REL-1 | A | rc | e2e run against anything but an immutable `-rc.N` artifact with a recorded digest; RC that does not build and start | 0 |
+| REL-14 | A | rc | an `-rc.N` of a commit whose tree has a `main` rule, not pending, that has not passed | 0 |
 | REL-2 | A | release | final version whose digest is not an RC digest with a green record of its e2e and of every other `rc` rule | 0 |
 | REL-3 | A | ship | production receiving a prerelease version or a digest without REL-2; deployment by any path other than the verifying tool | 0 |
 | DRIFT-1 | A | nightly | scheduled unit, integration and e2e run on main fails | exit 0 |

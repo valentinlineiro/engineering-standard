@@ -1,0 +1,32 @@
+{
+  "source": {
+    "ref": "#106",
+    "defect": false
+  },
+  "asked": "What does not fit a pull request runs unattended after the merge and blocks delivery, never a merge.",
+  "done": [
+    {
+      "criterion": "Mutation and the fuzz runs are assigned to a main phase",
+      "evidence": "constitution/tests.md"
+    },
+    {
+      "criterion": "A failure of the main phase blocks the release candidate and the release",
+      "evidence": "constitution/evidence.md"
+    },
+    {
+      "criterion": "The gate accepts the main phase",
+      "evidence": "gates/src/test/unit/checks/infrastructure/in/cli/assessment_mapper.rs shouldAskTheRunWhenPhaseIsMain"
+    }
+  ],
+  "scope": [
+    "constitution/",
+    "gates/",
+    "pending-rules",
+    "docs/superpowers/specs/2027-01-01-main-phase-design.md",
+    "changes/main-phase.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The main phase, which ran nothing, takes the slow checks, so the culprit of a failure is one merge. Running them at rc or nightly only was dropped: a fault would show late."
+}
