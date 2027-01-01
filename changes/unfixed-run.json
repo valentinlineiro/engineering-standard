@@ -1,0 +1,30 @@
+{
+  "source": {
+    "ref": "#108",
+    "defect": false
+  },
+  "asked": "Let the runner run the tests of a product with the production code the base had, and tell an assertion from another failure. The rule that uses it follows in another change.",
+  "done": [
+    {
+      "criterion": "Only the levels asked for run, on the base code",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/runner/restore.rs shouldRunOnlyTheCitedLevelsWhenAnotherNeedsTheNewCode"
+    },
+    {
+      "criterion": "Tests that cannot build on the base code are told apart from a run that fails",
+      "evidence": "gates/src/test/it/checks/infrastructure/out/runner/restore.rs shouldSayTheTestsDoNotBuildWhenTheBaseHadNoProductionCode"
+    },
+    {
+      "criterion": "A panic is an assertion only when a line of it opens as one",
+      "evidence": "gates/src/test/unit/checks/infrastructure/out/runner/mod.rs shouldTellAnAssertionOnlyWhenThePanicStartsWithIt"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "docs/superpowers/specs/",
+    "changes/unfixed-run.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "LOOP-4 arrives in two changes, the runner first."
+}

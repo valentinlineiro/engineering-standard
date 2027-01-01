@@ -73,6 +73,7 @@ impl Held<'_> {
         Outcome {
             test,
             passed: !failed,
+            asserted: case.children().any(|child| is_assertion(&child)),
         }
     }
 
@@ -83,4 +84,12 @@ impl Held<'_> {
         let target = suite.and_then(|name| name.rsplit_once("::"));
         target.and_then(|parts| self.roots.get(parts.1))
     }
+}
+
+/// A failure with a line that opens as the panic of an assert macro does.
+fn is_assertion(child: &Node<'_, '_>) -> bool {
+    let said = [child.attribute("message"), child.text()];
+    let mut said = said.into_iter().flatten();
+    named("failure")(child)
+        && said.any(|text| text.lines().any(|line| line.starts_with("assertion ")))
 }
