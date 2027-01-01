@@ -10,6 +10,7 @@ use crate::checks::infrastructure::out::metadata::Metadata;
 use crate::checks::infrastructure::out::persistence::git::Git;
 use crate::checks::infrastructure::out::scratch::Scratch;
 use std::fs;
+use std::io;
 use std::path::Path;
 use std::process::{Command, Output};
 
@@ -70,7 +71,7 @@ fn tested(tested: Tested<'_>) -> Result<Vec<Outcome>, ReadError> {
         targets: &targets,
     })?;
     cargo.current_dir(folder.join("tree").join(product));
-    let output = started(cargo)?;
+    let output = started(cargo.output())?;
     reported(Ran { output, product })?;
     let xml = &fs::read_to_string(folder.join("store/gate/junit.xml"))?;
     let levels = &targets.levels;
@@ -81,9 +82,7 @@ fn tested(tested: Tested<'_>) -> Result<Vec<Outcome>, ReadError> {
     })
 }
 
-fn started(command: Command) -> Result<Output, ReadError> {
-    let mut command = command;
-    let output = command.output();
+fn started(output: io::Result<Output>) -> Result<Output, ReadError> {
     output.map_err(|error| unreadable(format!("cargo-nextest did not start: {error}")))
 }
 
