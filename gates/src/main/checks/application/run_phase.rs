@@ -16,8 +16,9 @@ use crate::checks::domain::cost::times::{
 };
 use crate::checks::domain::coverage::assess::{Evidence, Ran, assess};
 use crate::checks::domain::coverage::groups::{
-    Held, Proving, Read, changed, formatted, held, leaked, proven, swallowed,
+    Held, Read, changed, formatted, held, leaked, swallowed,
 };
+use crate::checks::domain::coverage::proving::{Proving, Suite, proven};
 use crate::checks::domain::coverage::{Book, Phased};
 use crate::checks::domain::exception::{Applying, applied};
 use crate::checks::domain::product::{Products, Unit, judged, units};
@@ -156,18 +157,24 @@ struct Proved<'held> {
     ran: &'held [Ran],
 }
 
-/// LOOP-2, with the tests this repository's language runs.
+/// TST-11 and LOOP-2, with the tests this repository's language runs.
 fn proved(asked: Proved<'_>) -> Vec<Ran> {
     let Proved { sources, due, ran } = asked;
     let Due { asked, book } = due;
     let tools = &sources.code.toolchain;
     let since = based(asked).and_then(|base| sources.changes.since(base));
-    let (phase, id) = (&asked.phase, "LOOP-2");
+    let phase = &asked.phase;
+    let held = |id| book.asks(Phased { phase, id });
+    let files = sources.code.repository.tracked();
+    let products = files.and_then(|files| Ok(units(&files)?.folders()));
     proven(Proving {
-        due: book.asks(Phased { phase, id }),
+        due: held("TST-11") || held("LOOP-2"),
         change: since,
         ran,
-        tests: |product: &str| tools.runner.ran(product),
+        suite: Suite {
+            products,
+            tests: |product: &str| tools.runner.ran(product),
+        },
     })
 }
 

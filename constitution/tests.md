@@ -13,6 +13,9 @@ Part of the [engineering constitution](rules.md); its conventions apply here.
 | TST-6 | A | hook | duration of a unit test above 50 ms; of an integration test above 1 s | 0 |
 | TST-7 | B | pr | mutation score on changed domain and application files; nightly on all of them | ≥ 80 %, ratchet |
 | TST-8 | A | hook | `skip`, `only`, `todo` or `fixme` in any test file of any level | 0 |
+| TST-11 | A | pr | a unit, integration or fuzz test of a product that fails | 0 |
+
+A test that fails once has failed, and TST-11 accepts no exception. It is not assessed when the tests of a product do not build or cannot be run.
 
 ## Fuzz tests
 A **fuzz test** lives in `src/test/fuzz/`, mirrors an [inlet](security.md) and calls it with newly generated input for the whole of its time. It **fails** if it stops early or does not call its inlet, on a crash, on an outcome that is neither a success nor a declared error, or on an input not answered within 1 s. A declared error is a domain or application error, or one the interface description names; the error mapper's answer to an unknown error is not one. An input that made it fail is kept, as text in the test's file, and run first ever after. A change **reaches** an inlet when it touches the inlet, anything it depends on or its fuzz test.

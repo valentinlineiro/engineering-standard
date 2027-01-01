@@ -1,6 +1,7 @@
 pub mod assess;
 pub mod groups;
 mod pending;
+pub mod proving;
 mod verdict;
 
 #[derive(Clone, Debug, PartialEq)]

@@ -1,0 +1,35 @@
+{
+  "source": { "ref": "#98", "defect": false },
+  "asked": "Block a unit, integration or fuzz test of a product that fails.",
+  "done": [
+    {
+      "criterion": "A failed test of any product is a violation",
+      "evidence": "gates/src/test/unit/checks/domain/coverage/proving.rs shouldNameEachFailedTestWhenEveryProductHasOne"
+    },
+    {
+      "criterion": "Tests that cannot run are not assessed",
+      "evidence": "gates/src/test/unit/checks/domain/coverage/proving.rs shouldFailToAssessWhenTheTestsOfAProductCannotRun"
+    },
+    {
+      "criterion": "A phase that does not hold the rules runs no test",
+      "evidence": "gates/src/test/unit/checks/domain/coverage/proving.rs shouldRunNoTestWhenThePhaseDoesNotHoldTheRule"
+    },
+    {
+      "criterion": "The gate accepts the passing fixture and rejects the failing one",
+      "evidence": "gates/src/test/it/checks/application/run_phase.rs shouldMisjudgeNothingWhenEveryCheckedRuleHasFixtures"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "constitution/tests.md",
+    ".github/workflows/gates.yml",
+    "docs/superpowers/specs/",
+    "changes/failing-tests.json"
+  ],
+  "dependencies": [],
+  "replaces": [
+    "gates/src/test/unit/checks/domain/coverage/groups.rs shouldRunNoTestWhenThePhaseDoesNotHoldTheRule gates/src/test/unit/checks/domain/coverage/proving.rs shouldRunNoTestWhenThePhaseDoesNotHoldTheRule"
+  ],
+  "lesson": "",
+  "decision": "A test of a product that fails blocks in pr, with no exception and no retry."
+}

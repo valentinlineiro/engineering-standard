@@ -16,6 +16,13 @@ pub struct Products {
 }
 
 impl Products {
+    /// The folder of each product, ending in `/` unless it is the root.
+    pub fn folders(&self) -> Vec<String> {
+        let manifests = self.packages.iter().map(|package| &package.path);
+        let folders = manifests.filter_map(|path| path.strip_suffix("Cargo.toml"));
+        folders.map(str::to_string).collect()
+    }
+
     /// Each unit with what its source says, read on every core.
     pub fn described(
         self,

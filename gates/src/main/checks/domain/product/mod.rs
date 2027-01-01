@@ -19,6 +19,7 @@ mod doubles;
 mod duplication;
 mod encoding;
 mod facts;
+mod failing;
 mod format;
 mod isolation;
 mod judged;
@@ -116,6 +117,8 @@ pub struct Stray {
     pub path: String,
     pub fault: &'static str,
 }
+
+pub use failing::failing;
 
 pub fn units(files: &[Tracked]) -> Result<Products, ReadError> {
     let judged = || files.iter().filter(|file| !is_fixture(&file.path));

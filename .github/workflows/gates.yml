@@ -40,7 +40,9 @@ jobs:
           sha256sum -c adapters/rust/nextest-checksum
           tar -xzf "$archive" -C "$RUNNER_TEMP/bin" cargo-nextest
           rm "$archive"
-      - run: cargo test --manifest-path gates/Cargo.toml --locked
+      # In a pull request TST-11 runs the tests; a push runs `hook`, which does not.
+      - if: github.event_name == 'push'
+        run: cargo test --manifest-path gates/Cargo.toml --locked
       - run: bash .github/builder-probe.test.sh
       # ERR-3 and LOOP-2 build the product in target/gate. A developer's has the
       # dependencies built; without this, COST-7 and COST-8 would time building them
