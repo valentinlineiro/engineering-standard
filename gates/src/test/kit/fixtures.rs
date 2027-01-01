@@ -94,7 +94,7 @@ impl Case {
         }));
         let lines = RunPhase::new(measured).run(&asked);
         discard(&root);
-        lines.expect(&self.name)
+        lines.expect(&self.name).lines
     }
 }
 

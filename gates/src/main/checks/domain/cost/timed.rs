@@ -9,12 +9,14 @@ const HOOK_TIME: &[&str] = &["COST-7"];
 const RUN_TIME: &[&str] = &["COST-8"];
 
 /// The clock before and after the checks of `hook`.
+#[derive(Clone, Copy)]
 pub struct Span {
     pub started: Duration,
     pub ended: Duration,
 }
 
 /// When the run was triggered, if its environment says, and its verdict's time.
+#[derive(Clone, Copy)]
 pub struct Triggered {
     pub at: Option<u64>,
     pub verdict: Duration,

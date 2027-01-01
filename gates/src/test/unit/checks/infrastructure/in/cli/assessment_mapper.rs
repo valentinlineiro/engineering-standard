@@ -1,6 +1,9 @@
+use gate::checks::application::run_phase::Assessed;
+use gate::checks::domain::cost::times::{Lap, Times};
 use gate::checks::domain::coverage::Rule;
 use gate::checks::domain::coverage::assess::{Line, Status};
 use gate::checks::infrastructure::r#in::cli::assessment_mapper::{asked, printed};
+use std::time::Duration;
 
 fn line(status: Status) -> Line {
     Line {
@@ -14,8 +17,18 @@ fn line(status: Status) -> Line {
     }
 }
 
+/// A run of those lines that took no reading of the clock.
+fn assessed(lines: Vec<Line>) -> Assessed {
+    let times = Times {
+        laps: Vec::new(),
+        hook: None,
+        run: None,
+    };
+    Assessed { lines, times }
+}
+
 fn exit(statuses: [Status; 2]) -> u8 {
-    printed(Ok(statuses.map(line).into())).status
+    printed(Ok(assessed(statuses.map(line).into()))).status
 }
 
 #[test]
@@ -45,7 +58,7 @@ fn shouldPrintLineAndSummaryWhenARuleIsPending() {
         "pending ARC-1 A hook".to_string(),
         "0 pass, 0 fail, 0 escalate, 1 pending, 0 not-assessed".to_string(),
     ];
-    let result = printed(Ok(vec![line(Status::Pending)])).lines;
+    let result = printed(Ok(assessed(vec![line(Status::Pending)]))).lines;
     assert_eq!(result, expected);
 }
 
@@ -66,7 +79,7 @@ fn shouldKeepBaseWhenBaseIsGiven() {
 #[test]
 fn shouldCountRuleOnceWhenItHasSeveralFailures() {
     let expected = Some("0 pass, 1 fail, 0 escalate, 0 pending, 0 not-assessed".to_string());
-    let result = printed(Ok(vec![line(Status::Fail), line(Status::Fail)]))
+    let result = printed(Ok(assessed(vec![line(Status::Fail), line(Status::Fail)])))
         .lines
         .pop();
     assert_eq!(result, expected);
@@ -95,5 +108,38 @@ fn shouldAskNothingWhenTheTriggerTimeIsNotANumber() {
         "--triggered",
         "now",
     ]);
+    assert_eq!(result, expected);
+}
+
+fn timed() -> Times {
+    let grouped = Lap {
+        rules: vec!["DOC-1", "DOC-2", "SEC-1"],
+        taken: Duration::from_millis(120),
+    };
+    let alone = Lap {
+        rules: vec!["ERR-3"],
+        taken: Duration::from_millis(3412),
+    };
+    Times {
+        laps: vec![grouped, alone],
+        hook: Some(Duration::from_millis(5912)),
+        run: Some(Duration::from_secs(36)),
+    }
+}
+
+#[test]
+fn shouldPrintEachTimeBeforeTheSummaryWhenTheRunWasTimed() {
+    let expected = vec![
+        "time DOC-1 (and 2 more) 0.120 s",
+        "time ERR-3 3.412 s",
+        "time hook 5.912 s, limit 10 s",
+        "time run 36.000 s, limit 600 s",
+        "0 pass, 0 fail, 0 escalate, 0 pending, 0 not-assessed",
+    ];
+    let result = printed(Ok(Assessed {
+        lines: Vec::new(),
+        times: timed(),
+    }))
+    .lines;
     assert_eq!(result, expected);
 }
