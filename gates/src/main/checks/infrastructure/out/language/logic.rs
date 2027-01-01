@@ -40,7 +40,7 @@ pub(super) fn logic(fragments: &[Fragment]) -> Result<Vec<Mark>, ReadError> {
 fn is_logic(capture: &Captured<'_>) -> bool {
     let source = capture.source();
     match capture.name.as_str() {
-        "flow" => capture.fragment.tested || is_in_test(source),
+        "flow" => capture.fragment.at.tested || is_in_test(source),
         "static" => is_of_a_module(source.node) && is_mutable(source),
         "local" => true,
         _ => false,
