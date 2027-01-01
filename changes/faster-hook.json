@@ -1,0 +1,38 @@
+{
+  "source": {
+    "ref": "#92",
+    "defect": false
+  },
+  "asked": "Make the gate faster and its times steady.",
+  "done": [
+    {
+      "criterion": "The hook rules take less time, reading the product's files on every core",
+      "evidence": "docs/superpowers/specs/2027-01-01-faster-hook-design.md"
+    },
+    {
+      "criterion": "Each file keeps what was read in it",
+      "evidence": "gates/src/test/unit/checks/domain/product/products.rs shouldKeepTheFactsWithTheirUnitWhenThereAreMoreUnitsThanCores"
+    },
+    {
+      "criterion": "The same unread source is reported on every run",
+      "evidence": "gates/src/test/unit/checks/domain/product/products.rs shouldReportTheFirstUnreadSourceWhenSeveralFail"
+    },
+    {
+      "criterion": "A step of the system clock does not change the times",
+      "evidence": "gates/src/test/unit/checks/infrastructure/out/clock/mod.rs shouldCountFromItsAnchorWhenTheSystemClockSaysOtherwise"
+    },
+    {
+      "criterion": "The clock counts on from the time it read",
+      "evidence": "gates/src/test/unit/checks/infrastructure/out/clock/mod.rs shouldCountOnFromItsAnchorWhenTimePasses"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "docs/superpowers/specs/2027-01-01-faster-hook-design.md",
+    "changes/faster-hook.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "The gate reads the product's files on every core and times a run with a monotonic clock."
+}

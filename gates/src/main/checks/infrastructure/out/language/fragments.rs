@@ -2,9 +2,11 @@
 //! as code, so it is parsed again on its own.
 
 use super::arguments::{Argument, arguments};
+use super::queries::Macros;
 use super::recognition::is_in_test;
 use super::syntax::{Source, descendants};
 use crate::checks::domain::shared::{ReadError, unreadable};
+use std::cell::OnceCell;
 use std::ops::Range;
 use tree_sitter::{LanguageError, Node, Parser, Tree};
 
@@ -12,22 +14,23 @@ pub(super) struct Fragment {
     pub tree: Tree,
     pub code: String,
     pub at: Start,
-    /// Whether a test function opens it.
-    pub tested: bool,
+    /// Its outermost token trees, found when a query first asks.
+    pub hidden: OnceCell<Macros>,
 }
 
-/// Where code starts in the source.
+/// Where code starts in the source, and what opens it there.
 #[derive(Clone, Copy, Default)]
 pub(super) struct Start {
     pub row: usize,
     pub byte: usize,
+    /// Whether a test function opens it.
+    pub tested: bool,
 }
 
 /// Code to parse, and where it starts in the source.
 struct Body<'held> {
     code: &'held str,
     at: Start,
-    tested: bool,
 }
 
 /// The whole source first.
@@ -35,7 +38,6 @@ pub(super) fn fragments(code: &str) -> Result<Vec<Fragment>, ReadError> {
     let mut found = vec![parsed(Body {
         code,
         at: Start::default(),
-        tested: false,
     })?];
     let mut at = 0;
     while let Some(outer) = found.get(at) {
@@ -51,12 +53,11 @@ pub(super) fn whole(code: &str) -> Result<Fragment, ReadError> {
     parsed(Body {
         code,
         at: Start::default(),
-        tested: false,
     })
 }
 
 fn parsed(asked: Body<'_>) -> Result<Fragment, ReadError> {
-    let Body { code, at, tested } = asked;
+    let Body { code, at } = asked;
     let failed = |message: &str| ReadError {
         message: message.to_string(),
     };
@@ -68,7 +69,7 @@ fn parsed(asked: Body<'_>) -> Result<Fragment, ReadError> {
         tree: tree.ok_or_else(|| failed("the source was not parsed"))?,
         code: code.to_string(),
         at,
-        tested,
+        hidden: OnceCell::new(),
     })
 }
 
@@ -140,10 +141,10 @@ fn cut(asked: Cut<'_>) -> Result<Option<Fragment>, ReadError> {
     let at = Start {
         row: fragment.at.row + row,
         byte: fragment.at.byte + bytes.start,
+        tested: fragment.at.tested || is_in_test(Source { node, code }),
     };
-    let tested = fragment.tested || is_in_test(Source { node, code });
     let code = code.get(bytes);
-    let parsed = code.map(|code| parsed(Body { code, at, tested }));
+    let parsed = code.map(|code| parsed(Body { code, at }));
     parsed.transpose()
 }
 

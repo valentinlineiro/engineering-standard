@@ -40,6 +40,6 @@ fn run_phase(root: PathBuf) -> RunPhase {
         },
         changes: Box::new(GitHistory::new(root.clone())),
         rulebook: Box::new(GitStandard::new(root.clone())),
-        clock: Box::new(SystemClock),
+        clock: Box::new(SystemClock::default()),
     })
 }

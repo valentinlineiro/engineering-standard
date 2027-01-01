@@ -78,7 +78,7 @@ fn run<'tree>(asked: Running<'_, 'tree>) -> Vec<Captured<'tree>> {
     let mut cursor = QueryCursor::new();
     let root = fragment.tree.root_node();
     let mut matches = cursor.matches(query, root, fragment.code.as_bytes());
-    let macros = Macros::of(fragment);
+    let macros = fragment.hidden.get_or_init(|| Macros::of(fragment));
     let mut found = Vec::new();
     while let Some(matched) = matches.next() {
         let outside = matched.captures().iter();
@@ -94,7 +94,7 @@ fn run<'tree>(asked: Running<'_, 'tree>) -> Vec<Captured<'tree>> {
 
 /// The outermost token trees of a fragment, in source order. Found once: the
 /// ancestors of a node cost too much to climb for every capture.
-struct Macros {
+pub(super) struct Macros {
     spans: Vec<Range<usize>>,
 }
 

@@ -22,6 +22,7 @@ mod marks;
 mod naming;
 mod parameters;
 mod placement;
+mod products;
 mod raising;
 mod reach;
 mod resolution;
