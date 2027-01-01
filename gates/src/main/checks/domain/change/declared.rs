@@ -18,6 +18,8 @@ pub struct Claims {
     pub scope: Vec<String>,
     /// Whether it names the decision of intent it needs.
     pub decision: bool,
+    /// Whether its source is marked `defect`.
+    pub defect: bool,
     pub done: Vec<Criterion>,
 }
 

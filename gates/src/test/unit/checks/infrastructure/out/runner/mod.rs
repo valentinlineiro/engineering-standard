@@ -69,14 +69,38 @@ assertion `left == right` failed</failure></testcase>
 </testsuites>
 "#;
 
-fn asserted() -> Result<Vec<bool>, ReadError> {
+fn told_apart() -> Result<Vec<bool>, ReadError> {
     let found = found(PANICS)?;
-    Ok(found.into_iter().map(|outcome| outcome.asserted).collect())
+    Ok(found.into_iter().map(|outcome| outcome.caught).collect())
+}
+
+const RAISED: &str = r#"<testsuites>
+  <testsuite name="gate::unit">
+    <testcase name="shouldRaiseInProduction"><failure>thread 'a' panicked at gates/src/main/a.rs:1:1:
+index out of bounds</failure></testcase>
+    <testcase name="shouldRaiseInATest"><failure>thread 'b' panicked at src/test/resources/src/main/a.rs:1:1:
+boom</failure></testcase>
+    <testcase name="shouldRaiseInADependency"><failure>thread 'c' panicked at /home/a/registry/dep/src/main/a.rs:1:1:
+boom</failure></testcase>
+  </testsuite>
+</testsuites>
+"#;
+
+fn raised() -> Result<Vec<bool>, ReadError> {
+    let found = found(RAISED)?;
+    Ok(found.into_iter().map(|outcome| outcome.caught).collect())
+}
+
+#[test]
+fn shouldCatchAPanicOnlyWhenItIsRaisedInProductionCode() {
+    let expected: Vec<bool> = vec![true, false, false];
+    let result = raised().expect("a JUnit report");
+    assert_eq!(result, expected);
 }
 
 #[test]
 fn shouldTellAnAssertionOnlyWhenThePanicStartsWithIt() {
     let expected: Vec<bool> = vec![false, true];
-    let result = asserted().expect("a JUnit report");
+    let result = told_apart().expect("a JUnit report");
     assert_eq!(result, expected);
 }

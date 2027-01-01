@@ -1,0 +1,48 @@
+{
+  "source": {
+    "ref": "#108",
+    "defect": false
+  },
+  "asked": "Block a defect fix that no test sees.",
+  "done": [
+    {
+      "criterion": "A cited test that fails an assertion on the base code proves the fix",
+      "evidence": "gates/src/test/unit/checks/domain/change/unseen.rs shouldPassWhenACitedTestFailsAnAssertionOnTheBase"
+    },
+    {
+      "criterion": "A cited test that passes on the base code blocks",
+      "evidence": "gates/src/test/unit/checks/domain/change/unseen.rs shouldBlockWhenTheCitedTestPassesOnTheBase"
+    },
+    {
+      "criterion": "A panic without an assertion blocks",
+      "evidence": "gates/src/test/unit/checks/domain/change/unseen.rs shouldBlockWhenTheCitedTestPanicsWithoutAnAssertion"
+    },
+    {
+      "criterion": "A panic raised in production code catches the fault",
+      "evidence": "gates/src/test/unit/checks/infrastructure/out/runner/mod.rs shouldCatchAPanicOnlyWhenItIsRaisedInProductionCode"
+    },
+    {
+      "criterion": "Tests that do not build on the base code block and say so",
+      "evidence": "gates/src/test/unit/checks/domain/change/unseen.rs shouldSayTheTestsDoNotBuildWhenTheBaseCodeCannotHoldThem"
+    },
+    {
+      "criterion": "A change not marked as a fix runs nothing",
+      "evidence": "gates/src/test/unit/checks/domain/change/unseen.rs shouldRunNothingWhenTheChangeIsNotMarkedAsAFix"
+    },
+    {
+      "criterion": "The real runner restores the production code and reads the assertion",
+      "evidence": "gates/src/test/it/checks/application/run_phase.rs shouldMisjudgeNothingWhenEveryCheckedRuleHasFixtures"
+    }
+  ],
+  "scope": [
+    "gates/",
+    "pending-rules",
+    "constitution/work.md",
+    "docs/superpowers/specs/",
+    "changes/defect-seen.json"
+  ],
+  "dependencies": [],
+  "replaces": [],
+  "lesson": "",
+  "decision": "LOOP-4 is checked: a fix marked as a defect needs a cited test that fails an assertion, or panics in production code, on the base code; the panic was added to the rule by the owner, after the issue."
+}

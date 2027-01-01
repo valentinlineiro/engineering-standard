@@ -13,7 +13,7 @@ fn outcome(ran: &&str) -> Outcome {
     Outcome {
         test,
         passed: true,
-        asserted: false,
+        caught: false,
     }
 }
 

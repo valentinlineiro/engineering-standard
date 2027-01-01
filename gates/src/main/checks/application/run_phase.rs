@@ -1,7 +1,8 @@
 use super::rulebook::Asked;
+use super::runner::Unfixed;
 use super::{Code, Sources};
 use crate::checks::domain::agents::judged::{fixed, listed};
-use crate::checks::domain::change::Change;
+use crate::checks::domain::change::{Change, Fix, Rerun};
 use crate::checks::domain::cost::stopwatch::{Group, Stopwatch};
 use crate::checks::domain::cost::timed::Triggered;
 use crate::checks::domain::cost::times::{
@@ -135,7 +136,19 @@ struct Proved<'held> {
     ran: &'held [Ran],
 }
 
-/// TST-11 and LOOP-2, with the tests this repository's language runs.
+struct Bare<'held> {
+    code: &'held Code,
+    asked: &'held Asked,
+}
+
+/// The tests of a product again, on the code the base had.
+fn again<'held>(bare: Bare<'held>) -> impl Fn(Fix<'_>) -> Result<Rerun, ReadError> + 'held {
+    let Bare { code, asked } = bare;
+    let runner = &code.toolchain.runner;
+    move |fix| based(asked).and_then(|base| runner.without(Unfixed { base, fix }))
+}
+
+/// TST-11, LOOP-2 and LOOP-4, with the tests this repository's language runs.
 fn proved(asked: Proved<'_>) -> Vec<Ran> {
     let Proved { by, due, ran } = asked;
     let Due { asked, book } = due;
@@ -144,12 +157,13 @@ fn proved(asked: Proved<'_>) -> Vec<Ran> {
     let held = |id| book.asks(Phased { phase, id });
     let read = borrowed(read_once(by));
     proven(Proving {
-        due: held("TST-11") || held("LOOP-2"),
+        due: ["TST-11", "LOOP-2", "LOOP-4"].into_iter().any(held),
         change: by.change(asked),
         ran,
         suite: Suite {
             products: code.repository.tracked().map(|files| folders(&files)),
             tests: |product: &str| code.toolchain.runner.ran(product),
+            rerun: again(Bare { code, asked }),
             written: read.map(|read| read.units.as_slice()),
         },
     })
