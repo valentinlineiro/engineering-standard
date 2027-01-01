@@ -10,7 +10,11 @@ fn outcome(ran: &&str) -> Outcome {
         level: level.to_string(),
         name: name.to_string(),
     };
-    Outcome { test, passed: true }
+    Outcome {
+        test,
+        passed: true,
+        asserted: false,
+    }
 }
 
 struct Judged<'held> {

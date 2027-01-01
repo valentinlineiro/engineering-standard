@@ -58,3 +58,25 @@ fn shouldFailWhenTheReportIsNotXml() {
     let result = read("<testsuites>").is_err();
     assert_eq!(result, expected);
 }
+
+const PANICS: &str = r#"<testsuites>
+  <testsuite name="gate::unit">
+    <testcase name="assertions::shouldPanic"><failure>thread 'assertions::shouldPanic' panicked at src/test/unit/assertions.rs:1:1:
+called `Option::unwrap()` on a `None` value</failure></testcase>
+    <testcase name="shouldAssert"><failure>thread 'shouldAssert' panicked at a.rs:1:1:
+assertion `left == right` failed</failure></testcase>
+  </testsuite>
+</testsuites>
+"#;
+
+fn asserted() -> Result<Vec<bool>, ReadError> {
+    let found = found(PANICS)?;
+    Ok(found.into_iter().map(|outcome| outcome.asserted).collect())
+}
+
+#[test]
+fn shouldTellAnAssertionOnlyWhenThePanicStartsWithIt() {
+    let expected: Vec<bool> = vec![false, true];
+    let result = asserted().expect("a JUnit report");
+    assert_eq!(result, expected);
+}

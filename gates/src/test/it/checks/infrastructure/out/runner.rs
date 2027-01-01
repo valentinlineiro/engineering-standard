@@ -1,3 +1,5 @@
+mod restore;
+
 use crate::compiled::{File, Layout};
 use crate::tested::{edited, ran};
 

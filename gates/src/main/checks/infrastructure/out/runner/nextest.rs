@@ -1,56 +1,70 @@
 //! One run of the tests of a product.
 
-use super::junit::{self, Report};
+use super::command::{self, Asked};
+use super::junit::{self, Report, Root};
 use super::refused::{Cloned, refused};
 use super::targets::{self, Targets};
-use crate::checks::domain::change::Outcome;
+use crate::checks::domain::change::{Outcome, Rerun};
 use crate::checks::domain::shared::{ReadError, unreadable};
-use crate::checks::infrastructure::out::config::prefixed;
-use crate::checks::infrastructure::out::metadata::Metadata;
 use crate::checks::infrastructure::out::persistence::git::Git;
 use crate::checks::infrastructure::out::scratch::Scratch;
+use std::collections::BTreeMap;
 use std::fs;
-use std::io;
-use std::path::Path;
-use std::process::{Command, Output};
+use std::path::{Path, PathBuf};
+use std::process::Output;
 
 /// The gate's own folder in the product's target, shared with Clippy.
-const APART: &str = "gate";
+pub(super) const APART: &str = "gate";
+/// Where a run without a fix builds. Cargo tells what to rebuild by the time of
+/// a file, and a clock that steps back would keep what the run with the fix built.
+pub(super) const UNFIXED: &str = "gate-unfixed";
 /// The exit statuses of a run that wrote its report: all passed, or some failed.
 const REPORTED: [Option<i32>; 2] = [Some(0), Some(100)];
-const ARGUMENTS: [&str; 9] = [
-    "nextest",
-    "run",
-    "--profile",
-    "gate",
-    "--retries",
-    "0",
-    "--no-tests=pass",
-    "--user-config-file",
-    "none",
-];
-/// What a variable of nextest is named, any of which could change a run.
-const INHERITED: &str = "NEXTEST_";
-
+/// The exit status of a run whose tests did not build.
+const UNBUILT: Option<i32> = Some(101);
 pub(super) struct Run<'held> {
     pub scratch: &'held Scratch,
     pub root: &'held Path,
     pub product: &'held str,
+    pub building: Building<'held>,
+}
+
+/// Where a run builds, under the product's target, and the levels it runs.
+pub(super) struct Building<'held> {
+    pub apart: &'held str,
+    pub levels: &'held [String],
 }
 
 /// What the tests of the committed product did.
 pub(super) fn outcomes(run: Run<'_>) -> Result<Vec<Outcome>, ReadError> {
+    cloned(&run)?;
+    let product = run.product;
+    let Rerun { ran, unbuilt } = self::ran(run)?;
+    let failed = |cause| format!("the tests of {product}Cargo.toml did not run: {cause}");
+    unbuilt.map_or(Ok(ran), |cause| Err(unreadable(failed(cause))))
+}
+
+/// A clone of the committed tree, where the run happens.
+pub(super) fn cloned(run: &Run<'_>) -> Result<PathBuf, ReadError> {
     let tree = run.scratch.folder().join("tree");
     let cloned = tree.display().to_string();
     Git(run.root).output(&["clone", "--quiet", ".", &cloned])?;
+    Ok(tree)
+}
+
+/// The run of the tests on the clone as it is.
+pub(super) fn ran(run: Run<'_>) -> Result<Rerun, ReadError> {
+    let tree = run.scratch.folder().join("tree");
     let product = run.product;
     refused(Cloned {
         tree: &tree,
         product,
     })?;
-    let targets = targets::of(&tree.join(product))?;
+    let mut targets = targets::of(&tree.join(product))?;
+    let levels = run.building.levels;
+    targets.roots.retain(|_, root| levels.contains(&root.level));
     if targets.roots.is_empty() {
-        return Ok(Vec::new());
+        return Ok(built(Vec::new()));
     }
     tested(Tested { run, targets })
 }
@@ -61,68 +75,51 @@ struct Tested<'held> {
 }
 
 /// The run of the named targets, and what its report tells.
-fn tested(tested: Tested<'_>) -> Result<Vec<Outcome>, ReadError> {
+fn tested(tested: Tested<'_>) -> Result<Rerun, ReadError> {
     let Tested { run, targets } = tested;
     let folder = run.scratch.folder();
     let product = run.product;
-    let mut cargo = nextest(Asked {
-        folder,
-        own: &run.root.join(product),
+    let output = command::spawned(Asked {
+        run: &run,
         targets: &targets,
     })?;
-    cargo.current_dir(folder.join("tree").join(product));
-    let output = started(cargo.output())?;
-    reported(Ran { output, product })?;
-    let xml = &fs::read_to_string(folder.join("store/gate/junit.xml"))?;
+    let unbuilt = unbuilt(Ran { output, product })?;
+    if unbuilt.is_some() {
+        let ran = Vec::new();
+        return Ok(Rerun { ran, unbuilt });
+    }
     let roots = &targets.roots;
+    written(Written {
+        folder,
+        product,
+        roots,
+    })
+}
+
+struct Written<'held> {
+    folder: &'held Path,
+    product: &'held str,
+    roots: &'held BTreeMap<String, Root>,
+}
+
+/// What the report of a run that ran tells.
+fn written(written: Written<'_>) -> Result<Rerun, ReadError> {
+    let Written {
+        folder,
+        product,
+        roots,
+    } = written;
+    let xml = &fs::read_to_string(folder.join("store/gate/junit.xml"))?;
     junit::outcomes(Report {
         product,
         xml,
         roots,
     })
+    .map(built)
 }
 
-fn started(output: io::Result<Output>) -> Result<Output, ReadError> {
-    output.map_err(|error| unreadable(format!("cargo-nextest did not start: {error}")))
-}
-
-struct Asked<'held> {
-    folder: &'held Path,
-    own: &'held Path,
-    targets: &'held Targets,
-}
-
-/// nextest as the gate asks it, building apart in the product's own target. It
-/// is started by its own name, so that no alias of Cargo stands for it.
-fn nextest(asked: Asked<'_>) -> Result<Command, ReadError> {
-    let Asked {
-        folder,
-        own,
-        targets,
-    } = asked;
-    let config = folder.join("nextest.toml");
-    fs::write(&config, configured(&folder.join("store")))?;
-    let target = Metadata::of(own)?.folder("target_directory")?;
-    let mut cargo = Command::new("cargo-nextest");
-    cargo.args(ARGUMENTS).arg("--config-file").arg(&config);
-    cargo.arg("--target-dir").arg(target.join(APART));
-    cargo.arg("--package").arg(&targets.package);
-    cargo.args(targets.roots.keys().flat_map(|name| ["--test", name]));
-    for name in prefixed(INHERITED) {
-        cargo.env_remove(name);
-    }
-    Ok(cargo)
-}
-
-/// No retries, so that a test that fails once has failed, and an end to a test
-/// that hangs.
-fn configured(store: &Path) -> String {
-    let store = store.display().to_string();
-    format!(
-        "[store]\ndir = {store:?}\n[profile.gate]\nretries = 0\nfail-fast = false\n\
-         slow-timeout = {{ period = \"60s\", terminate-after = 2 }}\n\
-         [profile.gate.junit]\npath = \"junit.xml\"\n"
-    )
+fn built(ran: Vec<Outcome>) -> Rerun {
+    Rerun { ran, unbuilt: None }
 }
 
 struct Ran<'held> {
@@ -130,15 +127,20 @@ struct Ran<'held> {
     product: &'held str,
 }
 
-/// Why no report was written, when the run did not get to write one.
-fn reported(ran: Ran<'_>) -> Result<(), ReadError> {
+/// Why the tests did not build; an error when no report was written for
+/// another reason.
+fn unbuilt(ran: Ran<'_>) -> Result<Option<String>, ReadError> {
     let Ran { output, product } = ran;
-    if REPORTED.contains(&output.status.code()) {
-        return Ok(());
+    let status = output.status.code();
+    if REPORTED.contains(&status) {
+        return Ok(None);
     }
     let said = String::from_utf8_lossy(&output.stderr);
     let mut errors = said.lines().filter(|line| line.starts_with("error"));
-    let cause = errors.next().unwrap_or(said.trim());
+    let cause = errors.next().unwrap_or(said.trim()).to_string();
+    if status == UNBUILT {
+        return Ok(Some(cause));
+    }
     let failed = format!("the tests of {product}Cargo.toml did not run: {cause}");
     Err(unreadable(failed))
 }

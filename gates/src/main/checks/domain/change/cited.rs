@@ -26,6 +26,8 @@ pub struct Target {
 pub struct Outcome {
     pub test: Target,
     pub passed: bool,
+    /// Whether it failed an assertion.
+    pub asserted: bool,
 }
 
 /// The tests that ran and the rules that passed.
